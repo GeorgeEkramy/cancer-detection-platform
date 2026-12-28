@@ -22,6 +22,7 @@ class Sample:
     masks: tuple[str, ...] | None = None  # the lesion's outline files, () for none there, None for unknown
     extra: dict = field(default_factory=dict)
     crop: int | None = None  # keep a middle square this wide, so that two sets show the same field of view
+    box: tuple[int, int, int, int] | None = None  # left, top, right, bottom: a rough outline
 
 
 def rows(archive: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
@@ -185,6 +186,24 @@ def lbc_cervix(archive: zipfile.ZipFile) -> Iterator[Sample]:
             )
 
 
+def tn5000(archive: zipfile.ZipFile) -> Iterator[Sample]:
+    """Thyroid ultrasound, every nodule biopsied: 0 benign, 1 malignant, one box a picture. The publisher
+    gives no patient numbers. The files are read with patterns, not an XML parser: they are downloaded."""
+    pattern = r"<object>\s*<name>([01])</name>.*?<bndbox>\s*" + r"".join(
+        rf"<{side}>(\d+)</{side}>\s*" for side in ("xmin", "ymin", "xmax", "ymax")
+    )
+    for name in sorted(n for n in archive.namelist() if re.search(r"/Annotations/\d+\.xml$", n)):
+        found = re.search(pattern, archive.read(name).decode("utf-8", "replace"), re.DOTALL)
+        if not found:
+            raise ValueError(f"no nodule in {name}")
+        yield Sample(
+            patient=f"tn5000:{Path(name).stem}",
+            label="malignant" if found[1] == "1" else "benign",
+            image=name.replace("/Annotations/", "/JPEGImages/").removesuffix(".xml") + ".jpg",
+            box=tuple(int(v) for v in found.groups()[1:]),
+        )
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "kather-2016": kather,
     "crc-val-7k": crc_val,
@@ -195,6 +214,7 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "busi": busi,
     "bus-uclm": bus_uclm,
     "brisc": brisc,
+    "tn5000": tn5000,
     "pmram": pmram,
 }
 

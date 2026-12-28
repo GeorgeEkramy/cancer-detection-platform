@@ -731,5 +731,9 @@
  "This does not look like a cervix smear, so no answer is given.": "Cela ne ressemble pas à un frottis cervical, aucune réponse n’est donc donnée.",
  "This result can no longer be saved. Check the picture again.": "Ce résultat ne peut plus être enregistré. Analysez de nouveau l’image.",
  "Your reading is not one of the answers of this check.": "Votre lecture ne fait pas partie des réponses de ce contrôle.",
- "Result": "Résultat"
+ "Result": "Résultat",
+ "Thyroid ultrasound": "Échographie thyroïdienne",
+ "Ultrasound: the grey-scale picture of one thyroid nodule.": "Échographie : l’image en niveaux de gris d’un nodule thyroïdien.",
+ "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "Une réponse bénigne ne justifie pas de renoncer à une biopsie que la taille ou l’aspect du nodule impose.",
+ "This does not look like a thyroid ultrasound picture, so no answer is given.": "Cela ne ressemble pas à une échographie thyroïdienne, aucune réponse n’est donc donnée."
 }

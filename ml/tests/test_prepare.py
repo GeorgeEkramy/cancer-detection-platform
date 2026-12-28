@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from earlylight_ml.prepare import disputed, fingerprint, groups_of, letterbox, prepare, split
+from earlylight_ml.prepare import disputed, fingerprint, groups_of, letterbox, outline, prepare, split
 from earlylight_ml.readers import READERS
 
 
@@ -162,3 +162,16 @@ def test_fields_of_one_smear_slide_are_one_patient(tmp_path):
     with zipfile.ZipFile(tmp_path / "smears.zip") as archive:
         slides = [s.patient.split(":")[-1] for s in READERS["lbc-cervix"](archive)]
     assert slides == ["lsil_1", "lsil_1", "nl_10", "lsil_2"]
+
+
+def test_a_thyroid_box_becomes_the_answer_and_a_rough_outline(tmp_path):
+    xml = """<annotation><owner><name>someone</name></owner><object><name>{}</name><pose>Unspecified</pose>
+      <bndbox><xmin>2</xmin><ymin>3</ymin><xmax>6</xmax><ymax>5</ymax></bndbox></object></annotation>"""
+    with zipfile.ZipFile(tmp_path / "nodules.zip", "w") as archive:
+        archive.writestr("TN/Annotations/000001.xml", xml.format(0))
+        archive.writestr("TN/Annotations/000002.xml", xml.format(1))
+    with zipfile.ZipFile(tmp_path / "nodules.zip") as archive:
+        first, second = READERS["tn5000"](archive)
+        drawn = np.asarray(outline(archive, first, (8, 8))) > 0
+    assert (first.label, second.label, second.image) == ("benign", "malignant", "TN/JPEGImages/000002.jpg")
+    assert drawn.sum() == 8 and drawn[3:5, 2:6].all()
