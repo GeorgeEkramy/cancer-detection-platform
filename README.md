@@ -267,6 +267,9 @@ environment variables starting `EARLYLIGHT_`; [`.env.example`](.env.example) lis
 
 ## Train a model
 
+No graphics card: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GeorgeEkramy/cancer-detection-platform/blob/main/notebooks/train_colab.ipynb)
+Colab downloads the data from its publishers itself, trains a picture model and hands back the files the app loads.
+
 On your own NVIDIA card (2 GB is enough, about an hour for the breast model):
 
 ```bash
