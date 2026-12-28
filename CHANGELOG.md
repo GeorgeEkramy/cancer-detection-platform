@@ -1,10 +1,15 @@
 # Changelog
 
 All notable changes to EarlyLight are recorded here, in the format of
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). No application version has been released yet; versions
-will follow [Semantic Versioning](https://semver.org/) from the first one.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-28
+
+The first release. Live at <https://earlylight-cancer.vercel.app> with four picture checks: breast ultrasound, brain
+MRI, skin spot photograph and colon tissue tile. It is not a medical device.
 
 ### Added
 
@@ -108,6 +113,11 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 - Image and Terraform scans and a ZAP baseline on every change
   ([#51](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/51)).
 
+## Model files: models-3, 2026-12-28
+
+Released as [models-3](https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/models-3): the colon
+tissue model, and new wrong-picture thresholds for breast and brain (same weights).
+
 ## Model files: models-2, 2026-12-28
 
 Released as [models-2](https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/models-2): the skin spot
@@ -119,4 +129,5 @@ Released as [models-1](https://github.com/GeorgeEkramy/cancer-detection-platform
 ultrasound and brain MRI models with their metadata and input checks, and the survival coefficients. Read the
 [model cards](docs/model-card-breast.md) before using one.
 
-[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/commits/main
+[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.0.0...main
+[1.0.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/v1.0.0

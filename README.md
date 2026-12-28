@@ -6,6 +6,7 @@
 [![CI](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/ci.yml)
 [![Security](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/security.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/security.yml)
 [![Accessibility](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/a11y.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/a11y.yml)
+[![Release](https://img.shields.io/github/v/release/GeorgeEkramy/cancer-detection-platform?filter=v*&color=0f766e)](https://github.com/GeorgeEkramy/cancer-detection-platform/releases)
 ![License](https://img.shields.io/badge/licence-MIT-blue)
 ![Data](https://img.shields.io/badge/data-open%20licences%20only-15803d)
 
@@ -350,8 +351,15 @@ model in memory, is what gets measured.
 
 ## Roadmap
 
-Work is tracked in [milestones](../../milestones) and [issues](../../issues): foundations, then skin, breast and brain
-models, the patient file, prognosis, the doctor's and patient's app, and a live release.
+Work is tracked in [milestones](../../milestones), [issues](../../issues) and the
+[roadmap board](https://github.com/users/GeorgeEkramy/projects/1).
+
+| Milestone | What it holds | State |
+|---|---|---|
+| v1.0.0 | Live app with the first picture checks, patient file, survival outlook | Released |
+| v1.1 | More cancer checks: cervix, thyroid, mammogram | In progress |
+| v1.2 | Clinical workflow: tumour-board pages, more report languages | In progress |
+| v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
 
 ## Contributing and security
 
