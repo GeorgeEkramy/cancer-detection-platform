@@ -17,6 +17,16 @@ const COMPRESSED = [...u16(0x7fe0), ...u16(0x0010), ...ascii("OB"), 0, 0, ...u32
 
 /** A 2 by 2 grey picture of 8 bits, stored as it is unless `compressed`. */
 export function dicom(name = "scan.dcm", date = "20260105", modality = "MR", burned = "", compressed = false) {
+  return build(name, date, modality, burned, compressed ? COMPRESSED : element("7fe00010", "OW", [1, 2, 3, 4]), "1.2.840.10008.1.2.1", element("00280002", "US", u16(1)));
+}
+
+/** The same file holding a colour picture in ordinary JPEG (the bytes stand in for one), with a field after it. */
+export function jpegDicom() {
+  const colour = [...element("00280002", "US", u16(3)), ...element("00280004", "CS", "YBR_FULL_422")];
+  return build("us.dcm", "20260105", "US", "", [...COMPRESSED, ...element("fffcfffc", "OB", [9, 9])], "1.2.840.10008.1.2.4.50", colour);
+}
+
+function build(name: string, date: string, modality: string, burned: string, pixels: number[], syntax: string, colour: number[]) {
   const nested = element("00400006", "PN", "Nested^Name");
   const body = [
     ...element("00080020", "DA", date),
@@ -29,14 +39,14 @@ export function dicom(name = "scan.dcm", date = "20260105", modality = "MR", bur
     ...element("00100030", "DA", "19700101"),
     ...element("00180015", "CS", "HEAD"),
     ...element("0020000e", "UI", "1.2.3"),
-    ...element("00280002", "US", u16(1)),
+    ...colour,
     ...element("00280010", "US", u16(2)),
     ...element("00280011", "US", u16(2)),
     ...element("00280100", "US", u16(8)),
     ...(burned ? element("00280301", "CS", burned) : []),
     ...element("00400275", "SQ", item(nested)),
-    ...(compressed ? COMPRESSED : element("7fe00010", "OW", [1, 2, 3, 4])),
+    ...pixels,
   ];
-  const meta = element("00020010", "UI", "1.2.840.10008.1.2.1");
+  const meta = element("00020010", "UI", syntax);
   return new File([new Uint8Array([...new Array(128).fill(0), ...ascii("DICM"), ...element("00020000", "UL", u32(meta.length)), ...meta, ...body])], name);
 }

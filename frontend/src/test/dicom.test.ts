@@ -2,7 +2,7 @@
 import dicomParser from "dicom-parser";
 import { describe, expect, it } from "vitest";
 import { group, preview, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
-import { ascii, dicom } from "./dicom-file";
+import { ascii, dicom, jpegDicom } from "./dicom-file";
 
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 
@@ -73,3 +73,23 @@ describe("DICOM folders", () => {
     expect(view.getUint32(view.getUint32(packed.length - 6, true), true)).toBe(0x02014b50); // the index is where the end says
   });
 });
+
+it("blacks out a picture stored as colour JPEG, and keeps what stands after the pictures", async () => {
+  const seen: number[][] = [];
+  const paint = async (jpeg: Uint8Array, share: number) => {
+    seen.push([...jpeg, share]);
+    return { jpeg: new Uint8Array([7, 7, 7]), rgba: new Uint8ClampedArray(4), width: 1, height: 1 };
+  };
+  const done = await withoutDetails(jpegDicom(), 0.2, paint);
+  expect(done.covered).toBe(true);
+  expect(seen).toEqual([[1, 2, 3, 4, 0.2]]);
+  const after = dicomParser.parseDicom(await bytes(done.copy));
+  const [frame] = after.elements.x7fe00010!.fragments!;
+  expect([...after.byteArray.subarray(frame!.position, frame!.position + frame!.length)]).toEqual([7, 7, 7, 0]); // padded even
+  expect(after.elements.xfffcfffc).toBeDefined();
+  expect(after.string("x00100010")?.trim()).toBe("");
+  expect((await preview(jpegDicom(), 0.2, paint))?.width).toBe(1);
+  const failing = () => Promise.reject(new Error("not a JPEG"));
+  expect((await withoutDetails(jpegDicom(), 0.2, failing)).covered).toBe(false);
+});
+

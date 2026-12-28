@@ -104,6 +104,59 @@ function blank(data: dicomParser.DataSet, everything: boolean) {
   }
 }
 
+/** A JPEG with the top `share` blacked out, as a JPEG again, and its pixels to look at. */
+export type Repaint = (jpeg: Uint8Array, share: number) => Promise<{ jpeg: Uint8Array; rgba: Uint8ClampedArray<ArrayBuffer>; width: number; height: number }>;
+
+const repaint: Repaint = async (jpeg, share) => {
+  const bitmap = await createImageBitmap(new Blob([jpeg as Uint8Array<ArrayBuffer>], { type: "image/jpeg" }));
+  const draw = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+  draw.drawImage(bitmap, 0, 0);
+  draw.fillRect(0, 0, bitmap.width, Math.ceil(bitmap.height * share));
+  const blob = await draw.canvas.convertToBlob({ type: "image/jpeg", quality: 0.95 });
+  const { data } = draw.getImageData(0, 0, bitmap.width, bitmap.height);
+  return { jpeg: await bytesOf(blob), rgba: data, width: bitmap.width, height: bitmap.height };
+};
+
+const BASELINE_JPEG = "1.2.840.10008.1.2.4.50";
+
+/**
+ * The frames of a picture stored as ordinary JPEG in colour, the usual form for ultrasound, which a browser can
+ * read and write. Null for every other form of compression.
+ */
+function jpegFrames(data: dicomParser.DataSet): Uint8Array[] | null {
+  const pieces = data.elements[PIXELS]?.fragments;
+  // ponytail: JPEG baseline with three colours only; grey or other codecs need a decoder shipped with the page
+  const readable = data.string("x00020010")?.replace(/\0/g, "").trim() === BASELINE_JPEG && data.uint16("x00280002") === 3 && data.string("x00280004")?.startsWith("YBR_FULL");
+  if (!readable || !pieces?.length) return null;
+  const parts = pieces.map(({ position, length }) => data.byteArray.subarray(position, position + length));
+  const count = Number(data.string("x00280008") || 1);
+  if (parts.length === count) return parts;
+  if (count !== 1) return null; // several pieces to a frame: which belongs to which is not certain
+  const whole = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  parts.reduce((at, part) => (whole.set(part, at), at + part.length), 0);
+  return [whole];
+}
+
+const item = (tag: number, length: number) => {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setUint16(0, 0xfffe, true);
+  view.setUint16(2, tag, true);
+  view.setUint32(4, length, true);
+  return new Uint8Array(view.buffer);
+};
+
+/** The file again with these frames in place of its own. Everything before and after the pixels is kept. */
+function withFrames(data: dicomParser.DataSet, frames: Uint8Array[]): BlobPart[] {
+  const { dataOffset, length } = data.elements[PIXELS]!;
+  const items = frames.flatMap((frame) => {
+    const even = frame.length % 2 ? [frame, new Uint8Array(1)] : [frame]; // items have even lengths
+    return [item(0xe000, frame.length + (frame.length % 2)), ...even];
+  });
+  const whole = data.byteArray as Uint8Array<ArrayBuffer>;
+  // an empty offset table first, and a delimiter after the last frame
+  return [whole.subarray(0, dataOffset), item(0xe000, 0), ...(items as Uint8Array<ArrayBuffer>[]), item(0xe0dd, 0), whole.subarray(dataOffset + length)];
+}
+
 /** How the pixels lie in the file. Null when they are compressed, or are not a picture this can rewrite. */
 function frames(data: dicomParser.DataSet) {
   const pixels = data.elements[PIXELS];
@@ -132,16 +185,30 @@ function coverTop(data: dicomParser.DataSet, share: number): boolean {
  * A copy with the identifying fields written over, each at its own length so that nothing else moves. With
  * `cover`, that share of the top of the picture is blacked out too; `covered` is false when it could not be.
  */
-export async function withoutDetails(file: Blob, cover = 0): Promise<{ copy: Blob; covered: boolean }> {
+export async function withoutDetails(file: Blob, cover = 0, paint = repaint): Promise<{ copy: Blob; covered: boolean }> {
   const data = dicomParser.parseDicom(await bytesOf(file));
   blank(data, false);
-  const covered = cover === 0 || coverTop(data, cover);
-  return { copy: new Blob([data.byteArray as Uint8Array<ArrayBuffer>], { type: "application/dicom" }), covered };
+  let parts: BlobPart[] = [data.byteArray as Uint8Array<ArrayBuffer>];
+  let covered = cover === 0 || coverTop(data, cover);
+  const packed = covered ? null : jpegFrames(data);
+  if (packed) {
+    try {
+      const painted = [];
+      for (const frame of packed) painted.push((await paint(frame, cover)).jpeg); // one at a time: clips are long
+      parts = withFrames(data, painted);
+      covered = true;
+    } catch {
+      // a frame the browser cannot read: the copy keeps its pictures and says so
+    }
+  }
+  return { copy: new Blob(parts, { type: "application/dicom" }), covered };
 }
 
 /** The first frame as it would be copied, as RGBA, to see what a cover hides. Null when it cannot be read. */
-export async function preview(file: Blob, cover: number) {
+export async function preview(file: Blob, cover: number, paint = repaint) {
   const data = dicomParser.parseDicom(await bytesOf(file));
+  const first = jpegFrames(data)?.[0];
+  if (first) return paint(first, cover);
   const lies = frames(data);
   if (!lies || !coverTop(data, cover)) return null;
   const { pixels, rows, columns, bits, samples, planar } = lies;
