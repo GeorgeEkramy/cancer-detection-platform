@@ -64,6 +64,7 @@ export const ANSWERS: Record<string, string> = {
   tumor: msg("Tumour seen"),
   malignant: msg("Malignant"),
   precancer: msg("Precancer"),
+  abnormal: msg("Abnormal cells seen"),
   no_tumor: msg("No tumour seen"),
   glioma: msg("Glioma"),
   meningioma: msg("Meningioma"),
