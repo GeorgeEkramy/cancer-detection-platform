@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "EarlyLight: cancer decision support"
+message: "If you use this software, please cite it, and cite the datasets listed in the README."
+type: software
+authors:
+  - family-names: Ekramy
+    given-names: George
+repository-code: "https://github.com/GeorgeEkramy/cancer-detection-platform"
+license: MIT

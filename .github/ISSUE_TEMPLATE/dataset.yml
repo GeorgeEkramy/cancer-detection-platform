@@ -1,0 +1,22 @@
+name: Suggest a dataset
+description: Data that could add a cancer type or test a model
+labels: ["area: data"]
+body:
+  - type: input
+    attributes:
+      label: Original publisher's page
+      description: The page of the people who made it, not a copy.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Licence stated there
+      description: Only CC0, CC BY or an equivalent open licence can be used.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What it holds
+      description: Cancer type, kind of image or record, how many patients, how labels were confirmed.
+    validations:
+      required: true

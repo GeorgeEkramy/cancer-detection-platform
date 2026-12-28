@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cancer-detection-platform"
+version = "0.1.0"
+description = "EarlyLight: cancer decision support from images, records and the patient's file"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+train = [
+    "numpy>=2.3",
+    "onnx>=1.20",
+    "onnxruntime>=1.24",
+    "pandas>=2.3",
+    "pillow>=11",
+    "scikit-learn>=1.7",
+    "torch>=2.9",
+    "torchvision>=0.24",
+]
+dev = [
+    "bandit>=1.9",
+    "pip-audit>=2.9",
+    "pytest>=8.4",
+    "pytest-cov>=7.0",
+    "ruff>=0.15",
+]
+
+[tool.setuptools.packages.find]
+where = ["ml"]
+exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+earlylight_ml = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["ml/tests"]
+pythonpath = ["ml"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+src = ["ml"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["earlylight_ml"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
