@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Report a vulnerability
+  - name: Report a vulnerability privately
     url: https://github.com/GeorgeEkramy/cancer-detection-platform/security/advisories/new
-    about: Private disclosure of security problems
+    about: Security problems, and anything that cannot be said in public. Never attach patient data.
+  - name: Ask a question
+    url: https://github.com/GeorgeEkramy/cancer-detection-platform/discussions/categories/q-a
+    about: How to install, run or use it
+  - name: Share an idea
+    url: https://github.com/GeorgeEkramy/cancer-detection-platform/discussions/categories/ideas
+    about: Something not yet a task

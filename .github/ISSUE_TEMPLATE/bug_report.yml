@@ -1,21 +1,66 @@
 name: Bug report
 description: Something does not work as documented
-labels: [bug]
+title: "Bug: "
+labels: ["type: bug"]
 body:
   - type: markdown
     attributes:
-      value: "**Security problems:** do not open an issue, follow SECURITY.md. **Never attach real patient data.**"
+      value: |
+        **Never attach real patient data**: no scans, photographs, reports or lab slips of a real person, not even with the name covered.
+        A security problem goes [privately](https://github.com/GeorgeEkramy/cancer-detection-platform/security/advisories/new), not here.
+        A wrong answer from a model has [its own form](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/new?template=unsafe_answer.yml).
   - type: textarea
+    id: happened
     attributes:
-      label: What happened
-      description: Include what you expected instead.
+      label: What happened, and what you expected
     validations:
       required: true
   - type: textarea
+    id: steps
     attributes:
       label: Steps to reproduce
+      description: With a made-up file or the bundled examples.
+      placeholder: |
+        1. Open "Check a scan"
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options:
+        - Check a scan
+        - Patient file (reports, labs, RECIST, brief)
+        - Scan folders (DICOM)
+        - Survival outlook
+        - Warning signs
+        - Worklist or accounts
+        - API or FHIR
+        - Training, data or models
+        - Installing or deploying
+        - Something else
     validations:
       required: true
   - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and language of the page
+      placeholder: Firefox 140, Windows 11, Arabic
+  - type: input
+    id: version
     attributes:
       label: Version or commit
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages or logs
+      description: Check them for names, numbers and tokens before pasting.
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: Nothing here, including screenshots, holds information about a real patient.
+          required: true

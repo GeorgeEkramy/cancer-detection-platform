@@ -1,9 +1,73 @@
 cff-version: 1.2.0
 title: "EarlyLight: cancer decision support"
-message: "If you use this software, please cite it, and cite the datasets listed in the README."
+message: >-
+  If you use this software, please cite it, and cite the datasets listed in the README and in
+  ml/earlylight_ml/datasets.json.
 type: software
 authors:
   - family-names: Ekramy
     given-names: George
 repository-code: "https://github.com/GeorgeEkramy/cancer-detection-platform"
+url: "https://github.com/GeorgeEkramy/cancer-detection-platform"
 license: MIT
+version: 0.1.0
+abstract: >-
+  A web application for cancer decision support: breast ultrasound and brain MRI picture checks with a lesion
+  outline and a "not sure" answer, survival curves from registry data, RECIST 1.1 response, lab trends, pathology
+  report reading in the browser, and warning signs for patients. It is not a medical device and does not diagnose.
+keywords:
+  - cancer
+  - decision support
+  - medical imaging
+  - breast ultrasound
+  - brain MRI
+  - survival analysis
+  - RECIST
+  - conformal prediction
+  - ONNX
+references:
+  - type: article
+    title: "An integrated TCGA pan-cancer clinical data resource to drive high-quality survival outcome analytics"
+    authors:
+      - family-names: Liu
+        given-names: Jianfang
+    journal: Cell
+    volume: 173
+    year: 2018
+    doi: "10.1016/j.cell.2018.02.052"
+  - type: article
+    title: "Dataset of breast ultrasound images"
+    authors:
+      - family-names: Al-Dhabyani
+        given-names: Walid
+      - family-names: Gomaa
+        given-names: Mohammed
+      - family-names: Khaled
+        given-names: Hussien
+      - family-names: Fahmy
+        given-names: Aly
+    journal: Data in Brief
+    volume: 28
+    year: 2020
+    doi: "10.1016/j.dib.2019.104863"
+  - type: article
+    title: "BRISC: Annotated Dataset for Brain Tumor Segmentation and Classification"
+    authors:
+      - family-names: Fateh
+        given-names: Amirreza
+      - family-names: Rezvani
+        given-names: Yasin
+      - family-names: Moayedi
+        given-names: Sara
+      - family-names: Rezvani
+        given-names: Sadjad
+      - family-names: Fateh
+        given-names: Fatemeh
+      - family-names: Fateh
+        given-names: Mansoor
+      - family-names: Abolghasemi
+        given-names: Vahid
+    journal: Scientific Data
+    volume: 13
+    year: 2026
+    doi: "10.1038/s41597-026-06753-y"
