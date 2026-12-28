@@ -1,0 +1,25 @@
+# How the labels were made
+
+A model can be no better than the labels it learnt from and is marked against. This is what each publisher says about
+them, read from the pages linked on 28 December 2026. **Not stated** means the page does not say, not that it was not
+done; the publisher's paper may say more.
+
+| Set | How a label was established | Who marked it | Equipment | Source |
+|---|---|---|---|---|
+| BUS-BRA (breast, training) | "biopsy-proven tumor cases", with BI-RADS categories 2 to 5 | Not stated | Not stated | [Zenodo](https://zenodo.org/records/8231412) |
+| BUS-UCLM (breast, outside test) | Not stated | "expert radiologists" drew the outlines; number not stated | Siemens ACUSON S2000, 2022 to 2023; 38 patients | [Mendeley](https://data.mendeley.com/datasets/7fvgj4jsp7) |
+| BUSI (breast, training) | The article could not be read | | | [Data in Brief](https://doi.org/10.1016/j.dib.2019.104863) |
+| BRISC 2025 (brain, training) | The article could not be read | | | [Scientific Data](https://doi.org/10.1038/s41597-026-06753-y) |
+| PMRAM (brain, outside test) | The method is not stated; the files include an expert validation certificate (not read) | A listed medical officer (neurology); number not stated | Not stated; three hospitals in Bangladesh | [Mendeley](https://data.mendeley.com/datasets/m7w55sw88b) |
+| PAD-UFES-20 (skin, training) | "All BCC, SCC, and MEL are biopsy-proven"; others may be the consensus of dermatologists. About 58% of all samples are biopsy-proven | Dermatologists; number not stated | Different smartphones | [Mendeley](https://data.mendeley.com/datasets/zr7vgbcyr2) |
+| ISIC 2024 permissive (skin, outside test) | Called "gold standard" values; the method is not stated on this page | Not stated | 15 mm crops from 3D total body photographs | [ISIC](https://challenge.isic-archive.com/data/2024/) |
+| Kather 2016 (colon, training) | Not stated | Not stated | Aperio ScanScope, 20×, 0.495 µm a pixel | [Zenodo](https://zenodo.org/records/53169) |
+| CRC-VAL-HE-7K (colon, second test) | Not stated | Not stated | 0.5 µm a pixel; 50 patients | [Zenodo](https://zenodo.org/records/1214456) |
+
+## What this means for the results
+
+- **Only PAD-UFES-20 and BUS-BRA say that biopsy stands behind their cancers.** For the other sets the models are
+  measured against somebody's reading, or against a method this project has not been able to confirm.
+- **No set reports how much two readers disagree**, so there is no human figure to compare a model with.
+- Before any clinical study, labels at the study site should come from pathology or follow-up, as the
+  [validation plan](validation-plan.md) describes.

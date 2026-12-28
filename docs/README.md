@@ -11,6 +11,9 @@ approved it. These documents say what it is for, where data goes, what has been 
 | [Data flow](data-flow.md) | What leaves the device, what is stored, and for how long? |
 | [Clinical data dictionary](clinical-data-dictionary.md) | What does every field mean, in which unit, with which limits? |
 | [Validation plan](validation-plan.md) | What has been shown so far, what is missing, and what comes next? |
+| [Reference standard](reference-standard.md) | How was each label in the data established, as far as anyone says? |
+| [References](references.bib) | BibTeX for every dataset and method used |
+| [Results with intervals](results) | Every figure with its 95% interval, ROC and calibration points; drawn in [figures](figures) |
 | [Risk register](risk-register.md) | What can go wrong, what stops it, and what is still open? |
 | [Regulatory notes](regulatory-notes.md) | Which rules would apply before real use? Not legal advice. |
 | [Threat model](security/threat-model.md) | What could an attacker do, and which test covers it? |

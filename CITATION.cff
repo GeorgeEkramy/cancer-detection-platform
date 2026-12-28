@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 title: "EarlyLight: cancer decision support"
 message: >-
-  If you use this software, please cite it, and cite the datasets listed in the README and in
-  ml/earlylight_ml/datasets.json.
+  If you use this software, please cite it, and cite the datasets and methods you rely on:
+  their BibTeX is in docs/references.bib.
 type: software
 authors:
   - family-names: Ekramy
