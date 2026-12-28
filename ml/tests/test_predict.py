@@ -3,7 +3,7 @@ import pytest
 from PIL import Image
 
 from earlylight_ml.picture import Frame, diameters, largest_region, letterbox
-from earlylight_ml.predict import Model
+from earlylight_ml.predict import Model, grey
 
 META = {
     "size": 64,
@@ -47,6 +47,20 @@ def test_a_picture_unlike_the_training_ones_gets_no_answer():
     assert Model(meta, Fake(margin=1.0), gate).answer(Image.new("L", (64, 64)))["answer"] != "other_kind"
     refused = Model(meta, Fake(margin=9.0), gate).answer(Image.new("L", (64, 64)))
     assert refused["answer"] == "other_kind" and refused["probability"] is None
+
+
+def test_a_grey_picture_is_not_read_by_a_check_that_needs_colour():
+    class Unasked:
+        def run(self, *_):
+            raise AssertionError("the model must not be asked")
+
+    colour = META | {"colour": True}
+    scan = Image.new("RGB", (640, 320), (90, 90, 90))
+    scan.paste((255, 255, 0), (0, 0, 20, 20))  # a few coloured marks, as calipers leave
+    assert Model(colour, Unasked()).answer(scan)["answer"] == "other_kind"
+    skin = Image.new("RGB", (64, 64), (182, 140, 120))
+    assert not grey(skin) and grey(Image.new("L", (64, 64), 30))
+    assert grey(Image.new("RGB", (64, 64), (240, 238, 236)))  # near white, as an empty field is
 
 
 def test_frame_goes_there_and_back():
