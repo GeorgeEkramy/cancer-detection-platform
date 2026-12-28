@@ -28,7 +28,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-data = ["numpy>=2.3", "openpyxl>=3.1", "pillow>=11", "scikit-learn>=1.7"]
+data = [
+    "huggingface-hub>=1.0",
+    "numpy>=2.3",
+    "openpyxl>=3.1",
+    "pillow>=11",
+    "pyarrow>=21",
+    "scikit-learn>=1.7",
+]
 train = [
     "cancer-detection-platform[data]",
     "lifelines>=0.30",
