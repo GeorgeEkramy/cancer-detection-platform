@@ -450,7 +450,6 @@
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "图像读取后即丢弃。只保存您主动保存的结果，并使用您自己的标签。",
  "A second opinion that says when it is unsure": "会说“不确定”的第二意见",
  "Lab results and scan sizes from each visit, side by side. Read on this device: nothing is sent or kept.": "每次就诊的化验与影像尺寸并排呈现。在本设备上读取：不发送、不保存。",
- "Show an example": "查看示例",
  "Visit {number}": "第 {number} 次就诊",
  "Remove this visit": "删除这次就诊",
  "Scan report or lab slip": "影像报告或化验单",
@@ -700,5 +699,18 @@
  "Thymus": "胸腺",
  "Lung lining (pleura)": "胸膜",
  "Bone": "骨",
- "Soft tissue": "软组织"
+ "Soft tissue": "软组织",
+ "Try a made-up patient": "试用虚构患者",
+ "One click fills the file with papers written for this page.": "点击一次即可用为本页编写的资料填充档案。",
+ "This is a made-up patient, written to try the page. Nothing here is about a real person.": "这是为试用本页面而虚构的患者。此处内容与任何真实人物无关。",
+ "Start an empty file": "新建空白档案",
+ "Visits with no sizes in their papers are left out of the table.": "资料中没有尺寸的就诊记录不列入表格。",
+ "Lung cancer on chemotherapy": "化疗中的肺癌",
+ "Shrinking on treatment: response, a tumour marker and a dose change.": "治疗后缩小：疗效评估、肿瘤标志物和剂量调整。",
+ "Breast cancer treated before surgery": "术前治疗的乳腺癌",
+ "Receptor markers, a tumour that shrinks, falling white cells.": "受体标志物、缩小的肿瘤和下降的白细胞。",
+ "Colon cancer that has spread to the liver": "已扩散至肝脏的结肠癌",
+ "A response, then progression with a new lesion and a rising marker.": "先缓解，后进展：出现新病灶且标志物上升。",
+ "Two separate cancers": "两种独立的癌症",
+ "A breast cancer, and a year later a colon cancer, in one patient.": "同一患者先患乳腺癌，一年后又患结肠癌。"
 }

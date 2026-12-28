@@ -450,7 +450,6 @@
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "तस्वीरें पढ़कर भुला दी जाती हैं। केवल वे उत्तर रहते हैं जिन्हें आप अपने लेबल से सहेजते हैं।",
  "A second opinion that says when it is unsure": "ऐसी दूसरी राय जो बताती है कि कब पक्का नहीं है",
  "Lab results and scan sizes from each visit, side by side. Read on this device: nothing is sent or kept.": "हर विज़िट के लैब मान और स्कैन आकार आमने-सामने। इसी डिवाइस पर पढ़े जाते हैं: न कुछ भेजा जाता है न रखा जाता है।",
- "Show an example": "उदाहरण दिखाएँ",
  "Visit {number}": "विज़िट {number}",
  "Remove this visit": "यह विज़िट हटाएँ",
  "Scan report or lab slip": "स्कैन रिपोर्ट या लैब पर्ची",
@@ -700,5 +699,18 @@
  "Thymus": "थाइमस",
  "Lung lining (pleura)": "फेफड़े की झिल्ली (प्लूरा)",
  "Bone": "हड्डी",
- "Soft tissue": "कोमल ऊतक"
+ "Soft tissue": "कोमल ऊतक",
+ "Try a made-up patient": "एक काल्पनिक मरीज़ आज़माएँ",
+ "One click fills the file with papers written for this page.": "एक क्लिक से फ़ाइल इस पृष्ठ के लिए लिखे गए कागज़ों से भर जाती है।",
+ "This is a made-up patient, written to try the page. Nothing here is about a real person.": "यह पृष्ठ आज़माने के लिए लिखा गया काल्पनिक मरीज़ है। यहाँ कुछ भी किसी वास्तविक व्यक्ति के बारे में नहीं है।",
+ "Start an empty file": "खाली फ़ाइल शुरू करें",
+ "Visits with no sizes in their papers are left out of the table.": "जिन विज़िट के कागज़ों में कोई माप नहीं है, वे तालिका में नहीं दिखतीं।",
+ "Lung cancer on chemotherapy": "कीमोथेरेपी पर फेफड़े का कैंसर",
+ "Shrinking on treatment: response, a tumour marker and a dose change.": "इलाज से सिकुड़ता ट्यूमर: प्रतिक्रिया, एक ट्यूमर मार्कर और खुराक में बदलाव।",
+ "Breast cancer treated before surgery": "सर्जरी से पहले इलाज वाला स्तन कैंसर",
+ "Receptor markers, a tumour that shrinks, falling white cells.": "रिसेप्टर मार्कर, सिकुड़ता ट्यूमर, घटती श्वेत रक्त कोशिकाएँ।",
+ "Colon cancer that has spread to the liver": "यकृत तक फैला बड़ी आँत का कैंसर",
+ "A response, then progression with a new lesion and a rising marker.": "पहले प्रतिक्रिया, फिर नए घाव और बढ़ते मार्कर के साथ बढ़त।",
+ "Two separate cancers": "दो अलग-अलग कैंसर",
+ "A breast cancer, and a year later a colon cancer, in one patient.": "एक ही मरीज़ में स्तन कैंसर, और एक साल बाद बड़ी आँत का कैंसर।"
 }

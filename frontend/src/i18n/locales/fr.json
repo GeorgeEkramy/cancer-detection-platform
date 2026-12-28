@@ -450,7 +450,6 @@
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "Les images sont lues puis oubliées. Seules les réponses que vous enregistrez sont gardées, sous vos propres libellés.",
  "A second opinion that says when it is unsure": "Un second avis qui dit quand il doute",
  "Lab results and scan sizes from each visit, side by side. Read on this device: nothing is sent or kept.": "Analyses et tailles de chaque visite, côte à côte. Lues sur cet appareil : rien n’est envoyé ni conservé.",
- "Show an example": "Voir un exemple",
  "Visit {number}": "Visite {number}",
  "Remove this visit": "Retirer cette visite",
  "Scan report or lab slip": "Compte rendu d’imagerie ou d’analyses",
@@ -700,5 +699,18 @@
  "Thymus": "Thymus",
  "Lung lining (pleura)": "Enveloppe du poumon (plèvre)",
  "Bone": "Os",
- "Soft tissue": "Tissus mous"
+ "Soft tissue": "Tissus mous",
+ "Try a made-up patient": "Essayer un patient fictif",
+ "One click fills the file with papers written for this page.": "Un clic remplit le dossier avec des documents écrits pour cette page.",
+ "This is a made-up patient, written to try the page. Nothing here is about a real person.": "Il s’agit d’un patient fictif, écrit pour essayer la page. Rien ici ne concerne une personne réelle.",
+ "Start an empty file": "Commencer un dossier vide",
+ "Visits with no sizes in their papers are left out of the table.": "Les visites sans mesures dans leurs documents ne figurent pas dans le tableau.",
+ "Lung cancer on chemotherapy": "Cancer du poumon sous chimiothérapie",
+ "Shrinking on treatment: response, a tumour marker and a dose change.": "Diminution sous traitement : réponse, un marqueur tumoral et un changement de dose.",
+ "Breast cancer treated before surgery": "Cancer du sein traité avant la chirurgie",
+ "Receptor markers, a tumour that shrinks, falling white cells.": "Marqueurs des récepteurs, une tumeur qui diminue, des globules blancs en baisse.",
+ "Colon cancer that has spread to the liver": "Cancer du côlon propagé au foie",
+ "A response, then progression with a new lesion and a rising marker.": "Une réponse, puis une progression avec une nouvelle lésion et un marqueur en hausse.",
+ "Two separate cancers": "Deux cancers distincts",
+ "A breast cancer, and a year later a colon cancer, in one patient.": "Un cancer du sein, puis un an plus tard un cancer du côlon, chez la même patiente."
 }
