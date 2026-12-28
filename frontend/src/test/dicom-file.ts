@@ -11,11 +11,11 @@ function element(tag: string, vr: string, value: string | number[]) {
   return [...u16(Number.parseInt(tag.slice(0, 4), 16)), ...u16(Number.parseInt(tag.slice(4), 16)), ...ascii(vr), ...(long ? [0, 0, ...u32(bytes.length)] : u16(bytes.length)), ...bytes];
 }
 
-export function dicom(name = "scan.dcm", date = "20260105") {
+export function dicom(name = "scan.dcm", date = "20260105", modality = "MR", burned = "") {
   const item = element("00400006", "PN", "Nested^Name");
   const body = [
     ...element("00080020", "DA", date),
-    ...element("00080060", "CS", "MR"),
+    ...element("00080060", "CS", modality),
     ...element("00080080", "LO", "North Centre"),
     ...element("0008103e", "LO", "T1 axial"),
     ...element("00090010", "LO", "SECRET"),
@@ -24,6 +24,7 @@ export function dicom(name = "scan.dcm", date = "20260105") {
     ...element("00100030", "DA", "19700101"),
     ...element("00180015", "CS", "HEAD"),
     ...element("0020000e", "UI", "1.2.3"),
+    ...(burned ? element("00280301", "CS", burned) : []),
     ...element("00400275", "SQ", [0xfe, 0xff, 0x00, 0xe0, ...u32(item.length), ...item]),
     ...element("7fe00010", "OW", [1, 2, 3, 4]),
   ];

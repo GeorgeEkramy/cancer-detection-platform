@@ -1,7 +1,7 @@
 /** Scans from several discs in one list by date, type and body part, with copies that do not name the patient. */
 import { Download, FolderOpen } from "lucide-react";
 import { useState } from "react";
-import { Button, Card, Empty, PageHeader, Table, Warning } from "../components/ui";
+import { Badge, Button, Card, Empty, PageHeader, Table, Warning } from "../components/ui";
 import { msg, t } from "../i18n";
 import { group, readScan, type Scan, type Skipped, sortedPaths, withoutDetails, zip } from "../lib/dicom";
 import { dayOf, whole } from "../lib/format";
@@ -30,6 +30,7 @@ export default function ScanFolders() {
 
   const groups = group(scans);
   const days = [...new Set(groups.map((row) => row.date))];
+  const stamped = groups.filter((row) => row.burned).length;
   const tooBig = scans.reduce((sum, { file }) => sum + file.size, 0) > LIMIT;
 
   async function save() {
@@ -101,7 +102,14 @@ export default function ScanFolders() {
                 .filter((row) => row.date === day)
                 .map((row, i) => (
                   <tr key={i}>
-                    <td>{row.modality || "–"}</td>
+                    <td>
+                      {row.modality || "–"}
+                      {row.burned && (
+                        <span className="mt-1 block">
+                          <Badge tone="warn">{t("Look for a name")}</Badge>
+                        </span>
+                      )}
+                    </td>
                     <td>{row.region || "–"}</td>
                     <td className="wrap-anywhere">
                       <bdi>{row.description || "–"}</bdi>
@@ -123,6 +131,7 @@ export default function ScanFolders() {
               {t("Remove the patient’s details from the copies")}
             </label>
             {hide && <Warning>{t("This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.")}</Warning>}
+            {stamped > 0 && <p className="mt-2 text-sm">{t("Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.", { count: whole(stamped) })}</p>}
             {tooBig && <p className="mt-2 text-sm">{t("More than 1 GB at once is too much for a browser. Start again with fewer folders.")}</p>}
             <Button variant="primary" className="mt-3" busy={packing} disabled={tooBig || left > 0} onClick={() => void save()}>
               <Download aria-hidden className="size-4" /> {t("Download the copies")}
