@@ -65,3 +65,10 @@ def test_decision_curve_and_outline_overlap():
     }
     one, none = np.array([True, False]), np.array([False, False])
     assert (metrics.dice(one, one), metrics.dice(one, none), metrics.dice(none, none)) == (1.0, 0.0, 1.0)
+
+
+def test_a_class_the_model_thinks_less_likely_is_not_named():
+    # A low bar for tumour and a high one for none, as a model that rarely doubts "no tumour" ends up with.
+    q = {"no_tumor": 0.01, "tumor": 0.86}
+    p = np.array([[0.80, 0.20], [0.30, 0.70], [0.999, 0.001]])
+    assert list(answers(p, ["no_tumor", "tumor"], q)) == ["unsure", "tumor", "no_tumor"]

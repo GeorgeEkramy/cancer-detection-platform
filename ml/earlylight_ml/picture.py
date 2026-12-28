@@ -66,9 +66,16 @@ def encode(spec: dict, given: dict) -> np.ndarray:
 
 
 def answers(probabilities: np.ndarray, classes: list[str], q: dict[str, float]) -> np.ndarray:
-    """The one class that is possible for each case, or "unsure": several are, or none."""
+    """The one class that is possible for each case and also the likeliest, or "unsure".
+
+    Unsure when several classes are possible, or none, or when the only possible one is not the likeliest:
+    with one-sided thresholds that can happen, and naming a class the model thinks less likely would mislead.
+    It only ever turns an answer into "unsure".
+    """
     possible = 1 - probabilities <= np.array([q[name] for name in classes])
-    return np.where(possible.sum(axis=1) == 1, np.array(classes)[possible.argmax(axis=1)], "unsure")
+    best = probabilities.argmax(axis=1)
+    named = (possible.sum(axis=1) == 1) & possible[np.arange(len(best)), best]
+    return np.where(named, np.array(classes)[best], "unsure")
 
 
 def largest_region(mask: np.ndarray) -> np.ndarray:
