@@ -1,6 +1,6 @@
 **EarlyLight**
 
-- [Home](Home.md)
+- [Overview](Home.md)
 
 **Medicine and ML**
 

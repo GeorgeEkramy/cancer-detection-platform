@@ -1,4 +1,4 @@
-# EarlyLight wiki
+# EarlyLight: cancer decision support, explained
 
 Cancer decision support for doctors and patients, built in the open: picture checks that say when they are unsure, a
 patient file that stays on the doctor's device, and results that state where each model fails.
