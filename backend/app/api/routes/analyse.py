@@ -1,0 +1,44 @@
+"""A picture in, an answer out. The picture is the request body itself and is not kept."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Header, Request
+from fastapi.concurrency import run_in_threadpool
+from pydantic import ValidationError
+
+from earlylight_ml.predict import Model
+
+from ...core.errors import InvalidInputError
+from ...services.analysis import analyse
+from ..deps import MACHINE, installed_model, user_limit
+from ..schemas import Analysis, Answers
+
+router = APIRouter(prefix="/analyse", tags=["analyse"])
+
+
+@router.post("/{task}", dependencies=[user_limit("limit_analyse")], openapi_extra=MACHINE)
+async def analyse_picture(
+    request: Request,
+    model: Annotated[Model, Depends(installed_model)],
+    # The patient's answers travel in a header: an address with them in it would be written to access logs.
+    x_answers: Annotated[str | None, Header(max_length=300)] = None,
+) -> Analysis:
+    given = _answers(x_answers, model)
+    body = await request.body()
+    # Running the model takes the processor for a while: off the event loop, so other requests carry on.
+    result = await run_in_threadpool(analyse, model, body, request.headers.get("content-type", ""), given)
+    return Analysis.model_validate(result)
+
+
+def _answers(text: str | None, model: Model) -> dict | None:
+    """None for a check that asks nothing."""
+    spec = model.meta.get("answers")
+    if not spec or not text:
+        return None
+    try:
+        given = Answers.model_validate_json(text)
+    except ValidationError:
+        given = None
+    if given is None or (given.region and given.region not in spec["regions"]):
+        raise InvalidInputError("The answers about the patient could not be read. Check them and try again.")
+    return given.model_dump(exclude_none=True)
