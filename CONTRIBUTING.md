@@ -58,6 +58,7 @@ CI also builds the containers and runs `deploy/smoke_test.py` against them, and 
 | `deploy/` | Model manifest and download script, container images, proxy, end-to-end checks |
 | `infra/`, `loadtest/` | Terraform for three clouds, load test |
 | `docs/` | Model cards and [project documents](docs/README.md) |
+| `wiki/` | The wiki's pages. Edit them here: a workflow copies them to the wiki tab and overwrites changes made there |
 
 New code keeps to the same shape: the services do not import FastAPI or SQLAlchemy, concrete classes are chosen in
 `backend/app/api/deps.py`, and anything a deployment may want to change is a setting in

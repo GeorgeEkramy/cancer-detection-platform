@@ -35,7 +35,7 @@ held back: none works on pictures from elsewhere.
 ## Elsewhere in the repository
 
 [Security policy](../SECURITY.md) · [Contributing](../CONTRIBUTING.md) · [Changelog](../CHANGELOG.md) ·
-[Getting help](../SUPPORT.md) · [Cloud deployment](../infra/README.md)
+[Getting help](../SUPPORT.md) · [Cloud deployment](../infra/README.md) · [Wiki pages](../wiki/Home.md)
 
 ## Keeping these true
 

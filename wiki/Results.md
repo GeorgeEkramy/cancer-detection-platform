@@ -1,0 +1,77 @@
+# Results
+
+Every figure comes from running the released model file again, with 95% intervals. The tables are drawn from
+[`docs/results`](https://github.com/GeorgeEkramy/cancer-detection-platform/tree/main/docs/results); the model cards
+say where each check fails.
+
+"Elsewhere" is a source the model never saw: a Spanish hospital (breast), a Bangladeshi collection (brain), another kind
+of camera (skin), a second tile set from the same research group (colon).
+
+## How well it ranks (AUC)
+
+![AUC with 95% intervals](https://raw.githubusercontent.com/GeorgeEkramy/cancer-detection-platform/main/docs/figures/auc.svg)
+
+| Check | Unseen patients | Elsewhere |
+|---|---|---|
+| Breast ultrasound | 0.926 (0.889–0.957) | 0.909 (0.839–0.957) |
+| Brain MRI | 1.000 (1.000–1.000) | 0.996 (0.991–1.000) |
+| Skin photograph | 0.980 (0.963–0.992) | 0.748 (0.718–0.778) |
+| Colon tissue | 0.998 (0.995–1.000) | 0.983 (0.974–0.990) |
+
+![ROC curves](https://raw.githubusercontent.com/GeorgeEkramy/cancer-detection-platform/main/docs/figures/roc.svg)
+
+## The error that matters: cancer called harmless
+
+![Cancers called harmless](https://raw.githubusercontent.com/GeorgeEkramy/cancer-detection-platform/main/docs/figures/missed.svg)
+
+| Check | Unseen patients | Elsewhere |
+|---|---|---|
+| Breast ultrasound | 4.3% (1.8–9.6) | 6.7% (3.1–13.8) |
+| Brain MRI | 0.0% (0.0–0.6) | 0.0% (0.0–0.7) |
+| Skin photograph | 2.7% (1.3–5.5) | 26.9% (22.1–32.2) |
+| Colon tissue | 0.0% (0.0–2.7) | 1.7% (0.8–3.5) |
+
+## How often it says "not sure"
+
+| Check | Unseen patients | Elsewhere |
+|---|---|---|
+| Breast ultrasound | 25.6% (21.3–30.3) | 29.9% (24.7–35.7) |
+| Brain MRI | 5.0% (3.8–6.7) | 18.1% (15.8–20.7) |
+| Skin photograph | 41.3% (36.1–46.7) | 48.1% (45.8–50.4) |
+| Colon tissue | 18.4% (16.0–21.1) | 16.9% (15.3–18.5) |
+
+## Right when it does answer
+
+| Check | Unseen patients | Elsewhere |
+|---|---|---|
+| Breast ultrasound | 90.3% (86.2–93.3) | 90.3% (85.1–93.8) |
+| Brain MRI | 99.9% (99.3–100.0) | 99.5% (98.7–99.8) |
+| Skin photograph | 91.7% (86.9–94.8) | 86.4% (84.0–88.4) |
+| Colon tissue | 92.9% (90.7–94.5) | 97.4% (96.6–98.1) |
+
+## Are the probabilities honest
+
+![Calibration](https://raw.githubusercontent.com/GeorgeEkramy/cancer-detection-platform/main/docs/figures/calibration.svg)
+
+On the diagonal, "70% likely" happens 70% of the time. Dot size shows how many cases a point rests on. The middle of the
+colon chart rests on a few dozen tiles of two slides, none of them tumour. The skin model is over-confident on the other
+camera.
+
+## Read with care
+
+- **Brain:** near-perfect because the public data is easy to tell apart and numbers no patients
+  ([why](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/model-card-brain.md#why-the-scores-flatter-it)).
+- **Skin:** for close-up phone photographs only. On another camera it is barely ahead of
+  [colour alone](Shortcut-learning.md).
+- **Colon:** seven training slides from one archive; no other laboratory has tested it.
+- **Intervals** say how much the figure depends on which similar cases were picked. They say nothing about a different
+  scanner, hospital or population. Where a set numbers no patients they are likely too narrow.
+
+## Against larger models
+
+| AUC, unseen patients / unseen hospital | EfficientNet-B0, fine-tuned (ours) | BiomedCLIP, frozen | DINOv2, frozen |
+|---|---|---|---|
+| Breast | 0.926 / 0.909 | 0.837 / 0.769 | 0.776 / 0.776 |
+| Brain | 1.000 / 0.996 | 0.997 / 0.973 | 0.999 / 0.954 |
+
+The larger models were not fine-tuned (the laptop card has 2 GB), so this does not say which is better once both are.

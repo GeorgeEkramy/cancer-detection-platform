@@ -18,6 +18,9 @@ upload a real patient's data there.
 > EarlyLight supports a clinician's judgement. It does not diagnose, it is not a medical device and no regulator has
 > approved it. It is never used to tell anyone they do not have cancer.
 
+**New here?** The [wiki](wiki/Home.md) explains the whole project with diagrams, for clinicians, researchers and
+engineers.
+
 ## Contents
 
 [The problem](#the-problem) · [What it does](#what-it-does) · [The app](#the-app) · [Results](#results) · [Which cancers](#which-cancers) ·
