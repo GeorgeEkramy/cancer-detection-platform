@@ -752,6 +752,8 @@
  "Mammogram: one view of one breast, CC or MLO.": "Маммограмма: одна проекция одной молочной железы, CC или MLO.",
  "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Доброкачественный ответ не исключает рак: плотная ткань скрывает опухоли, а для скрининга нужны обе проекции обеих молочных желёз.",
  "This does not look like a mammogram, so no answer is given.": "Это не похоже на маммограмму, поэтому ответ не даётся.",
+ "Look for a name": "Проверьте имя",
+ "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Серии, где имя пациента может быть на самом изображении: {count}. Они отмечены выше. Откройте их перед передачей.",
  "It looks like a picture for another check: {check}.": "Похоже на снимок для другой проверки: {check}.",
  "Use that check": "Использовать эту проверку",
  "Turn away every wrong picture: choose the check that matches the picture you have.": "Отсеять каждый неподходящий снимок: выберите проверку, соответствующую вашему снимку."

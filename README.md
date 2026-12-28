@@ -68,8 +68,9 @@ part, with screenshots and other files named apart. A zip of sorted copies can b
 birth and the makers' private fields written over, each at its own length so that nothing else in the file moves. It
 all happens in the browser, and the files chosen are never changed.
 
-It cannot see a name burned into the pixels or typed into a description, and it is not a certified de-identification
-tool: look at the copies before sharing them.
+It cannot read a name burned into the pixels or typed into a description, and it is not a certified de-identification
+tool. It marks the series most likely to carry a burned-in name (those whose file says so, and ultrasound, endoscopy,
+photographs and screen captures whose file does not say): open them, and look at the copies before sharing them.
 
 ## Warning signs
 

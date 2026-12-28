@@ -12,6 +12,8 @@ export interface Scan {
   description: string;
   centre: string;
   series: string;
+  /** The picture itself may show who the patient is: copies keep the pixels as they are. */
+  burned: boolean;
 }
 export type Skipped = { file: File; why: "not_dicom" | "unreadable" };
 
@@ -42,6 +44,17 @@ async function header(file: Blob) {
   }
 }
 
+// Kinds of picture that machines commonly stamp the patient's name into, when the file does not say either way.
+const STAMPED = /^(US|SC|ES|XC|OT)$/;
+const SECONDARY_CAPTURE = "1.2.840.10008.5.1.4.1.1.7"; // a screen or film saved as a picture
+
+/** The file's own answer (Burned In Annotation) where it gives one, else what kind of picture it is. */
+function stamped(data: dicomParser.DataSet, modality: string) {
+  const says = data.string("x00280301")?.trim().toUpperCase();
+  if (says === "YES" || says === "NO") return says === "YES";
+  return STAMPED.test(modality) || (data.string("x00080016") ?? "").startsWith(SECONDARY_CAPTURE);
+}
+
 export async function readScan(file: File): Promise<Scan | Skipped> {
   try {
     const data = await header(file);
@@ -56,6 +69,7 @@ export async function readScan(file: File): Promise<Scan | Skipped> {
       description: text("x0008103e") || text("x00081030"),
       centre: text("x00080080"),
       series: text("x0020000e"),
+      burned: stamped(data, text("x00080060").toUpperCase()),
     };
   } catch {
     return { file, why: "unreadable" };
@@ -72,8 +86,11 @@ export function group(scans: Scan[]): Group[] {
   for (const { file, series, ...what } of scans) {
     const key = [what.date, what.modality, what.region, series || what.description].join("|");
     const row = rows.get(key);
-    if (row) row.files.push(file);
-    else rows.set(key, { ...what, files: [file] });
+    if (!row) rows.set(key, { ...what, files: [file] });
+    else {
+      row.files.push(file);
+      row.burned ||= what.burned;
+    }
   }
   return [...rows.values()].sort((a, b) => [a.date, a.modality, a.region].join("|").localeCompare([b.date, b.modality, b.region].join("|")));
 }

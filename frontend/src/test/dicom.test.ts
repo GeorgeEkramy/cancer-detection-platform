@@ -14,6 +14,17 @@ describe("DICOM folders", () => {
     expect(await readScan(broken)).toMatchObject({ why: "unreadable" });
   });
 
+  it("marks series that may show a name in the picture itself", async () => {
+    const burned = async (modality: string, says = "") => ((await readScan(dicom("a.dcm", "20260105", modality, says))) as Scan).burned;
+    expect(await burned("US")).toBe(true); // ultrasound machines stamp the name, unless the file says otherwise
+    expect(await burned("US", "NO")).toBe(false);
+    expect(await burned("MR")).toBe(false);
+    expect(await burned("MR", "YES")).toBe(true);
+    // one stamped picture marks its series
+    const series = await Promise.all([dicom(), dicom("b.dcm", "20260105", "MR", "YES")].map(readScan));
+    expect(group(series as Scan[]).map((row) => [row.files.length, row.burned])).toEqual([[2, true]]);
+  });
+
   it("writes over the patient's details, also private and nested ones, and nothing else", async () => {
     const original = dicom();
     const before = await bytes(original);
