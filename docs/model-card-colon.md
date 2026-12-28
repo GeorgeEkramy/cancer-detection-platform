@@ -44,6 +44,11 @@ Measured on the exported file.
 | Tumour-free tiles called tumour | 6.9% | 2.2% |
 | Calibration error (lower is better) | 0.061 | 0.016 |
 
+**What colour alone does.** A logistic regression that sees only the mean and spread of each channel, fitted on the
+same training pictures (`python -m earlylight_ml.shortcut colon --work data/work`), scores AUC 0.97 on the
+test tiles and 0.83 on the second set (the model: 1.00 and 0.98). Stain colour carries most of the answer for this
+question, so a laboratory that stains differently is the thing to fear.
+
 ## The second set is not another laboratory
 
 CRC-VAL-HE-7K holds tiles from 50 other patients, but it was assembled by the same research group, from the NCT

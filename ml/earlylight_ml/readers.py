@@ -243,6 +243,21 @@ def mammogram_mastery(archive: Folder) -> Iterator[Sample]:
         yield Sample(patient=f"mammogram-mastery:{name}", label=label, image=name)
 
 
+def apcdata(archive: Folder) -> Iterator[Sample]:
+    """Smear fields from Uruguay with every cell graded: a field is abnormal if any of its cells is.
+    Picture "0001 ASC US ... .jpg" goes with cell list "0001.csv"."""
+    cells = {}
+    for name in archive.namelist():
+        if name.endswith(".csv"):
+            rows = csv.DictReader(io.StringIO(archive.read(name).decode("utf-8-sig")))
+            cells[name.rsplit("/", 1)[-1][:-4]] = {row["bethesda_system"] for row in rows}
+    for name in sorted(n for n in archive.namelist() if n.lower().endswith(".jpg")):
+        graded = cells.get(name.rsplit("/", 1)[-1].split(" ")[0])
+        if graded:
+            label = "normal" if graded == {"Negative"} else "abnormal"
+            yield Sample(patient=f"apcdata:{name}", label=label, image=name)
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "kather-2016": kather,
     "crc-val-7k": crc_val,
@@ -257,6 +272,7 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "cdd-cesm": cdd_cesm,
     "thyroid-ptc-us": thyroid_ptc,
     "mammogram-mastery": mammogram_mastery,
+    "apcdata-cervix": apcdata,
     "pmram": pmram,
 }
 

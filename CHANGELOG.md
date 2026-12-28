@@ -16,6 +16,11 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A cervical smear model was trained and is **not** released: perfect on its own test pictures, it calls 95% of
+  abnormal fields from another laboratory normal. [Model card](docs/model-card-cervix.md)
+  ([#141](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/141)).
+- `earlylight_ml.shortcut`: how far colour and brightness alone get on a training set, reported in every released
+  model card.
 - "Check a scan" opens DICOM files: the picture is taken out on the user's own device, so nothing else in the file
   is sent, and the file's pixel spacing fills in millimetres per pixel.
 - A mammogram model was trained and is **not** released: it says "not sure" to 98.5% of pictures from a second

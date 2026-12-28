@@ -68,6 +68,11 @@ not, and has barely been tested on harmless spots that looked suspicious.
 
 On the spots a doctor was worried about enough to biopsy, it answers "not sure" more often than not.
 
+**What colour alone does.** A logistic regression that sees only the mean and spread of each channel, fitted on the
+same training pictures (`python -m earlylight_ml.shortcut skin --work data/work`), scores AUC 0.81 on
+unseen patients and 0.72 on the other camera (the model: 0.98 and 0.75). Colour is a real sign on skin, but on the
+other camera the model knows hardly more than colour does.
+
 ## By group (unseen patients)
 
 | Group | Cases (needing action) | AUC | Cancer or precancer called benign | Not sure |
