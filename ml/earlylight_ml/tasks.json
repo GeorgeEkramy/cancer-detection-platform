@@ -13,6 +13,7 @@
   "colour": false,
   "size": 320,
   "outlines": false,
+  "erase_marks": true,
   "train": {"epochs": 20, "batch": 8, "lr": 2e-4, "patience": 6, "members": 3}
  },
  "brain": {

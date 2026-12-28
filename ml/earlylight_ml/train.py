@@ -403,7 +403,7 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
                 for kind in sorted(set(kinds) - {""})
             }
         groups = {}
-        for key in ("dataset", "birads", "device", "plane"):
+        for key in ("dataset", "birads", "device", "plane", "marks"):
             for value in sorted({rows[i].get(key) or "" for i in index} - {""}):
                 members = np.array([rows[i].get(key) == value for i in index])
                 if np.bincount(labels[index][members], minlength=len(classes)).min() >= 5:
@@ -440,6 +440,7 @@ def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
         "colour": config["colour"],
         # false in tasks.json where the training outlines are only boxes: they guide learning, not shown
         "outlines": config.get("outlines", any(r["outlined"] == "True" for r in rows)),
+        **({"erase_marks": True} if config.get("erase_marks") else {}),
         **({"answers": config["answers"]} if asked else {}),
         "members": count,
         "temperature": result["temperature"],
