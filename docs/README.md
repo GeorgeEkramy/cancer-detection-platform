@@ -6,6 +6,7 @@ approved it. These documents say what it is for, where data goes, what has been 
 | Document | The question it answers |
 |---|---|
 | [Intended use](intended-use.md) | Who is each function for, and what must it not be used for? |
+| [Product requirements](product-requirements.md) | Who are the users, what counts as done, and what is not built? |
 | [Architecture](architecture.md) | What runs where, how a check is answered, what holds under load? |
 | [Data flow](data-flow.md) | What leaves the device, what is stored, and for how long? |
 | [Clinical data dictionary](clinical-data-dictionary.md) | What does every field mean, in which unit, with which limits? |
