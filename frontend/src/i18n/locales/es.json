@@ -749,5 +749,6 @@
  "Reports differ": "Los informes difieren",
  "Also written: {values}": "También consta: {values}",
  "It looks like a picture for another check: {check}.": "Parece una imagen para otra comprobación: {check}.",
- "Use that check": "Usar esa comprobación"
+ "Use that check": "Usar esa comprobación",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Rechazar todas las imágenes equivocadas: elija la comprobación que corresponde a su imagen."
 }

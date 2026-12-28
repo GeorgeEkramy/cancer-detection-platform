@@ -749,5 +749,6 @@
  "Reports differ": "Befunde weichen ab",
  "Also written: {values}": "Außerdem angegeben: {values}",
  "It looks like a picture for another check: {check}.": "Es sieht nach einem Bild für eine andere Prüfung aus: {check}.",
- "Use that check": "Diese Prüfung verwenden"
+ "Use that check": "Diese Prüfung verwenden",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Jedes falsche Bild abweisen: Wählen Sie die Prüfung, die zu Ihrem Bild passt."
 }

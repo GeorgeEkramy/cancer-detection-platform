@@ -749,5 +749,6 @@
  "Reports differ": "Заключения расходятся",
  "Also written: {values}": "Также указано: {values}",
  "It looks like a picture for another check: {check}.": "Похоже на снимок для другой проверки: {check}.",
- "Use that check": "Использовать эту проверку"
+ "Use that check": "Использовать эту проверку",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Отсеять каждый неподходящий снимок: выберите проверку, соответствующую вашему снимку."
 }

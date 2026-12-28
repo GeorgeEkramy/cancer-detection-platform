@@ -1,11 +1,9 @@
-import math
-
 import numpy as np
 import pytest
 from PIL import Image
 
 from earlylight_ml.picture import Frame, diameters, largest_region, letterbox
-from earlylight_ml.predict import Model, grey
+from earlylight_ml.predict import Kinds, Model, grey
 
 META = {
     "size": 64,
@@ -93,16 +91,30 @@ def test_a_changed_model_file_is_refused(tmp_path):
         Model.load(tmp_path)
 
 
-def test_distance_says_how_near_a_picture_is_to_what_the_check_knows():
-    gate = {"mean": np.zeros(4), "components": np.eye(4)[:2], "variance": np.ones(2), "rest": 1.0}
-    meta = META | {"gate": {"limit": 10.0}}
-    scan, photo = Image.new("L", (64, 64)), Image.new("RGB", (64, 64), (182, 140, 120))
-    assert (
-        Model(meta, Fake(margin=1.0), gate).distance_from(scan)
-        <= 1
-        < Model(meta, Fake(margin=9.0), gate).distance_from(scan)
-    )
-    assert (
-        Model(meta, Fake(), gate).distance_from(photo) == math.inf
-    )  # a colour picture, a check that reads grey
-    assert Model(META, Fake()).distance_from(scan) == math.inf  # no gate, so nothing can be said
+def test_a_check_reads_only_its_own_group_of_pictures():
+    names = ["breast-ultrasound", "thyroid-ultrasound", "brain-mri", "mammogram"]
+    meta = {
+        "size": 8,
+        "kinds": names,
+        "groups": dict(zip(names, ["ultrasound", "ultrasound", "brain-mri", "mammogram"], strict=True)),
+        "checks": {"breast-ultrasound": "breast", "brain-mri": "brain"},
+        "floor": 0.2,
+        "veto": {"breast": {"thyroid-ultrasound": 0.99}},
+    }
+
+    class Says:
+        def __init__(self, *scores):
+            self.scores = np.array([scores], dtype=np.float32)
+
+        def run(self, _, feed):
+            assert feed["images"].shape == (1, 3, 8, 8) and feed["images"].max() <= 1
+            return [self.scores]
+
+    picture = Image.new("L", (40, 20), 200)
+    judge = lambda task, *scores: Kinds(meta, Says(*scores)).judge(task, picture)  # noqa: E731
+    assert judge("brain", 0, 0, 9, 0) == (False, "brain")
+    assert judge("brain", 9, 0, 0, 0) == (True, "breast")
+    assert judge("brain", 0, 0, 0, 9) == (True, None)  # no check here reads mammograms
+    assert judge("breast", 1, 3, 0, 0) == (False, None)  # maybe thyroid: still ultrasound, so it is read
+    assert judge("breast", 0, 9, 0, 0) == (True, None)  # clearly thyroid
+    assert judge("unlisted", 0, 0, 0, 9) == (False, None)  # nothing known, nothing refused

@@ -10,6 +10,14 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 - The patient brief says which facts no paper states and when two reports give different values
   ([#113](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/113)).
+- A small model names the kind of picture before a check reads it, and a refused picture comes with a button that
+  switches to the check it belongs to ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117),
+  release `models-4`).
+
+### Fixed
+
+- The brain MRI check answered mammograms and liver ultrasound, and the breast ultrasound check answered thyroid
+  ultrasound ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)).
 
 ## [1.0.0] - 2026-12-28
 

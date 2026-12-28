@@ -749,5 +749,6 @@
  "Reports differ": "各报告不一致",
  "Also written: {values}": "另有记录：{values}",
  "It looks like a picture for another check: {check}.": "这看起来是另一项检查的图片：{check}。",
- "Use that check": "改用该检查"
+ "Use that check": "改用该检查",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "拒绝所有不合适的图片：请选择与您的图片相符的检查。"
 }

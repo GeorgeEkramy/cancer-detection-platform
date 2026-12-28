@@ -70,6 +70,7 @@ export default function About() {
         <Card title={t("What none of them can do")}>
           <ul className="list-disc space-y-2 ps-5 text-sm">
             <li>{t("Screen people without symptoms, or decide against a biopsy.")}</li>
+            <li>{t("Turn away every wrong picture: choose the check that matches the picture you have.")}</li>
             <li>{t("Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.")}</li>
             <li>{t("Replace a radiologist or a pathologist. It has no regulatory approval.")}</li>
           </ul>

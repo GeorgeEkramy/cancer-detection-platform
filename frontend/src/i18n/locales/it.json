@@ -749,5 +749,6 @@
  "Reports differ": "I referti non concordano",
  "Also written: {values}": "Riportato anche: {values}",
  "It looks like a picture for another check: {check}.": "Sembra un’immagine per un altro controllo: {check}.",
- "Use that check": "Usa quel controllo"
+ "Use that check": "Usa quel controllo",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Respingere ogni immagine sbagliata: scelga il controllo adatto alla sua immagine."
 }

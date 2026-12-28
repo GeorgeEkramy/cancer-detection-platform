@@ -749,5 +749,6 @@
  "Reports differ": "रिपोर्टों में अंतर है",
  "Also written: {values}": "यह भी लिखा है: {values}",
  "It looks like a picture for another check: {check}.": "यह किसी दूसरी जाँच की तस्वीर लगती है: {check}।",
- "Use that check": "वह जाँच इस्तेमाल करें"
+ "Use that check": "वह जाँच इस्तेमाल करें",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "हर गलत तस्वीर को लौटा देना: अपनी तस्वीर के अनुरूप जाँच चुनें।"
 }

@@ -1,0 +1,21 @@
+{
+  "floor": 0.2,
+  "veto": {"breast": {"thyroid-ultrasound": 0.99, "liver-ultrasound": 0.99}},
+  "kinds": {
+    "breast-ultrasound": {
+      "group": "ultrasound", "check": "breast", "learn": ["bus-bra", "busi"], "outside": ["bus-uclm", "rodrigues-us"]
+    },
+    "thyroid-ultrasound": {"group": "ultrasound", "check": "thyroid", "learn": ["tn5000"]},
+    "liver-ultrasound": {"group": "ultrasound", "learn": ["liver-us"]},
+    "brain-mri": {"group": "brain-mri", "check": "brain", "learn": ["brisc"], "outside": ["pmram"]},
+    "mammogram": {"group": "mammogram", "check": "mammogram", "learn": ["cdd-cesm"]},
+    "colon-slide": {"group": "slide", "check": "colon", "learn": ["kather-2016"], "outside": ["crc-val-7k"]},
+    "cervix-smear": {"group": "slide", "check": "cervix", "learn": ["lbc-cervix"]},
+    "mouth-slide": {"group": "slide", "learn": ["oral-histology"]},
+    "skin-photo": {
+      "group": "skin-photo", "check": "skin",
+      "learn": ["skin:pad-ufes-20"], "outside": ["skin:isic2024-permissive"]
+    },
+    "chest-ct": {"group": "chest-ct", "learn": ["iq-othnccd"]}
+  }
+}

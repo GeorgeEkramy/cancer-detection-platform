@@ -10,7 +10,6 @@ from app.core import security
 from app.domain.entities import CLASSES, Case
 from app.examples import EXAMPLES
 from app.services import fhir
-from earlylight_ml.predict import REFUSED
 
 ANALYSE = "/api/v1/analyse/breast"
 CASES = "/api/v1/cases"
@@ -28,20 +27,22 @@ def send(client, headers, body=None, content_type="image/png", address=ANALYSE):
     )
 
 
-@pytest.mark.parametrize(("away", "expected"), [(0.4, "colon"), (1.4, None)])
-def test_a_refused_picture_is_sent_to_a_check_only_if_that_one_knows_it(client, admin, away, expected):
-    class Refusing(FakeModel):
-        def answer(self, picture):
-            return dict(REFUSED)
+@pytest.mark.parametrize(
+    ("refuses", "looks", "offered"),
+    [(True, "colon", "colon"), (True, "cervix", None), (False, "colon", None)],
+)
+def test_a_picture_of_another_kind_never_reaches_the_check(client, admin, refuses, looks, offered):
+    class Kind:
+        def judge(self, task, picture):
+            assert task == "breast"
+            return refuses, looks
 
-    class Other(FakeModel):
-        def distance_from(self, picture):
-            return away
-
-    client.app.state.models = {"breast": Refusing(), "colon": Other()}
+    client.app.state.models = {"breast": FakeModel(), "colon": FakeModel()}  # no cervix check here
+    client.app.state.kinds = Kind()
     result = send(client, admin).json()
-    assert result["answer"] == "other_kind" and result["receipt"] is None
-    assert result["looks_like"] == expected
+    assert result["answer"] == ("other_kind" if refuses else "malignant")
+    assert (result["receipt"] is None) is refuses
+    assert result["looks_like"] == offered
 
 
 def test_a_picture_gets_an_answer_in_its_own_pixels(client, admin):

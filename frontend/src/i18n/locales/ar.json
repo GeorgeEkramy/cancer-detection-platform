@@ -749,5 +749,6 @@
  "Reports differ": "التقارير تختلف",
  "Also written: {values}": "ورد أيضًا: {values}",
  "It looks like a picture for another check: {check}.": "تبدو صورة لفحص آخر: {check}.",
- "Use that check": "استخدم ذلك الفحص"
+ "Use that check": "استخدم ذلك الفحص",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "رفض كل صورة خاطئة: اختر الفحص المناسب للصورة التي لديك."
 }

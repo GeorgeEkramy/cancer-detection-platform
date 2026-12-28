@@ -7,7 +7,7 @@ import io
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from earlylight_ml.predict import Model
+from earlylight_ml.predict import REFUSED, Kinds, Model
 
 from ..core.errors import InvalidInputError
 
@@ -46,17 +46,24 @@ def _mask(picture: Image.Image | None) -> str | None:
     return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode("ascii")
 
 
-def suggest(models: dict[str, Model], task: str, body: bytes, content_type: str) -> str | None:
-    """The installed check that a refused picture does look like, if any."""
+def analyse(
+    model: Model,
+    body: bytes,
+    content_type: str,
+    given: dict | None = None,
+    kinds: Kinds | None = None,
+    task: str = "",
+) -> dict:
+    """The check's answer. With `kinds`, a picture of another kind never reaches the check, and a
+    refused picture comes with the check it looks to be for."""
     picture = read_picture(body, content_type)
-    away = {name: model.distance_from(picture) for name, model in models.items() if name != task}
-    nearest = min(away, key=away.__getitem__, default=None)
-    return nearest if nearest is not None and away[nearest] <= 1 else None
-
-
-def analyse(model: Model, body: bytes, content_type: str, given: dict | None = None) -> dict:
-    picture = read_picture(body, content_type)
-    result = model.answer(picture) if given is None else model.answer(picture, given)
+    refused, other = kinds.judge(task, picture) if kinds else (False, None)
+    if refused:
+        result = dict(REFUSED)
+    else:
+        result = model.answer(picture) if given is None else model.answer(picture, given)
+    if result["answer"] == "other_kind" and other != task:
+        result["looks_like"] = other
     return result | {
         "width": picture.width,
         "height": picture.height,

@@ -9,7 +9,6 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-import math
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +16,16 @@ import numpy as np
 from PIL import Image
 
 from earlylight_ml.gate import distance
-from earlylight_ml.picture import Frame, answers, diameters, encode, erase_marks, largest_region, softmax
+from earlylight_ml.picture import (
+    Frame,
+    answers,
+    diameters,
+    encode,
+    erase_marks,
+    largest_region,
+    letterbox,
+    softmax,
+)
 
 OUTLINE_SURE = 0.5  # a pixel belongs to the lesion above this probability
 SMALLEST = 0.001  # an outlined region under this share of the picture is noise, not a lesion
@@ -40,6 +48,45 @@ def grey(picture: Image.Image) -> bool:
     sample = picture.convert("RGB").resize((256, 256), Image.Resampling.NEAREST)
     pixels = np.asarray(sample, dtype=np.int16)
     return bool(np.percentile(pixels.max(axis=2) - pixels.min(axis=2), 99) < GREY)
+
+
+class Kinds:
+    """Names the kind of picture, so that a check reads only its own (see kind.py)."""
+
+    def __init__(self, meta: dict, session: Any):
+        self.meta = meta
+        self.session = session
+
+    @classmethod
+    def load(cls, folder: Path) -> Kinds:
+        import onnxruntime as ort
+
+        meta = json.loads((folder / "kind.json").read_text(encoding="utf-8"))
+        body = (folder / "kind.onnx").read_bytes()
+        if hashlib.sha256(body).hexdigest() != meta["sha256"]:
+            raise ValueError(f"{folder / 'kind.onnx'} is not the file that was measured")
+        return cls(meta, ort.InferenceSession(body, providers=["CPUExecutionProvider"]))
+
+    def chances(self, picture: Image.Image) -> dict[str, float]:
+        square = letterbox(picture.convert("RGB"), self.meta["size"], Image.Resampling.BILINEAR)
+        feed = {"images": (np.asarray(square, dtype=np.float32) / 255).transpose(2, 0, 1)[None]}
+        scores = self.session.run(None, feed)[0]
+        return dict(zip(self.meta["kinds"], softmax(scores[0]).tolist(), strict=True))
+
+    def refuses(self, task: str, chances: dict[str, float]) -> bool:
+        """Not likely enough to be of the check's group of kinds, or clearly a kind the check is fooled by."""
+        groups = self.meta["groups"]
+        own = {groups[kind] for kind, check in self.meta["checks"].items() if check == task}
+        if not own:  # a check this model was never told about: nothing to say
+            return False
+        veto = self.meta.get("veto", {}).get(task, {})
+        share = sum(chance for kind, chance in chances.items() if groups[kind] in own)
+        return share < self.meta["floor"] or any(chances[kind] > limit for kind, limit in veto.items())
+
+    def judge(self, task: str, picture: Image.Image) -> tuple[bool, str | None]:
+        """Whether `task` must not read this picture, and which check the picture looks to be for."""
+        chances = self.chances(picture)
+        return self.refuses(task, chances), self.meta["checks"].get(max(chances, key=chances.__getitem__))
 
 
 class Model:
@@ -65,32 +112,19 @@ class Model:
         session = ort.InferenceSession(files["model.onnx"], providers=["CPUExecutionProvider"])
         return cls(meta, session, gate)
 
-    def _run(self, picture: Image.Image, given: dict | None) -> tuple[Frame, list]:
-        """The picture made ready and put through the model: scores, outline, heat map and features."""
+    def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
+        """`given` holds the patient's answers, for the checks that ask questions."""
         frame = Frame.of(picture.size, self.meta["size"])
         colour = self.meta.get("colour", False)
+        if colour and grey(picture):  # surer than texture: a grey picture is not what a colour check reads
+            return dict(REFUSED)
         if self.meta.get("erase_marks"):
             picture = erase_marks(picture)[0]
         square = np.asarray(frame.fit(picture.convert("RGB" if colour else "L")), dtype=np.float32) / 255
         feed = {"images": square.transpose(2, 0, 1)[None] if colour else square[None, None]}
         if "answers" in self.meta:
             feed["answers"] = encode(self.meta["answers"], given or {})[None]
-        return frame, self.session.run(None, feed)
-
-    def distance_from(self, picture: Image.Image) -> float:
-        """How unlike the training pictures this one is, as a share of the refusal limit: 1 or less is near.
-        Infinite where that cannot be said: no gate, or colour where the check reads grey or the other way."""
-        if self.gate is None or self.meta.get("colour", False) == grey(picture):
-            return math.inf
-        features = self._run(picture, None)[1][3]
-        return float(distance(self.gate, features)[0] / self.meta["gate"]["limit"])
-
-    def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
-        """`given` holds the patient's answers, for the checks that ask questions."""
-        # surer than texture: a grey picture is not what a colour check reads
-        if self.meta.get("colour", False) and grey(picture):
-            return dict(REFUSED)
-        frame, (scores, outline, heat, features) = self._run(picture, given)
+        scores, outline, heat, features = self.session.run(None, feed)
         if self.gate is not None and distance(self.gate, features)[0] > self.meta["gate"]["limit"]:
             return dict(REFUSED)
         classes = self.meta["classes"]  # the harmless one first
