@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -89,3 +91,18 @@ def test_a_changed_model_file_is_refused(tmp_path):
     (tmp_path / "meta.json").write_text('{"sha256": {"model.onnx": "0"}}', encoding="utf-8")
     with pytest.raises(ValueError, match="checksum"):
         Model.load(tmp_path)
+
+
+def test_distance_says_how_near_a_picture_is_to_what_the_check_knows():
+    gate = {"mean": np.zeros(4), "components": np.eye(4)[:2], "variance": np.ones(2), "rest": 1.0}
+    meta = META | {"gate": {"limit": 10.0}}
+    scan, photo = Image.new("L", (64, 64)), Image.new("RGB", (64, 64), (182, 140, 120))
+    assert (
+        Model(meta, Fake(margin=1.0), gate).distance_from(scan)
+        <= 1
+        < Model(meta, Fake(margin=9.0), gate).distance_from(scan)
+    )
+    assert (
+        Model(meta, Fake(), gate).distance_from(photo) == math.inf
+    )  # a colour picture, a check that reads grey
+    assert Model(META, Fake()).distance_from(scan) == math.inf  # no gate, so nothing can be said

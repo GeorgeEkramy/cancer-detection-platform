@@ -44,6 +44,8 @@ export interface Analysis {
   height: number;
   /** This result, signed by the server: what is sent to keep it. Absent for a refused picture. */
   receipt?: string;
+  /** For a refused picture: the check that does recognise it. */
+  looks_like?: string | null;
 }
 
 export interface Outlook {

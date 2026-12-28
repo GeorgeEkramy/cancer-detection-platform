@@ -27,7 +27,8 @@ export default function Check() {
   const installed = Object.keys(models.data ?? {});
   const [chosen, setChosen] = useState("breast");
   const task = installed.includes(chosen) ? chosen : (installed[0] ?? chosen);
-  const [picture, setPicture] = useState<{ file: Blob; url: string; example: boolean } | null>(null);
+  // `credit` is set for an example picture: whose it is stays with it, whichever check reads it.
+  const [picture, setPicture] = useState<{ file: Blob; url: string; credit: string | null } | null>(null);
   const [reading, setReading] = useState("");
   const [patient, setPatient] = useState<PatientAnswers>({});
   const [problem, setProblem] = useState<unknown>(null);
@@ -38,12 +39,12 @@ export default function Check() {
   });
   const asked = models.data?.[task]?.answers;
 
-  function take(file: Blob | undefined, example = false) {
+  function take(file: Blob | undefined, credit: string | null = null) {
     if (!file) return;
     setProblem(null);
     if (!KINDS.includes(file.type)) return setProblem(new AppError(msg("Send a PNG or JPEG picture.")));
     if (file.size > MOST_BYTES) return setProblem(new AppError(msg("The file is too large. Choose a smaller one."), {}, 413));
-    setPicture({ file, url: URL.createObjectURL(file), example });
+    setPicture({ file, url: URL.createObjectURL(file), credit });
     setReading("");
     if (picture) setPatient({}); // a second picture may be of another patient
     check.reset();
@@ -61,7 +62,7 @@ export default function Check() {
     try {
       const response = await fetch(EXAMPLES[task]!.file);
       if (!response.ok) throw new Error();
-      take(await response.blob(), true);
+      take(await response.blob(), EXAMPLES[task]!.credit);
     } catch {
       setProblem(new AppError(msg("The example could not be loaded. Choose a picture of your own."), {}, 0));
     }
@@ -128,8 +129,8 @@ export default function Check() {
                   <p className="mt-2 text-sm">{t("Drop a PNG or JPEG here, paste a screenshot, or choose a file.")}</p>
                 </div>
               )}
-              {picture?.example && <p className="mt-2 text-xs text-ink-soft">{/* isolated, so an English credit keeps its order in right-to-left text */}
-                  {t("Example picture: {source}", { source: `\u2068${EXAMPLES[task]!.credit}\u2069` })}</p>}
+              {picture?.credit && <p className="mt-2 text-xs text-ink-soft">{/* isolated, so an English credit keeps its order in right-to-left text */}
+                  {t("Example picture: {source}", { source: `\u2068${picture.credit}\u2069` })}</p>}
             </div>
 
             {asked && (
@@ -173,7 +174,20 @@ export default function Check() {
         <div className="space-y-4" aria-live="polite">
           {check.isPending && <Loading label={t("Reading the picture")} />}
           {check.error && <ErrorNote error={check.error} onRetry={() => check.mutate(check.variables!)} />}
-          {check.data && <Finding key={picture?.url} task={check.variables!.task} result={check.data} reading={reading} />}
+          {check.data && (
+            <Finding
+              key={picture?.url}
+              task={check.variables!.task}
+              result={check.data}
+              reading={reading}
+              onUse={(name) => {
+                setChosen(name); // the picture stays; only the check that reads it changes
+                setReading("");
+                setPatient({});
+                check.reset();
+              }}
+            />
+          )}
           {!check.data && !check.isPending && !check.error && (
             <Card title={t("Before you start")}>
               <ul className="list-disc space-y-2 ps-5 text-sm">

@@ -5,18 +5,33 @@ import { t } from "../i18n";
 import { post } from "../lib/api";
 import { isDemo, useAuth } from "../lib/auth";
 import { chance, decimal, whole } from "../lib/format";
-import { ANSWERS, CHECK_WORDS, classesOf, toneOf } from "../lib/labels";
+import { ANSWERS, CHECKS, CHECK_WORDS, classesOf, toneOf } from "../lib/labels";
 import type { Analysis, Case } from "../lib/types";
 import { Action, text } from "./Action";
 import { Badge, Bar, Card, Field, Warning } from "./ui";
 
 // What a reassuring answer does not mean, for each check.
-export function Finding({ task, result, reading }: { task: string; result: Analysis; reading: string }) {
+export function Finding({ task, result, reading, onUse }: { task: string; result: Analysis; reading: string; onUse: (task: string) => void }) {
   const { session } = useAuth();
   const [spacing, setSpacing] = useState(""); // millimetres per pixel, from the scanner
   const [kept, setKept] = useState<Case | null>(null);
   const { answer, probability, probabilities, lesion } = result;
-  if (answer === "other_kind") return <Warning>{t(CHECK_WORDS[task]!.wrong)}</Warning>;
+  if (answer === "other_kind") {
+    const other = result.looks_like;
+    return (
+      <Warning>
+        {t(CHECK_WORDS[task]!.wrong)}
+        {other && (
+          <span className="mt-2 block">
+            {t("It looks like a picture for another check: {check}.", { check: t(CHECKS[other] ?? other) })}{" "}
+            <button type="button" className="inline-flex min-h-11 items-center underline" onClick={() => onUse(other)}>
+              {t("Use that check")}
+            </button>
+          </span>
+        )}
+      </Warning>
+    );
+  }
   const scale = Number(spacing);
   const safe = classesOf(task)[0];
 

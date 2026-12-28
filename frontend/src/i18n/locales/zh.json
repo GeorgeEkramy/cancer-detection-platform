@@ -744,5 +744,7 @@
  "Unseen slides": "未见过的切片",
  "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "第二组来自同一研究团队，颜色经软件统一处理。您实验室的切片会有所不同。",
  "On that second set it refused nearly one tile in five as the wrong kind of picture.": "在第二组上，它将近五分之一的图块判为类型不符而拒绝作答。",
- "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "从七张切片学习、在两张上测试，全部来自一家医院的档案，基础很窄。"
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "从七张切片学习、在两张上测试，全部来自一家医院的档案，基础很窄。",
+ "It looks like a picture for another check: {check}.": "这看起来是另一项检查的图片：{check}。",
+ "Use that check": "改用该检查"
 }

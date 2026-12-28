@@ -744,5 +744,7 @@
  "Unseen slides": "Lâminas não vistas",
  "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "O segundo conjunto é do mesmo grupo de investigação, com as cores uniformizadas por software. As lâminas do seu laboratório serão diferentes.",
  "On that second set it refused nearly one tile in five as the wrong kind of picture.": "Nesse segundo conjunto recusou quase um em cada cinco recortes como imagem do tipo errado.",
- "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "Aprendeu com sete lâminas e foi testado em duas, todas do arquivo de um só hospital: uma base limitada."
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "Aprendeu com sete lâminas e foi testado em duas, todas do arquivo de um só hospital: uma base limitada.",
+ "It looks like a picture for another check: {check}.": "Parece uma imagem para outra verificação: {check}.",
+ "Use that check": "Usar essa verificação"
 }

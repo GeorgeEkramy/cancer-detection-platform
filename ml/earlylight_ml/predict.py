@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -64,19 +65,32 @@ class Model:
         session = ort.InferenceSession(files["model.onnx"], providers=["CPUExecutionProvider"])
         return cls(meta, session, gate)
 
-    def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
-        """`given` holds the patient's answers, for the checks that ask questions."""
+    def _run(self, picture: Image.Image, given: dict | None) -> tuple[Frame, list]:
+        """The picture made ready and put through the model: scores, outline, heat map and features."""
         frame = Frame.of(picture.size, self.meta["size"])
         colour = self.meta.get("colour", False)
-        if colour and grey(picture):  # surer than texture: a grey picture is not what a colour check reads
-            return dict(REFUSED)
         if self.meta.get("erase_marks"):
             picture = erase_marks(picture)[0]
         square = np.asarray(frame.fit(picture.convert("RGB" if colour else "L")), dtype=np.float32) / 255
         feed = {"images": square.transpose(2, 0, 1)[None] if colour else square[None, None]}
         if "answers" in self.meta:
             feed["answers"] = encode(self.meta["answers"], given or {})[None]
-        scores, outline, heat, features = self.session.run(None, feed)
+        return frame, self.session.run(None, feed)
+
+    def distance_from(self, picture: Image.Image) -> float:
+        """How unlike the training pictures this one is, as a share of the refusal limit: 1 or less is near.
+        Infinite where that cannot be said: no gate, or colour where the check reads grey or the other way."""
+        if self.gate is None or self.meta.get("colour", False) == grey(picture):
+            return math.inf
+        features = self._run(picture, None)[1][3]
+        return float(distance(self.gate, features)[0] / self.meta["gate"]["limit"])
+
+    def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
+        """`given` holds the patient's answers, for the checks that ask questions."""
+        # surer than texture: a grey picture is not what a colour check reads
+        if self.meta.get("colour", False) and grey(picture):
+            return dict(REFUSED)
+        frame, (scores, outline, heat, features) = self._run(picture, given)
         if self.gate is not None and distance(self.gate, features)[0] > self.meta["gate"]["limit"]:
             return dict(REFUSED)
         classes = self.meta["classes"]  # the harmless one first

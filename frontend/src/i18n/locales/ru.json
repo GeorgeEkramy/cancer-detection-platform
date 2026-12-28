@@ -744,5 +744,7 @@
  "Unseen slides": "Новые стёкла",
  "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "Второй набор получен той же исследовательской группой, цвета выровнены программно. Стёкла из вашей лаборатории будут отличаться.",
  "On that second set it refused nearly one tile in five as the wrong kind of picture.": "На втором наборе почти каждый пятый фрагмент был отклонён как изображение не того типа.",
- "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "Обучена на семи стёклах и проверена на двух, все из архива одной больницы: это узкая основа."
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "Обучена на семи стёклах и проверена на двух, все из архива одной больницы: это узкая основа.",
+ "It looks like a picture for another check: {check}.": "Похоже на снимок для другой проверки: {check}.",
+ "Use that check": "Использовать эту проверку"
 }

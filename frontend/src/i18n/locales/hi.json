@@ -744,5 +744,7 @@
  "Unseen slides": "अनदेखी स्लाइडें",
  "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "दूसरा समूह उसी शोध दल का है, जिसके रंग सॉफ़्टवेयर से एक-से किए गए हैं। आपकी प्रयोगशाला की स्लाइडें अलग होंगी।",
  "On that second set it refused nearly one tile in five as the wrong kind of picture.": "उस दूसरे समूह में इसने लगभग हर पाँच में से एक टुकड़े को गलत तरह की तस्वीर मानकर लौटा दिया।",
- "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "सात स्लाइडों से सीखा और दो पर परखा गया, सब एक ही अस्पताल के संग्रह से: आधार सीमित है।"
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "सात स्लाइडों से सीखा और दो पर परखा गया, सब एक ही अस्पताल के संग्रह से: आधार सीमित है।",
+ "It looks like a picture for another check: {check}.": "यह किसी दूसरी जाँच की तस्वीर लगती है: {check}।",
+ "Use that check": "वह जाँच इस्तेमाल करें"
 }

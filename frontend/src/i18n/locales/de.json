@@ -744,5 +744,7 @@
  "Unseen slides": "Ungesehene Schnitte",
  "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "Der zweite Satz stammt von derselben Forschungsgruppe, mit per Software angeglichenen Farben. Schnitte aus Ihrem Labor werden anders aussehen.",
  "On that second set it refused nearly one tile in five as the wrong kind of picture.": "Beim zweiten Satz wies es fast jeden fünften Ausschnitt als falsche Bildart zurück.",
- "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "An sieben Schnitten gelernt und an zwei getestet, alle aus dem Archiv eines Krankenhauses: eine schmale Grundlage."
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "An sieben Schnitten gelernt und an zwei getestet, alle aus dem Archiv eines Krankenhauses: eine schmale Grundlage.",
+ "It looks like a picture for another check: {check}.": "Es sieht nach einem Bild für eine andere Prüfung aus: {check}.",
+ "Use that check": "Diese Prüfung verwenden"
 }

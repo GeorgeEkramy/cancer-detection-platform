@@ -46,6 +46,14 @@ def _mask(picture: Image.Image | None) -> str | None:
     return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode("ascii")
 
 
+def suggest(models: dict[str, Model], task: str, body: bytes, content_type: str) -> str | None:
+    """The installed check that a refused picture does look like, if any."""
+    picture = read_picture(body, content_type)
+    away = {name: model.distance_from(picture) for name, model in models.items() if name != task}
+    nearest = min(away, key=away.__getitem__, default=None)
+    return nearest if nearest is not None and away[nearest] <= 1 else None
+
+
 def analyse(model: Model, body: bytes, content_type: str, given: dict | None = None) -> dict:
     picture = read_picture(body, content_type)
     result = model.answer(picture) if given is None else model.answer(picture, given)

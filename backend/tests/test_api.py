@@ -3,13 +3,14 @@ import io
 from datetime import datetime, timedelta
 
 import pytest
-from conftest import ANALYST_PASSWORD, CSRF, login
+from conftest import ANALYST_PASSWORD, CSRF, FakeModel, login
 from PIL import Image
 
 from app.core import security
 from app.domain.entities import CLASSES, Case
 from app.examples import EXAMPLES
 from app.services import fhir
+from earlylight_ml.predict import REFUSED
 
 ANALYSE = "/api/v1/analyse/breast"
 CASES = "/api/v1/cases"
@@ -25,6 +26,22 @@ def send(client, headers, body=None, content_type="image/png", address=ANALYSE):
     return client.post(
         address, content=png() if body is None else body, headers={**headers, "Content-Type": content_type}
     )
+
+
+@pytest.mark.parametrize(("away", "expected"), [(0.4, "colon"), (1.4, None)])
+def test_a_refused_picture_is_sent_to_a_check_only_if_that_one_knows_it(client, admin, away, expected):
+    class Refusing(FakeModel):
+        def answer(self, picture):
+            return dict(REFUSED)
+
+    class Other(FakeModel):
+        def distance_from(self, picture):
+            return away
+
+    client.app.state.models = {"breast": Refusing(), "colon": Other()}
+    result = send(client, admin).json()
+    assert result["answer"] == "other_kind" and result["receipt"] is None
+    assert result["looks_like"] == expected
 
 
 def test_a_picture_gets_an_answer_in_its_own_pixels(client, admin):

@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from earlylight_ml.predict import Model
 
 from ...core.errors import InvalidInputError
-from ...services.analysis import analyse
+from ...services.analysis import analyse, suggest
 from ..deps import MACHINE, User, installed_model, user_limit
 from ..schemas import Analysis, Answers
 
@@ -34,6 +34,9 @@ async def analyse_picture(
         version = model.meta.get("sha256", {}).get("model.onnx", "")[:12]
         said |= {"task": task, "model": version}
         result["receipt"] = request.app.state.tokens.sign_reading(user.id, said)
+    else:  # the other checks are asked only now, when this one has turned the picture away
+        kind = request.headers.get("content-type", "")
+        result["looks_like"] = await run_in_threadpool(suggest, request.app.state.models, task, body, kind)
     return Analysis.model_validate(result)
 
 
