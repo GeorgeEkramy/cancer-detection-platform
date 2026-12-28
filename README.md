@@ -255,12 +255,14 @@ pip install -e ".[dev]"
 python -m earlylight_ml.fetch --data data/raw bus-bra busi bus-uclm # any id in datasets.json
 pip install -e ".[data]"
 python -m earlylight_ml.prepare breast --data data/raw --out data/work
+python deploy/get_models.py                                # the released models, into artifacts/
 pytest
 uvicorn app.main:create_app --factory --app-dir backend   # the API, on http://127.0.0.1:8000/docs
 cd frontend && npm ci && npm run dev                      # the app, on http://127.0.0.1:5173
 ```
 
-The API reads trained models from `artifacts/` (see below) and says plainly when one is not there. Settings are
+The API reads models from `artifacts/`, either [the released ones](https://github.com/GeorgeEkramy/cancer-detection-platform/releases)
+or ones you train (see below), and says plainly when one is not there. Settings are
 environment variables starting `EARLYLIGHT_`; [`.env.example`](.env.example) lists the ones a deployment needs.
 
 ## Train a model
