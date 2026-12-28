@@ -80,6 +80,22 @@ One T1 slice: no tumour, glioma, meningioma or pituitary tumour. [Model card](do
 left for an outside test turned out to share many pictures with the training set. They show the method works, not
 how it would do at a new hospital. [Why](docs/model-card-brain.md#why-the-scores-flatter-it).
 
+### Would a larger model do better?
+
+Two large models trained on other pictures were tried as they are: a logistic regression on their frozen features,
+on the same splits (`python -m earlylight_ml.compare`).
+
+| AUC · balanced accuracy | Ours: EfficientNet-B0, fine-tuned | BiomedCLIP ViT-B/16, frozen | DINOv2 ViT-S/14, frozen |
+|---|---|---|---|
+| Breast, unseen patients | **0.926 · 86%** | 0.837 · 74% | 0.776 · 69% |
+| Breast, unseen hospital | **0.909 · 82%** | 0.769 · 69% | 0.776 · 67% |
+| Brain, unseen pictures | **1.000 · 99%** | 0.997 · 96% | 0.999 · 91% |
+| Brain, outside collection | **0.996 · 97%** | 0.973 · 80% | 0.954 · 76% |
+
+Training the small network on the scans beats borrowing a large one without training it. It does not show which
+network is better once both are fine-tuned: the larger ones were not fine-tuned here (the laptop card has 2 GB). On
+the brain sets part of the lead may also come from learning the look of the collections.
+
 ## Which cancers
 
 The [catalogue](ml/earlylight_ml/cancers.json) lists **100 cancer types** in ten groups. Not all can be read from an image: open, trustworthy image
