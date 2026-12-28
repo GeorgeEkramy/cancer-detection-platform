@@ -16,6 +16,8 @@ import urllib.parse
 import urllib.request
 
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8080"
+if not BASE.startswith(("https://", "http://")):
+    sys.exit("give the address of the site, starting with http:// or https://")
 PASSWORD = os.environ["EARLYLIGHT_ADMIN_PASSWORD"]
 CSRF = {"X-Requested-With": "earlylight"}
 
@@ -26,7 +28,7 @@ def request(method: str, path: str, body=None, headers: dict | None = None, raw:
         BASE + path, data, {"Content-Type": "application/json", **(headers or {})}, method=method
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as response:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=60) as response:  # noqa: S310  # nosec B310
             return response.status, response.headers, response.read()
     except urllib.error.HTTPError as error:
         return error.code, error.headers, error.read()
@@ -161,7 +163,7 @@ attempts = [
     request(
         "POST",
         "/api/v1/auth/login",
-        {"username": "admin", "password": "wrong-password"},
+        {"username": "admin", "password": "wrong-password"},  # nosec B105 - wrong on purpose
         {"X-Forwarded-For": f"203.0.113.{n}"},
     )[0]
     for n in range(12)
