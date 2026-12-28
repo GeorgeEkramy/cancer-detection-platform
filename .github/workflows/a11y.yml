@@ -52,6 +52,7 @@ jobs:
           nohup uvicorn app.main:create_app --factory --app-dir backend --port 8000 > server.log 2>&1 &
           curl --retry 30 --retry-delay 1 --retry-all-errors -sf http://127.0.0.1:8000/readyz
       - run: python deploy/reader_check.py http://127.0.0.1:8000
+      - run: python deploy/scans_check.py http://127.0.0.1:8000
       - run: python deploy/a11y_audit.py http://127.0.0.1:8000 frontend/node_modules/axe-core/axe.min.js --shots shots
       - name: Server log
         if: failure()
