@@ -79,6 +79,7 @@ and the refresh token in a cookie that scripts cannot read.
 | CSV of lab values | Dates, tests, values, ranges | It is a plain file |
 | Zip of DICOM copies | Pictures with identifying fields written over | Text **in the pixels** or typed into descriptions stays. Dates and unique identifiers are kept |
 | Printed brief | What the reports said | It is paper about a patient |
+| Trial search link, if you open it | The kind of tumour and at most one marker, to ClinicalTrials.gov from your browser | A rare tumour is still a detail about someone |
 
 ## Where the server is
 

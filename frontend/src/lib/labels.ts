@@ -50,7 +50,7 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
   },
   colon: {
     name: msg("Colon tissue slide"),
-    picture: msg("Tissue: one stained (H&E) tile, as seen at 20× magnification."),
+    picture: msg("Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification)."),
     of: msg("Probability of tumour tissue: {chance}"),
     limit: msg("A tile without tumour says nothing about the rest of the slide."),
     wrong: msg("This does not look like a stained tissue tile, so no answer is given."),

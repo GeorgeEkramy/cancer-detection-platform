@@ -171,6 +171,8 @@ describe("the patient file", () => {
 
     const response = screen.getByRole("region", { name: "Response by visit" });
     expect(response).toHaveTextContent("Partial response"); // 81 mm to 47 mm
+    // On paper each size keeps the sentence it was read from.
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(expect.arrayContaining([expect.stringMatching(/Lesion 1: .*mass now 2\.6/)]));
     expect(sent.filter((s) => s.method === "POST" && !s.url.includes("/auth/"))).toEqual([]);
     expect(await problems()).toEqual([]);
   });
@@ -185,6 +187,7 @@ describe("the one-page brief", () => {
     const page = within(brief ?? document.body);
     expect(page.getByText("IIIA")).toBeInTheDocument();
     expect(page.getByText("T2a N2 M0")).toBeInTheDocument();
+    expect(page.getByRole("link", { name: "Find recruiting trials on ClinicalTrials.gov" }).getAttribute("href")).toContain("https://clinicaltrials.gov/search?cond=Lung+cancer&term=PD-L1");
     expect(page.getAllByText("Drug treatment").length).toBeGreaterThan(1);
     expect(page.getByText("Dose change")).toBeInTheDocument();
     expect(await problems()).toEqual([]);

@@ -75,6 +75,9 @@ that contributed nothing to these sets.
 ## Wrong pictures
 
 A separate check compares the picture's texture with the training pictures and refuses what does not look like a
-brain MRI slice. It refused 300 of 300 breast ultrasound pictures and 300 of 300 skin close-ups, and 0.7% of the
-real test slices. It also refused **one in five** slices of the outside collection, which look different enough from
-the training pictures that no answer is given.
+brain MRI slice. It refused 300 of 300 breast ultrasound pictures, 300 of 300 skin close-ups and 300 of 300 colon
+tissue tiles, and 0.5% of the real test slices. It also refused **11%** of the outside collection, which look
+different enough from the training pictures that no answer is given.
+
+The threshold sits between the real validation pictures and the nearest of these wrong kinds, so the 300 of 300 is
+partly by construction. Other kinds of wrong picture (chest X-rays, photographs of documents) were not tried.
