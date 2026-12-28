@@ -268,6 +268,18 @@ The API reads models from `artifacts/`, either [the released ones](https://githu
 or ones you train (see below), and says plainly when one is not there. Settings are
 environment variables starting `EARLYLIGHT_`; [`.env.example`](.env.example) lists the ones a deployment needs.
 
+## Deploy
+
+```bash
+cp .env.example .env        # fill in the three secrets
+docker compose up --build   # http://localhost:8080: nginx, three API replicas, PostgreSQL, Redis
+EARLYLIGHT_ADMIN_PASSWORD=... python deploy/smoke_test.py http://localhost:8080
+```
+
+The images fetch the released models and check them. `Dockerfile.vercel` builds the whole app as one container for
+hosting. Terraform for [AWS](infra/aws), [Azure](infra/azure) and [GCP](infra/gcp) is tested against mocked clouds
+and has never been applied to a real one. [`loadtest/`](loadtest) holds the load test that CI runs.
+
 ## Train a model
 
 No graphics card: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GeorgeEkramy/cancer-detection-platform/blob/main/notebooks/train_colab.ipynb)
