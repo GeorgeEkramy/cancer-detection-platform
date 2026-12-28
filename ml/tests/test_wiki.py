@@ -1,4 +1,5 @@
 import re
+from itertools import pairwise
 from pathlib import Path
 
 WIKI = Path(__file__).parents[2] / "wiki"
@@ -17,3 +18,12 @@ def test_every_link_between_wiki_pages_leads_somewhere():
         ):
             assert (WIKI / name).exists(), f"{page.name} links to {name}"
             assert not anchor or anchor in anchors(WIKI / name), f"{page.name} links to {name}#{anchor}"
+
+
+def test_the_sidebar_lists_every_page_and_each_leads_to_the_next():
+    sidebar = (WIKI / "_Sidebar.md").read_text(encoding="utf-8")
+    order = re.findall(r"\]\(([A-Za-z0-9_-]+\.md)\)", sidebar)
+    assert sorted(order) == sorted(page.name for page in WIKI.glob("[!_]*.md"))
+    for name, following in pairwise(order):
+        last = (WIKI / name).read_text(encoding="utf-8").rstrip().splitlines()[-1]
+        assert last.startswith("Next: ") and last.endswith(f"({following})"), name

@@ -2,6 +2,8 @@
 
 A wrong answer that is believed is the main risk. Three mechanisms make the app hold back instead.
 
+**On this page:** [1. Not sure (split conformal prediction)](Not-sure-and-refusals.md#1-not-sure-split-conformal-prediction) · [2. The kind of picture](Not-sure-and-refusals.md#2-the-kind-of-picture) · [3. The check's own gate](Not-sure-and-refusals.md#3-the-checks-own-gate) · [What still gets through](Not-sure-and-refusals.md#what-still-gets-through)
+
 ## 1. Not sure (split conformal prediction)
 
 After [temperature scaling](https://proceedings.mlr.press/v70/guo17a.html) on validation patients, each class gets its
@@ -35,3 +37,7 @@ the others sit far away.
 
 Refusal is not perfect. A thyroid ultrasound, for example, still reaches the breast check about one time in three.
 Each model card lists what its check refused and what it did not; choose the check that matches the picture.
+
+---
+
+Next: [Data and splits](Data-and-splits.md)

@@ -9,6 +9,8 @@ patient file that stays on the doctor's device, and results that state where eac
 [Live demo](https://earlylight-cancer.vercel.app) · [Code](https://github.com/GeorgeEkramy/cancer-detection-platform) ·
 [Model cards](https://github.com/GeorgeEkramy/cancer-detection-platform/tree/main/docs)
 
+**On this page:** [Read this wiki by what you are](Home.md#read-this-wiki-by-what-you-are) · [The whole thing on one page](Home.md#the-whole-thing-on-one-page) · [Status](Home.md#status)
+
 ## Read this wiki by what you are
 
 | You are | Start with |
@@ -47,3 +49,7 @@ flowchart TB
 | Cervical smear, thyroid ultrasound, mammogram, lymph node | Trained, **held back**: not good enough on pictures from elsewhere |
 
 Milestones and open work are in [issues](https://github.com/GeorgeEkramy/cancer-detection-platform/issues).
+
+---
+
+Next: [How a picture is read](How-a-picture-is-read.md)
