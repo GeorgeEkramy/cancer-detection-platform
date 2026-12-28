@@ -751,5 +751,7 @@
  "Mammogram": "Mamografia",
  "Mammogram: one view of one breast, CC or MLO.": "Mamografia: uma incidência de uma mama, CC ou MLO.",
  "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Um resultado benigno não exclui câncer: mamas densas escondem tumores, e a leitura de rastreio precisa das duas incidências das duas mamas.",
- "This does not look like a mammogram, so no answer is given.": "Isto não parece uma mamografia, por isso nenhuma resposta é dada."
+ "This does not look like a mammogram, so no answer is given.": "Isto não parece uma mamografia, por isso nenhuma resposta é dada.",
+ "Look for a name": "Procure um nome",
+ "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Séries que podem mostrar o nome do doente na própria imagem: {count}. Estão assinaladas acima. Abra-as antes de partilhar."
 }

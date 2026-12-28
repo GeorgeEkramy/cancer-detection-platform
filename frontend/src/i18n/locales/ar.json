@@ -751,5 +751,7 @@
  "Mammogram": "صورة الماموجرام",
  "Mammogram: one view of one breast, CC or MLO.": "ماموجرام: لقطة واحدة لثدي واحد (CC أو MLO).",
  "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "النتيجة الحميدة لا تستبعد السرطان: فالثدي الكثيف يُخفي الأورام، وقراءة الفحص المسحي تحتاج إلى لقطتين لكل ثدي.",
- "This does not look like a mammogram, so no answer is given.": "لا تبدو هذه صورة ماموجرام، لذلك لا تُعطى أي نتيجة."
+ "This does not look like a mammogram, so no answer is given.": "لا تبدو هذه صورة ماموجرام، لذلك لا تُعطى أي نتيجة.",
+ "Look for a name": "ابحث عن اسم",
+ "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "سلاسل قد يظهر فيها اسم المريض داخل الصورة نفسها: {count}. وهي مُعلَّمة أعلاه. افتحها قبل المشاركة."
 }
