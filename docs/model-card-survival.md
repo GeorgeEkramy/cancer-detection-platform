@@ -43,13 +43,19 @@ than thyroid cancer would otherwise earn most of the score.
 Both NIH open access. TCGA patients were mostly diagnosed between 1999 and 2013, in the United States and a few other
 countries; 73% are recorded as white, 8% Black, 6% Asian, and the rest are not recorded.
 
+## Fields left blank
+
+A blank age, sex, stage or grade takes the average of that cancer's patients, so with only the cancer given the answer
+is for its average patient. About two thirds of the held-out patients lack at least one of the four, and the Brier and
+calibration figures below are computed this way.
+
 ## Results
 
 | | Alive | No progression |
 |---|---:|---:|
 | Concordance, unseen patients | 0.659 | 0.608 |
 | Concordance, another programme (CPTAC) | 0.646 | not recorded there |
-| Brier score at 1, 3, 5 years (lower is better) | 0.085, 0.153, 0.180 | 0.128, 0.174, 0.175 |
+| Brier score at 1, 3, 5 years (lower is better) | 0.085, 0.153, 0.181 | 0.128, 0.174, 0.175 |
 
 ![Calibration at five years, and concordance cancer by cancer](survival-results.png)
 
