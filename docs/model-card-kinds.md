@@ -34,10 +34,10 @@ Each training picture is used with two mirrored, cropped and relit copies.
 | Kind | Learnt from | Also scored on, never learnt from |
 |---|---|---|
 | Breast ultrasound | BUS-BRA, BUSI | BUS-UCLM, Rodrigues |
-| Thyroid ultrasound | TN5000 | none |
-| Liver ultrasound | Zenodo 7272660 | none |
+| Thyroid ultrasound | TN5000 | Mendeley dp7zp2pb2v (added later) |
+| Liver ultrasound | Zenodo 7272660 | Byra fatty liver, Warsaw (added later) |
 | Brain MRI | BRISC 2025 | PMRAM |
-| Mammogram | CDD-CESM | none |
+| Mammogram | CDD-CESM | Mammogram Mastery, Iraq (added later) |
 | Colon slide | Kather 2016 | CRC-VAL-HE-7K |
 | Cervix smear | Mendeley zddtpgzv63 | none |
 | Mouth slide | Mendeley ftmp4cvtmb | none |
@@ -94,10 +94,21 @@ No check answered fewer of its own pictures with the model than without. The low
 tiles are those checks' own refusals. Strays it stopped: every mammogram and liver ultrasound the brain check used to
 answer, and two in three of the thyroid ultrasounds that reached the breast check.
 
+## Collections from elsewhere, added later
+
+The strays above come from the collections the model learnt them from. These come from other places; the released model
+was scored on them unchanged, 200 pictures each.
+
+| Pictures | Right group | Breast check | Brain check |
+|---|---:|---:|---:|
+| Thyroid ultrasound, Mendeley dp7zp2pb2v | 99.5% | **20% → 12%** | **63% → 0%** |
+| Liver ultrasound, Warsaw | 97.0% | 0% | **100% → 0%** |
+| Mammogram, Iraq (Mammogram Mastery) | 90.0% | 0% | **72% → 0%** |
+
 ## Limits
 
-- **Thyroid ultrasound still reaches the breast check** about one time in three, and that figure comes from the one
-  thyroid collection the model learnt from. From another machine it may be more.
+- **Thyroid ultrasound still reaches the breast check**: about one time in three from the collection the model learnt
+  from, and one in eight from the other one scored. Another machine may give more.
 - The groups, the 20% and the 99% were chosen after looking at the scores above, so those are a little optimistic.
 - Only the kinds listed are known. A photograph of a page, a chest X-ray or a holiday picture still depends on the
   check's own refusal.
@@ -111,3 +122,11 @@ python -m earlylight_ml.kind --data data/raw --work data/work --out runs/kind --
 ```
 
 The collections and rules are listed in [`ml/earlylight_ml/kinds.json`](../ml/earlylight_ml/kinds.json).
+
+The table of collections from elsewhere, with the released model left as it is (`python -m earlylight_ml.fetch
+--data data/raw thyroid-ptc-us liver-byra mammogram-mastery` first):
+
+```sh
+python -m earlylight_ml.kind --data data/raw --work data/work --out artifacts/kind --models artifacts \
+  --only thyroid-ptc-us liver-byra mammogram-mastery --count 200
+```

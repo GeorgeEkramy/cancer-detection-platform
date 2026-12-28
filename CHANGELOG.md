@@ -14,6 +14,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The kind-of-picture model is scored on thyroid ultrasound, liver ultrasound and mammograms from places it never
+  learnt from; the strays it stopped before, it stops there too
+  ([#121](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/121)).
 - Scan folders marks the series that may show the patient's name in the picture itself, and can black out the top of
   those pictures in the copies, with a preview (uncompressed pictures only).
 - Pathology reports with Arabic or Spanish wording are read for type, grade, stage, lymph nodes, margins and
