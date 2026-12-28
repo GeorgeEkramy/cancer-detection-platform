@@ -216,13 +216,14 @@ def fetch(entry: dict, data: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("ids", nargs="*", help="datasets to fetch (default: all)")
+    parser.add_argument("ids", nargs="*", help="datasets to fetch (default: all but the excluded ones)")
     args = parser.parse_args()
     registry = {e["id"]: e for e in json.loads(REGISTRY.read_text(encoding="utf-8"))}
     unknown = set(args.ids) - set(registry)
     if unknown:
         parser.error(f"unknown dataset: {', '.join(sorted(unknown))}")
-    for name in args.ids or registry:
+    wanted = [name for name, entry in registry.items() if entry["role"] != "excluded"]
+    for name in args.ids or wanted:
         fetch(registry[name], args.data)
 
 

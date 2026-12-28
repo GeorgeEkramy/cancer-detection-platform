@@ -112,7 +112,8 @@ popular copy of a skin dataset is marked "public domain" although its source for
 | [BUSI](https://doi.org/10.1016/j.dib.2019.104863) | 780 breast ultrasound images with outlines | **Egypt** | CC BY 4.0 | Training |
 | [BUS-UCLM](https://data.mendeley.com/datasets/7fvgj4jsp7) | 683 breast ultrasound images with outlines | Spain | CC BY 4.0 | Outside test |
 | [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training |
-| [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | Outside test |
+| [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
+| [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
 | [TCGA](https://www.cancer.gov/tcga) through the GDC | Clinical records of 11,428 patients, 33 cancer types | United States | NIH open access | Survival |
 | [CPTAC](https://proteomics.cancer.gov/programs/cptac) through the GDC | Clinical records of 2,208 patients | Several | NIH open access | Outside test |
 
@@ -120,6 +121,9 @@ popular copy of a skin dataset is marked "public domain" although its source for
 
 - **BUSI repeats itself.** Its 780 pictures are only 623 distinct ones once near-copies are matched (it gives no
   patient numbers). Splitting them at random puts the same picture in training and testing.
+- **Two brain sets meant as outside tests are largely the training set again.** 47% of BDNeuro's files are byte for
+  byte files of BRISC (55% near copies), and 54% of the pictures of another set are near copies, with the same
+  labels. A model tested on them would be marked on pictures it had studied.
 - **Some copies disagree.** A few near-identical pictures carry both a benign and a malignant label. They are set
   aside.
 
