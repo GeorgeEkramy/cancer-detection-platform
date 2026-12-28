@@ -65,5 +65,4 @@ Only the current `main` branch and the latest release receive fixes.
 
 EarlyLight is decision support for research and evaluation. It can be wrong. No regulator has approved it, and it
 has not had an independent penetration test or a data protection assessment. Do not put real patient data on a
-public demo. The threats considered, and the gaps accepted, are in the
-[threat model](docs/security/threat-model.md).
+public demo.

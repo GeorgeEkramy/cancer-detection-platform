@@ -13,7 +13,7 @@ Use the bundled examples, open datasets named in [`datasets.json`](ml/earlylight
 |---|---|
 | A clinician | Tell us what your day needs ([clinician feedback form](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/new?template=clinician_feedback.yml)), check the warning-sign wording and the translations, report an answer that is wrong or unsafe |
 | A developer | Issues labelled [`good first issue`](https://github.com/GeorgeEkramy/cancer-detection-platform/labels/good%20first%20issue) or [`help wanted`](https://github.com/GeorgeEkramy/cancer-detection-platform/labels/help%20wanted) |
-| A machine-learning engineer | Better tests of the existing models before new ones; see the [validation plan](docs/validation-plan.md) |
+| A machine-learning engineer | Better tests of the existing models before new ones |
 | Someone who reads another language | Fix a translation in `frontend/src/i18n/locales/` |
 | Anyone | Accessibility problems, unclear wording, a dataset suggestion |
 
@@ -53,7 +53,7 @@ yourself, and say so in the pull request.
 | `backend/app/` | FastAPI: `api/` routes and contracts, `services/` rules, `domain/` plain objects, `infrastructure/` database, rate limits, model loading, `core/` settings and security |
 | `frontend/src/` | React app: `pages/`, `components/`, `lib/` (the patient-file and DICOM logic runs here, in the browser), `i18n/` |
 | `deploy/` | Model manifest and download script |
-| `docs/` | Model cards, intended use, data flow, data dictionary, validation plan, risk register |
+| `docs/` | Model cards and project documents |
 
 New code keeps to the same shape: the services do not import FastAPI or SQLAlchemy, concrete classes are chosen in
 `backend/app/api/deps.py`, and anything a deployment may want to change is a setting in
