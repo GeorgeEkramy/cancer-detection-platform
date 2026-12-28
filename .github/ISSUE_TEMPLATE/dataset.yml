@@ -1,22 +1,46 @@
 name: Suggest a dataset
 description: Data that could add a cancer type or test a model
-labels: ["area: data"]
+title: "Dataset: "
+labels: ["type: feature", "area: data"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Only open data can be used. **Do not attach data here**, only link to where its publisher offers it.
   - type: input
+    id: publisher
     attributes:
       label: Original publisher's page
       description: The page of the people who made it, not a copy.
     validations:
       required: true
   - type: input
+    id: licence
     attributes:
       label: Licence stated there
-      description: Only CC0, CC BY or an equivalent open licence can be used.
+      description: Only CC0, CC BY, NIH open access or an equivalent open licence can be used. No NonCommercial, NoDerivatives or ShareAlike.
     validations:
       required: true
   - type: textarea
+    id: holds
     attributes:
       label: What it holds
       description: Cancer type, kind of image or record, how many patients, how labels were confirmed.
     validations:
       required: true
+  - type: dropdown
+    id: use
+    attributes:
+      label: What it could be used for
+      options:
+        - Training
+        - Testing on data the model never saw
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: caveats
+    attributes:
+      label: Known problems
+      description: Patient numbers missing, copies of another set, one class per hospital, and so on.
