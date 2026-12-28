@@ -9,7 +9,7 @@ import argparse
 import base64
 import sys
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 DRAW = """() => {
   const canvas = Object.assign(document.createElement('canvas'), { width: 1400, height: 260 });
@@ -40,8 +40,11 @@ def main() -> int:
         drawn = base64.b64decode(page.evaluate(DRAW))
         picture = {"name": "report.png", "mimeType": "image/png", "buffer": drawn}
         page.locator("input[type=file]").first.set_input_files(picture)
-        done = "document.querySelector('textarea').value || document.querySelector('[role=alert]')"
-        page.wait_for_function(done, timeout=180_000)
+        # An assertion, not wait_for_function: that one needs eval, which the page rightly forbids.
+        try:
+            expect(report).not_to_have_value("", timeout=120_000)
+        except AssertionError:
+            print(page.locator("main").inner_text(), file=sys.stderr)
         read = report.input_value()
         browser.close()
     print(f"read from the picture: {read!r}")
