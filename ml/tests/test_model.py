@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 torch = pytest.importorskip(
@@ -6,7 +7,7 @@ torch = pytest.importorskip(
 pytest.importorskip("torchvision")
 
 from earlylight_ml.model import Net  # noqa: E402
-from earlylight_ml.train import augment, losses  # noqa: E402
+from earlylight_ml.train import augment, fit, losses  # noqa: E402
 
 
 def test_one_pass_gives_a_class_an_outline_and_a_heat_map():
@@ -50,3 +51,29 @@ def test_a_picture_without_a_class_still_teaches_the_outline():
         scores, outline, torch.tensor([-1, -1]), torch.zeros(2, 1, 8, 8), torch.tensor([True, True]), None
     )
     assert classify.item() == 0 and draw.item() > 0
+
+
+def test_a_saved_run_is_carried_on_only_with_the_same_split(tmp_path, capsys):
+    side = 256
+    (tmp_path / "breast").mkdir()
+    np.save(
+        tmp_path / "breast" / "images.npy",
+        np.random.default_rng(0).integers(0, 255, (6, side, side), dtype=np.uint8),
+    )
+    np.save(tmp_path / "breast" / "masks.npy", np.zeros((6, side, side // 8), dtype=np.uint8))
+
+    def table(sides):
+        rows = [f"{'benign' if i % 2 else 'malignant'},False,{s}" for i, s in enumerate(sides)]
+        (tmp_path / "breast" / "table.csv").write_text(
+            "\n".join(["label,outlined,side", *rows]), encoding="utf-8"
+        )
+
+    def run():
+        fit("breast", tmp_path, tmp_path / "out", epochs=1, pretrained=False)
+        return capsys.readouterr().out
+
+    table(["train"] * 4 + ["val"] * 2)
+    run()
+    assert "carrying on after epoch 1" in run()
+    table(["train"] * 3 + ["val"] * 3)  # the data was prepared again
+    assert "starting afresh" in run()
