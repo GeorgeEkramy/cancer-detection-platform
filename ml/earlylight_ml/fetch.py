@@ -195,6 +195,8 @@ def fetch(entry: dict, data: Path) -> None:
         raise ValueError(
             f"{entry['id']}: host says licence {label!r}, registry expects {expected!r}: not downloading"
         )
+    if "only" in entry:  # the originals, not the publisher's augmented copies
+        files = [file for file in files if file.path in entry["only"]]
     folder = data / entry["id"]
     folder.mkdir(parents=True, exist_ok=True)
     total = 0

@@ -38,6 +38,16 @@ def fingerprint(image: Image.Image) -> np.ndarray:
     return np.packbits(small[:, 1:] > small[:, :-1])
 
 
+def copied(known: np.ndarray, new: np.ndarray, limit: int = SAME) -> np.ndarray:
+    """For each `new` fingerprint, whether a near copy of it is among the `known` ones."""
+    return np.concatenate(
+        [
+            (np.bitwise_count(new[start : start + 200, None] ^ known[None]).sum(axis=2) <= limit).any(axis=1)
+            for start in range(0, len(new), 200)
+        ]
+    )
+
+
 def groups_of(patients: list[str], prints: np.ndarray) -> np.ndarray:
     """One number per image, shared by everything that must stay on the same side of a split."""
     parent = list(range(len(patients)))
@@ -89,7 +99,7 @@ def read(archive: zipfile.ZipFile, name: str, mode: str) -> Image.Image:
 
 def outline(archive: zipfile.ZipFile, sample: Sample, size: tuple[int, int]) -> Image.Image:
     joined = np.zeros(size[::-1], dtype=bool)
-    for name in sample.masks:
+    for name in sample.masks or ():
         colours = np.asarray(read(archive, name, "RGB").resize(size, Image.Resampling.NEAREST))
         joined |= colours.max(axis=2) > 127
     return Image.fromarray(joined.astype(np.uint8) * 255)
@@ -122,7 +132,7 @@ def prepare(task: str, data: Path, out: Path) -> dict:
                         "dataset": dataset,
                         "patient": sample.patient,
                         "label": sample.label,
-                        "outlined": bool(sample.masks),
+                        "outlined": sample.masks is not None,
                         "image": sample.image,
                         **sample.extra,
                     }
@@ -130,9 +140,18 @@ def prepare(task: str, data: Path, out: Path) -> dict:
         print(f"{dataset}: {sum(r['dataset'] == dataset for r in table)} images", flush=True)
 
     hashes = np.stack(prints)
+    outside = np.array([registry[r["dataset"]]["role"] == "outside test" for r in table])
+    # An outside set that repeats training pictures would be marked on what the model studied: drop them.
+    checked = np.array([registry[r["dataset"]].get("drop_copies", False) for r in table])
+    if checked.any():
+        twin = np.zeros(len(table), dtype=bool)
+        twin[checked] = copied(hashes[~outside], hashes[checked])
+        kept = np.flatnonzero(~twin)
+        print(f"left out {twin.sum()} outside pictures that are copies of training pictures", flush=True)
+        table, images, masks = ([each[i] for i in kept] for each in (table, images, masks))
+        hashes, outside = hashes[kept], outside[kept]
     groups = groups_of([r["patient"] for r in table], hashes)
     labels = [r["label"] for r in table]
-    outside = np.array([registry[r["dataset"]]["role"] == "outside test" for r in table])
     bad = disputed(groups, labels, hashes)
     sides = split(labels, groups, outside)
     for row, group, side, is_bad in zip(table, groups, sides, bad, strict=True):

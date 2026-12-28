@@ -19,7 +19,7 @@ class Sample:
     patient: str  # unique across datasets; one per image where the publisher gives no patient numbers
     label: str
     image: str  # name inside the archive
-    masks: tuple[str, ...] = ()  # the lesion's outline; several files are joined
+    masks: tuple[str, ...] | None = None  # the lesion's outline files, () for none there, None for unknown
     extra: dict = field(default_factory=dict)
 
 
@@ -60,10 +60,44 @@ def bus_uclm(archive: zipfile.ZipFile) -> Iterator[Sample]:
         yield Sample(patient=f"bus-uclm:{patient}", label=label, image=name, masks=(mask,))
 
 
+def brisc(archive: zipfile.ZipFile) -> Iterator[Sample]:
+    """Class folders give the labels; a second folder holds the tumour outlines under the same file names."""
+    names = set(archive.namelist())
+    kinds = "glioma|meningioma|pituitary|no_tumor"
+    pattern = rf"brisc2025/classification_task/(train|test)/({kinds})/([^/]+)\.jpg"
+    for name in sorted(names):
+        found = re.fullmatch(pattern, name)
+        if found:
+            mask = f"brisc2025/segmentation_task/{found[1]}/masks/{found[3]}.png"
+            yield Sample(
+                patient=f"brisc:{found[3]}",  # the publisher gives no patient numbers
+                label=found[2],
+                image=name,
+                masks=(mask,) if mask in names else () if found[2] == "no_tumor" else None,
+                extra={"plane": found[3].split("_")[-2]},
+            )
+
+
+def pmram(archive: zipfile.ZipFile) -> Iterator[Sample]:
+    """Raw brain scans in class folders. No outlines, no patient numbers."""
+    kinds = {"Glioma": "glioma", "Meningioma": "meningioma", "Normal": "no_tumor", "Pituitary": "pituitary"}
+    for name in sorted(archive.namelist()):
+        found = re.fullmatch(rf"Raw/512({'|'.join(kinds)})/([^/]+)\.jpg", name)
+        if found:
+            yield Sample(
+                patient=f"pmram:{found[1]}/{found[2]}",
+                label=kinds[found[1]],
+                image=name,
+                masks=() if found[1] == "Normal" else None,
+            )
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "bus-bra": bus_bra,
     "busi": busi,
     "bus-uclm": bus_uclm,
+    "brisc": brisc,
+    "pmram": pmram,
 }
 
 

@@ -5,5 +5,12 @@
   "colour": false,
   "size": 256,
   "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3}
+ },
+ "brain": {
+  "datasets": ["brisc", "pmram"],
+  "classes": ["no_tumor", "glioma", "meningioma", "pituitary"],
+  "colour": false,
+  "size": 256,
+  "train": {"epochs": 16, "batch": 12, "lr": 2e-4, "patience": 5, "members": 3}
  }
 }
