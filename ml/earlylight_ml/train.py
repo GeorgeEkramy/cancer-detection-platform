@@ -1,0 +1,343 @@
+"""Train one task's model on a laptop card or a Colab card, export it and measure the exported file.
+
+    python -m earlylight_ml.train breast --work DIR --out DIR
+
+A run that stops carries on from its last finished epoch. It waits whenever the card gets hot.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import csv
+import ctypes
+import datetime as dt
+import hashlib
+import json
+import math
+import shutil
+import subprocess  # nosec B404 - only nvidia-smi, with fixed arguments
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from earlylight_ml import metrics
+from earlylight_ml.model import Net
+
+HERE = Path(__file__).parent
+TOO_HOT, COOL_ENOUGH = 85, 75  # degrees Celsius
+
+
+def log(message: str) -> None:
+    print(f"{dt.datetime.now():%H:%M:%S} {message}", flush=True)
+
+
+def card_temperature() -> int | None:
+    tool = shutil.which("nvidia-smi")
+    if not tool:
+        return None
+    out = subprocess.run(  # noqa: S603  # nosec B603 - fixed arguments
+        [tool, "--query-gpu=temperature.gpu", "--format=csv,noheader"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.split()
+    return int(out[0]) if out and out[0].isdigit() else None
+
+
+def cool_down() -> None:
+    now = card_temperature()
+    if now is None or now < TOO_HOT:
+        return
+    log(f"graphics card at {now} C: pausing")
+    while (now := card_temperature()) is not None and now > COOL_ENOUGH:
+        time.sleep(20)
+
+
+def keep_awake() -> None:
+    """A laptop that goes to sleep stops training: ask Windows to stay up while this process runs."""
+    with contextlib.suppress(AttributeError):  # not Windows
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+
+
+def load(task: str, work: Path) -> tuple[dict, list[dict], np.ndarray, np.ndarray, np.ndarray]:
+    config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
+    with (work / task / "table.csv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    images = np.load(work / task / "images.npy")
+    images = images[:, None] if images.ndim == 3 else images.transpose(0, 3, 1, 2)
+    masks = np.unpackbits(np.load(work / task / "masks.npy"), axis=-1)[:, None, :, : images.shape[-1]]
+    # -1: no class of this task (a picture without a lesion). It still teaches the outline there is nothing.
+    labels = np.array(
+        [config["classes"].index(r["label"]) if r["label"] in config["classes"] else -1 for r in rows]
+    )
+    return config, rows, images, masks, labels
+
+
+def augment(images: torch.Tensor, masks: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Mirror, turn, zoom and shift picture and outline alike; vary the picture's brightness and contrast."""
+    n, device = images.shape[0], images.device
+    spread = lambda width: (torch.rand(n, device=device) - 0.5) * width  # noqa: E731
+    angle, scale = spread(math.radians(24)), 1 + spread(0.3)
+    mirror = torch.where(torch.rand(n, device=device) < 0.5, -1.0, 1.0)
+    cos, sin = torch.cos(angle) * scale, torch.sin(angle) * scale
+    rows = [
+        torch.stack([cos * mirror, -sin, spread(0.1)], 1),
+        torch.stack([sin * mirror, cos, spread(0.1)], 1),
+    ]
+    grid = F.affine_grid(torch.stack(rows, 1), list(images.shape), align_corners=False)
+    images = F.grid_sample(images, grid, align_corners=False)
+    masks = F.grid_sample(masks, grid, mode="nearest", align_corners=False)
+    images = images * (1 + spread(0.4).view(n, 1, 1, 1)) + spread(0.2).view(n, 1, 1, 1)
+    return images.clamp(0, 1), masks
+
+
+def losses(scores, outline, labels, masks, outlined, weight) -> tuple[torch.Tensor, torch.Tensor]:
+    known = labels >= 0
+    classify = (
+        F.cross_entropy(scores[known], labels[known], weight=weight) if known.any() else scores.sum() * 0
+    )
+    if not outlined.any():
+        return classify, outline.sum() * 0
+    logit, truth = outline[outlined], masks[outlined]
+    found = torch.sigmoid(logit)
+    overlap = (2 * (found * truth).sum((1, 2, 3)) + 1) / (found.sum((1, 2, 3)) + truth.sum((1, 2, 3)) + 1)
+    return classify, F.binary_cross_entropy_with_logits(logit, truth) + 1 - overlap.mean()
+
+
+def batch(images, masks, index, device) -> tuple[torch.Tensor, torch.Tensor]:
+    return (
+        torch.from_numpy(images[index]).to(device).float() / 255,
+        torch.from_numpy(masks[index]).to(device).float(),
+    )
+
+
+@torch.no_grad()
+def predict(model, images: np.ndarray, masks: np.ndarray, index: np.ndarray, device: str, size: int = 32):
+    """Difference of the two class scores (malignant minus benign) and outline overlap, per case."""
+    model.eval()
+    margins, overlaps = [], []
+    for start in range(0, len(index), size):
+        x, m = batch(images, masks, index[start : start + size], device)
+        scores, outline = model(x)[:2]
+        margins.append((scores[:, 1] - scores[:, 0]).cpu().numpy())
+        found = (outline > 0).cpu().numpy()
+        overlaps += [metrics.dice(t > 0.5, f) for t, f in zip(m.cpu().numpy(), found, strict=True)]
+    return np.concatenate(margins), np.array(overlaps)
+
+
+def fit(task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True) -> Path:
+    config, rows, images, masks, labels = load(task, work)
+    hp = config["train"]
+    epochs = epochs or hp["epochs"]
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    torch.manual_seed(0)
+    if device == "cuda":
+        # Past the card's own memory Windows spills into ordinary memory and training crawls (16 times slower
+        # here). An error is better: lower "batch" in tasks.json.
+        torch.cuda.set_per_process_memory_fraction(0.95)
+        torch.backends.cudnn.benchmark = True
+    side = np.array([r["side"] for r in rows])
+    outlined = np.array([r["outlined"] == "True" for r in rows])
+    train, val = np.flatnonzero(side == "train"), np.flatnonzero((side == "val") & (labels >= 0))
+
+    model = Net(len(config["classes"]), pretrained=pretrained).to(device)
+    counts = np.bincount(labels[train][labels[train] >= 0], minlength=len(config["classes"]))
+    weight = torch.tensor(counts.sum() / (len(counts) * counts), dtype=torch.float32, device=device)
+    # Kendall et al. 2018: the two tasks' weights are learned instead of guessed.
+    balance = torch.zeros(2, device=device, requires_grad=True)
+    fresh = [p for n, p in model.named_parameters() if not n.startswith("encoder.")]
+    optimiser = torch.optim.AdamW(
+        [
+            {"params": model.encoder.parameters(), "lr": hp["lr"] / 3},
+            {"params": [*fresh, balance], "lr": hp["lr"]},
+        ],
+        weight_decay=0.05,
+    )
+    steps = math.ceil(len(train) / hp["batch"])
+    schedule = torch.optim.lr_scheduler.OneCycleLR(
+        optimiser, [hp["lr"] / 3, hp["lr"]], total_steps=epochs * steps, pct_start=0.1
+    )
+
+    out.mkdir(parents=True, exist_ok=True)
+    state, start, best, waited, history = out / "last.pt", 0, 0.0, 0, []
+    if state.exists():
+        saved = torch.load(state, map_location=device, weights_only=True)
+        model.load_state_dict(saved["model"])
+        optimiser.load_state_dict(saved["optimiser"])
+        schedule.load_state_dict(saved["schedule"])
+        with torch.no_grad():
+            balance.copy_(saved["balance"])
+        start, best, waited, history = saved["epoch"] + 1, saved["best"], saved["waited"], saved["history"]
+        log(f"carrying on after epoch {start}")
+
+    log(f"training on {device}: {len(train)} images, {len(val)} to validate, {steps} steps an epoch")
+    for epoch in range(start, epochs):
+        if waited >= hp["patience"]:
+            break
+        model.train()
+        order = np.random.default_rng(epoch).permutation(train)
+        total = 0.0
+        for step in range(steps):
+            index = order[step * hp["batch"] : (step + 1) * hp["batch"]]
+            x, m = augment(*batch(images, masks, index, device))
+            scores, outline = model(x)[:2]
+            classify, draw = losses(
+                scores,
+                outline,
+                torch.from_numpy(labels[index]).to(device),
+                m,
+                torch.from_numpy(outlined[index]).to(device),
+                weight,
+            )
+            loss = sum(torch.exp(-s) * part + s for s, part in zip(balance, (classify, draw), strict=True))
+            optimiser.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+            optimiser.step()
+            schedule.step()
+            total += float(loss.detach())
+            if step % 20 == 0:
+                cool_down()
+        margin, overlap = predict(model, images, masks, val, device)
+        auc = metrics.report(labels[val], 1 / (1 + np.exp(-margin)), {"malignant": 1.0, "benign": 1.0})["auc"]
+        score = (auc + float(overlap[outlined[val]].mean())) / 2
+        history.append(
+            {
+                "epoch": epoch + 1,
+                "loss": total / steps,
+                "val_auc": auc,
+                "val_dice": float(overlap[outlined[val]].mean()),
+            }
+        )
+        log(
+            f"epoch {epoch + 1}/{epochs} loss {total / steps:.3f} "
+            f"val AUC {auc:.3f} dice {history[-1]['val_dice']:.3f}"
+        )
+        if score > best:
+            best, waited = score, 0
+            torch.save(model.state_dict(), out / "best.pt")
+        else:
+            waited += 1
+        torch.save(
+            {
+                "model": model.state_dict(),
+                "optimiser": optimiser.state_dict(),
+                "schedule": schedule.state_dict(),
+                "balance": balance.detach(),
+                "epoch": epoch,
+                "best": best,
+                "waited": waited,
+                "history": history,
+            },
+            state,
+        )
+    (out / "history.json").write_text(json.dumps(history, indent=1), encoding="utf-8")
+    return out / "best.pt"
+
+
+def export(weights: Path, out: Path, size: int, channels: int) -> Path:
+    model = Net(2, pretrained=False)
+    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
+    # One channel in for scans, three for photographs.
+    target = out / "model.onnx"
+    torch.onnx.export(
+        model.eval(),
+        (torch.zeros(1, channels, size, size),),
+        str(target),
+        dynamo=False,
+        opset_version=17,
+        input_names=["images"],
+        output_names=["scores", "outline", "heat", "features"],
+        dynamic_axes={name: {0: "batch"} for name in ("images", "scores", "outline", "heat", "features")},
+    )
+    return target
+
+
+def evaluate(task: str, work: Path, out: Path) -> dict:
+    """Measure the file that ships, not the model it came from."""
+    import onnxruntime as ort
+
+    _, rows, images, masks, labels = load(task, work)
+    session = ort.InferenceSession(str(out / "model.onnx"), providers=["CPUExecutionProvider"])
+    side = np.array([r["side"] for r in rows])
+    outlined = np.array([r["outlined"] == "True" for r in rows])
+
+    def run(index: np.ndarray):
+        margins, overlaps = [], []
+        for start in range(0, len(index), 16):
+            part = index[start : start + 16]
+            scores, outline = session.run(
+                ["scores", "outline"], {"images": images[part].astype(np.float32) / 255}
+            )
+            margins.append(scores[:, 1] - scores[:, 0])
+            overlaps += [metrics.dice(masks[i] > 0, o > 0) for i, o in zip(part, outline, strict=True)]
+        return np.concatenate(margins), np.array(overlaps)
+
+    val = np.flatnonzero((side == "val") & (labels >= 0))
+    margin, _ = run(val)
+    heat = metrics.temperature(labels[val], margin)
+    q = metrics.thresholds(labels[val], 1 / (1 + np.exp(-margin / heat)))
+    result = {"temperature": heat, "thresholds": q, "splits": {}}
+    for name in ("test", "outside"):
+        index = np.flatnonzero((side == name) & (labels >= 0))
+        if not len(index):
+            continue
+        margin, overlap = run(index)
+        p = 1 / (1 + np.exp(-margin / heat))
+        entry = metrics.report(labels[index], p, q) | {"dice": float(overlap[outlined[index]].mean())}
+        groups = {}
+        for key in ("dataset", "birads", "device"):
+            for value in sorted({rows[i].get(key) or "" for i in index} - {""}):
+                members = np.array([rows[i].get(key) == value for i in index])
+                if members.sum() >= 20 and len(set(labels[index][members])) == 2:
+                    groups[f"{key}={value}"] = {
+                        k: v
+                        for k, v in metrics.report(labels[index][members], p[members], q).items()
+                        if k != "decision_curve"
+                    }
+        result["splits"][name] = entry | {"subgroups": groups}
+    return result
+
+
+def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True) -> dict:
+    started = time.time()
+    config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
+    out = out / task
+    best = fit(task, work, out, epochs, pretrained)
+    model = export(best, out, config["size"], 3 if config["colour"] else 1)
+    result = evaluate(task, work, out)
+    meta = {
+        "task": task,
+        "trained": dt.date.today().isoformat(),
+        "classes": config["classes"],
+        "size": config["size"],
+        "temperature": result["temperature"],
+        "thresholds": result["thresholds"],
+        "bytes": {model.name: model.stat().st_size},
+        "sha256": {model.name: hashlib.sha256(model.read_bytes()).hexdigest()},
+        "minutes": round((time.time() - started) / 60, 1),
+        "results": result["splits"],
+    }
+    (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    return meta
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("task")
+    parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--epochs", type=int)
+    args = parser.parse_args()
+    keep_awake()
+    meta = run(args.task, args.work, args.out, args.epochs)
+    for name, entry in meta["results"].items():
+        log(f"{name}: " + ", ".join(f"{k} {v:.3f}" for k, v in entry.items() if isinstance(v, float)))
+
+
+if __name__ == "__main__":
+    main()
