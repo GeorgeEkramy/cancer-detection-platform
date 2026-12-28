@@ -227,4 +227,3 @@ def test_mastery_mammograms_are_cancer_or_not_by_their_folder(tmp_path):
         Image.new("L", (8, 8)).save(tmp_path / "Original Dataset" / folder / "1.jpg")
     with Folder(tmp_path) as archive:
         assert [sample.label for sample in READERS["mammogram-mastery"](archive)] == ["malignant", "benign"]
-
