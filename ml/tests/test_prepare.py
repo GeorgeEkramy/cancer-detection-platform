@@ -152,7 +152,7 @@ def test_pap_smear_folders_become_what_happens_next(tmp_path):
             archive.writestr(f"{folder}/a (1).jpg", b"")
     with zipfile.ZipFile(tmp_path / "smears.zip") as archive:
         found = [s.label for s in READERS["lbc-cervix"](archive)]
-    assert found == ["precancer", "malignant"]
+    assert found == ["abnormal", "abnormal"]
 
 
 def test_fields_of_one_smear_slide_are_one_patient(tmp_path):

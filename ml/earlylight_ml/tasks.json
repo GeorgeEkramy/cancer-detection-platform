@@ -44,7 +44,7 @@
  },
  "cervix": {
   "datasets": ["lbc-cervix"],
-  "classes": ["normal", "precancer", "malignant"],
+  "classes": ["normal", "abnormal"],
   "colour": true,
   "size": 320,
   "train": {"epochs": 30, "batch": 8, "lr": 2e-4, "patience": 8, "members": 3, "turn": 360,

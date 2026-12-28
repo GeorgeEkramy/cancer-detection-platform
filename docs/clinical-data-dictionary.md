@@ -34,7 +34,7 @@ Every clinical field the app takes or gives. The sources of truth are `backend/a
 | `brain` | `no_tumor`, `glioma`, `meningioma`, `pituitary` |
 | `skin` | `benign`, `precancer`, `malignant` |
 | `colon` (no model) | `no_tumor`, `tumor` |
-| `cervix` (no model) | `normal`, `precancer`, `malignant` |
+| `cervix` (no model) | `normal`, `abnormal` |
 
 `unsure` means the set of classes that cannot be ruled out holds none, or more than one. Millimetres are never
 returned: the page multiplies pixels by a millimetres-per-pixel figure the clinician types (0.01 to 10).

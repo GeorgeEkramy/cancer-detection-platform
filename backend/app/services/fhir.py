@@ -14,6 +14,7 @@ ANSWERS = {
     "benign": "likely benign",
     "malignant": "suspicious for malignancy",
     "precancer": "appearance of a precancer",
+    "abnormal": "abnormal cells seen",
     "no_tumor": "no tumour seen",
     "tumor": "tumour tissue seen",
     "normal": "no abnormal cells seen",

@@ -735,5 +735,6 @@
  "Thyroid ultrasound": "甲状腺超声",
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "超声：单个甲状腺结节的灰阶图像。",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "良性结果不能成为放弃活检的理由，只要结节大小或特征提示需要活检。",
- "This does not look like a thyroid ultrasound picture, so no answer is given.": "这看起来不像甲状腺超声图像，因此不给出结果。"
+ "This does not look like a thyroid ultrasound picture, so no answer is given.": "这看起来不像甲状腺超声图像，因此不给出结果。",
+ "Abnormal cells seen": "发现异常细胞"
 }
