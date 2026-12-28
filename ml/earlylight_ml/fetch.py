@@ -9,12 +9,15 @@ download stops if the host serving the files says something else; `host_says` re
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,6 +35,7 @@ class File:
     path: str
     url: str
     checksum: str = ""  # "md5:..." or "sha256:..."; empty when the host publishes none
+    every: int = 0  # a parquet file of pictures, of which every n-th block of rows is kept
 
 
 def licence_code(label: str) -> str:
@@ -134,6 +138,20 @@ def direct(entry: dict) -> tuple[str, dict, list[File]]:
     return entry["licence"], {"url": entry["page"]}, [File(name, url) for name, url in named.items()]
 
 
+def huggingface(entry: dict) -> tuple[str, dict, list[File]]:
+    """A set published as large parquet files of pictures, of which a sample is enough.
+
+    `every` is {file: n}: every n-th block of that file's rows is kept, always the same ones at a fixed
+    `revision`.
+    """
+    label = _json(f"https://huggingface.co/api/datasets/{entry['ref']}")["cardData"]["license"]
+    root = f"datasets/{entry['ref']}@{entry['revision']}/data"
+    files = [
+        File(f"{name}.zip", f"{root}/{name}.parquet", every=step) for name, step in entry["every"].items()
+    ]
+    return label, {"url": entry["page"]}, files
+
+
 GDC_FIELDS = (
     "submitter_id,project.project_id,primary_site,"
     "demographic.vital_status,demographic.days_to_death,demographic.sex_at_birth,demographic.gender,demographic.race,demographic.age_at_index,"
@@ -164,12 +182,49 @@ HOSTS = {
     "figshare": figshare,
     "gdc": gdc,
     "direct": direct,
+    "huggingface": huggingface,
 }
 
 
 def _digest(path: Path, algorithm: str) -> str:
     with path.open("rb") as handle:
         return hashlib.file_digest(handle, algorithm).hexdigest()
+
+
+def sample_rows(source, target: Path, every: int) -> None:
+    """Every n-th block of rows of a parquet file of pictures, as a zip of the pictures and their table."""
+    import pyarrow.parquet as pq  # only the sampled sets need it
+
+    file = pq.ParquetFile(source)
+    part, stem = target.with_name(target.name + ".part"), target.stem
+    lines, writer = io.StringIO(), None
+    with zipfile.ZipFile(part, "w") as archive:  # stored as they are: PNG is compressed already
+        for number in range(0, file.num_row_groups, every):
+            for row in file.read_row_group(number).to_pylist():
+                image = f"{stem}/{row['image_id']}.png"
+                archive.writestr(image, row.pop("image")["bytes"])
+                if writer is None:
+                    writer = csv.DictWriter(lines, ["image", *row])
+                    writer.writeheader()
+                writer.writerow({"image": image, **row})
+        archive.writestr(f"{stem}.csv", lines.getvalue())
+    part.replace(target)
+
+
+def sample(file: File, target: Path, tries: int) -> Path:
+    """Read only the wanted blocks over the network, starting the file again after a broken connection."""
+    from huggingface_hub import HfFileSystem
+
+    for attempt in range(1, tries + 1):
+        try:
+            with HfFileSystem(token=False).open(file.url, block_size=2**20) as remote:  # nobody's own token
+                sample_rows(remote, target, file.every)
+            return target
+        except Exception:  # the library raises its own kinds for a dropped connection
+            if attempt == tries:
+                raise
+            time.sleep(min(30, 2 * attempt))
+    raise ValueError("tries must be at least one")
 
 
 def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path:
@@ -184,6 +239,8 @@ def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path
     if target.exists():
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
+    if file.every:
+        return sample(file, target, tries)
     part = target.with_name(target.name + ".part")
     for attempt in range(1, tries + 1):
         start = part.stat().st_size if part.exists() else 0

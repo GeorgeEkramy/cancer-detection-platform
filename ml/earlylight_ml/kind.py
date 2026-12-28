@@ -178,10 +178,11 @@ def build(data: Path, work: Path, out: Path, setup: dict, count: int, pretrained
         "checks": {kind: spec["check"] for kind, spec in kinds.items() if "check" in spec},
         "floor": setup["floor"],
         "veto": setup.get("veto", {}),
+        "reads": setup.get("reads", {}),
         "sha256": hashlib.sha256((out / "kind.onnx").read_bytes()).hexdigest(),
     }
     judge = Kinds(meta, session=None)  # the same rule the server applies, on the chances already at hand
-    checks = sorted(set(meta["checks"].values()))
+    checks = sorted({*meta["checks"].values(), *meta["reads"]})
     meta["measured"] = {}
     for (kind, source), chances in sets.items():
         likely = [names[i] for i in chances.argmax(axis=1)]

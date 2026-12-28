@@ -258,7 +258,22 @@ def apcdata(archive: Folder) -> Iterator[Sample]:
             yield Sample(patient=f"apcdata:{name}", label=label, image=name)
 
 
+def camelyon17(archive: Folder) -> Iterator[Sample]:
+    """Lymph node tiles. The label says whether the middle third of the tile holds tumour."""
+    for name in sorted(n for n in archive.namelist() if n.endswith(".csv")):
+        for row in rows(archive, name):
+            yield Sample(
+                patient=f"camelyon17:{row['center']}-{row['patient']}",
+                label="tumor" if row["label"] == "1" else "no_tumor",
+                image=row["image"],
+                extra={"hospital": row["center"], "slide": row["slide"]},
+            )
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
+    "camelyon17": camelyon17,
+    "camelyon17-hospital1": camelyon17,
+    "camelyon17-hospital2": camelyon17,
     "kather-2016": kather,
     "crc-val-7k": crc_val,
     "lbc-cervix": lbc_cervix,

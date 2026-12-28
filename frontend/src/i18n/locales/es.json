@@ -765,5 +765,8 @@
  "Unseen pictures": "Imágenes no vistas",
  "Drop a PNG, JPEG or DICOM file here, paste a screenshot, or choose a file.": "Suelte aquí un archivo PNG, JPEG o DICOM, pegue una captura de pantalla o elija un archivo.",
  "This DICOM file’s picture is in a form that cannot be opened here. Export it as PNG or JPEG.": "La imagen de este archivo DICOM está en un formato que no se puede abrir aquí. Expórtela como PNG o JPEG.",
- "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "Solo se envía la imagen, ningún dato del archivo. Antes de analizar, compruebe que no haya un nombre en ella."
+ "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "Solo se envía la imagen, ningún dato del archivo. Antes de analizar, compruebe que no haya un nombre en ella.",
+ "Lymph node tissue": "Tejido de ganglio linfático",
+ "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Ganglio linfático: un recorte teñido (H&E) de unos 0,09 mm de ancho (96 píxeles a 10 aumentos).",
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Un recorte sin tumor no dice nada sobre el resto del ganglio. Un pequeño depósito en otra parte de la lámina se pasa por alto con facilidad."
 }

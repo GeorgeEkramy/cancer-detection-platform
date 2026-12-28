@@ -9,6 +9,7 @@ TASKS = {
     "brain": ("Brain MRI", "a tumour"),
     "skin": ("Skin spot photograph", "cancer or precancer"),
     "colon": ("Colon tissue slide", "tumour tissue"),
+    "lymph": ("Lymph node tissue", "tumour tissue"),
     "cervix": ("Cervix smear", "cancer or precancer"),
 }
 ANSWERS = {
