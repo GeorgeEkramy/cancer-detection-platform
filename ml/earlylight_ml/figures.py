@@ -1,7 +1,8 @@
 """The figures that compare the released models, drawn from docs/results.
 
 `<task>.json` comes from `earlylight_ml.confidence`; `colour-alone.json` holds each model's AUC beside
-what colour and brightness alone reach (`earlylight_ml.shortcut`), held-back models included.
+what colour and brightness alone reach (`earlylight_ml.shortcut`), held-back models included;
+`robustness/<task>.json` comes from `earlylight_ml.robustness`.
 
     python -m earlylight_ml.figures --results docs/results --out docs/figures
 """
@@ -133,6 +134,42 @@ def colour_alone(plt, table: dict, path: Path) -> None:
     save(plt, figure, path)
 
 
+def damaged(plt, found: dict, path: Path) -> None:
+    """Cancers called harmless under each kind of damage: a row a kind, a column a check and side. A cell also
+    says what share was refused, since a refused picture is not a missed cancer."""
+    columns = [(t, side) for t in NAMES if t in found for side in found[t]["sides"]]
+    kinds = list(found[columns[0][0]]["sides"][columns[0][1]])
+    figure, axes = plt.subplots(figsize=(1.15 * len(columns) + 1.8, 0.46 * len(kinds) + 1.4))
+    shades = plt.get_cmap("Blues")
+    for x, (task, side) in enumerate(columns):
+        for y, kind in enumerate(kinds):
+            cell = found[task]["sides"][side][kind]
+            missed, refused = cell["harmful_called_harmless"][0] * 100, cell["refused"][0] * 100
+            mostly_refused = refused >= 50
+            colour = GRID if mostly_refused else shades(min(missed / 60, 1))
+            axes.add_patch(plt.Rectangle((x, y), 0.96, 0.92, color=colour))
+            text = f"{refused:.0f}% refused" if mostly_refused else f"{missed:.0f}%"
+            if not mostly_refused and refused >= 5:
+                text += f"\n{refused:.0f}% refused"
+            ink = "white" if missed > 33 and not mostly_refused else INK
+            axes.text(x + 0.48, y + 0.46, text, ha="center", va="center", fontsize=8, color=ink)
+    axes.set_xlim(0, len(columns))
+    axes.set_ylim(len(kinds), 0)
+    axes.set_yticks([y + 0.46 for y in range(len(kinds))], kinds)
+    heads = [
+        f"{NAMES[t].split()[0]}\n{'unseen patients' if side == 'test' else 'elsewhere'}"
+        for t, side in columns
+    ]
+    axes.set_xticks([x + 0.48 for x in range(len(columns))], heads, fontsize=8)
+    axes.xaxis.tick_top()
+    said = "Share of cancers (brain: tumours) called harmless. Grey: half or more refused."
+    axes.set_xlabel(said, color=INK)
+    axes.tick_params(length=0)
+    for spine in axes.spines.values():
+        spine.set_visible(False)
+    save(plt, figure, path)
+
+
 def draw_all(results: Path, out: Path) -> list[str]:
     plt = plotting()
     out.mkdir(parents=True, exist_ok=True)
@@ -151,6 +188,13 @@ def draw_all(results: Path, out: Path) -> list[str]:
     table = results / "colour-alone.json"
     if table.exists():
         colour_alone(plt, json.loads(table.read_text(encoding="utf-8")), out / "colour-alone.svg")
+    robust = {
+        t: json.loads((results / "robustness" / f"{t}.json").read_text(encoding="utf-8"))
+        for t in NAMES
+        if (results / "robustness" / f"{t}.json").exists()
+    }
+    if robust:
+        damaged(plt, robust, out / "robustness.svg")
     return sorted(p.name for p in out.glob("*.svg"))
 
 
