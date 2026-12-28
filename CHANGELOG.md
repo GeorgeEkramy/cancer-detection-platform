@@ -6,6 +6,12 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Fixed
+
+- Under load the API stays well inside its memory limit, and quick requests no longer wait behind pictures: idle model
+  threads do not spin, and each process works on two pictures at a time
+  ([#127](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/127)).
+
 ### Added
 
 - Scan folders marks the series that may show the patient's name in the picture itself, and can black out the top of

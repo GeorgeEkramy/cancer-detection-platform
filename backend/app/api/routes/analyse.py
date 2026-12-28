@@ -29,7 +29,8 @@ async def analyse_picture(
     body = await request.body()
     # Running the model takes the processor for a while: off the event loop, so other requests carry on.
     kind = request.headers.get("content-type", "")
-    result = await run_in_threadpool(analyse, model, body, kind, given, request.app.state.kinds, task)
+    async with request.app.state.inference:  # a few at a time: more would only fight for the processor
+        result = await run_in_threadpool(analyse, model, body, kind, given, request.app.state.kinds, task)
     if (
         result.get("looks_like") not in request.app.state.models
     ):  # only a check this server has can be offered
