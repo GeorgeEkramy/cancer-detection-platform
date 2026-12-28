@@ -171,12 +171,17 @@ SMEARS = {
 
 
 def lbc_cervix(archive: zipfile.ZipFile) -> Iterator[Sample]:
-    """Liquid-based Pap smear fields in one folder per answer. The publisher gives no patient numbers."""
+    """Liquid-based Pap smear fields in one folder per answer. The publisher gives no patient numbers, but the
+    file names number the slide, "HSIL_4 (7).jpg", and the fields of one slide stay together."""
     for name in sorted(archive.namelist()):
         parts = name.split("/")
         if len(parts) >= 2 and parts[-2] in SMEARS and name.lower().endswith((".jpg", ".jpeg", ".png")):
+            slide = re.sub(r"\s*\(\d+\)\.\w+$", "", parts[-1]).rstrip("_ ").lower()
             yield Sample(
-                patient=f"lbc:{name}", label=SMEARS[parts[-2]], image=name, extra={"diagnosis": parts[-2]}
+                patient=f"lbc:{parts[-2]}:{slide}",
+                label=SMEARS[parts[-2]],
+                image=name,
+                extra={"diagnosis": parts[-2]},
             )
 
 
