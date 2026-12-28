@@ -762,5 +762,6 @@
  "Black out the top of the marked pictures": "涂黑已标记图片的顶部",
  "No, leave the pictures as they are": "否，保持图片原样",
  "The top {share}": "顶部 {share}",
- "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "因图片为压缩存储而无法涂黑的文件：{count}。分享前请打开检查。"
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "因图片为压缩存储而无法涂黑的文件：{count}。分享前请打开检查。",
+ "Unseen pictures": "未见过的图片"
 }

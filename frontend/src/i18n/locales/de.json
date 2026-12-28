@@ -762,5 +762,6 @@
  "Black out the top of the marked pictures": "Oberen Rand der markierten Bilder schwärzen",
  "No, leave the pictures as they are": "Nein, die Bilder unverändert lassen",
  "The top {share}": "Die oberen {share}",
- "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Dateien, die nicht geschwärzt werden konnten, weil ihre Bilder komprimiert gespeichert sind: {count}. Öffnen Sie sie vor dem Weitergeben."
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Dateien, die nicht geschwärzt werden konnten, weil ihre Bilder komprimiert gespeichert sind: {count}. Öffnen Sie sie vor dem Weitergeben.",
+ "Unseen pictures": "Ungesehene Bilder"
 }

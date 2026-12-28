@@ -762,5 +762,6 @@
  "Black out the top of the marked pictures": "Tachar la parte superior de las imágenes marcadas",
  "No, leave the pictures as they are": "No, dejar las imágenes como están",
  "The top {share}": "El {share} superior",
- "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Archivos que no se pudieron tachar porque sus imágenes están comprimidas: {count}. Ábralos antes de compartirlos."
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Archivos que no se pudieron tachar porque sus imágenes están comprimidas: {count}. Ábralos antes de compartirlos.",
+ "Unseen pictures": "Imágenes no vistas"
 }

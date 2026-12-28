@@ -762,5 +762,6 @@
  "Black out the top of the marked pictures": "Закрасить верх отмеченных снимков",
  "No, leave the pictures as they are": "Нет, оставить снимки как есть",
  "The top {share}": "Верхние {share}",
- "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Файлы, которые не удалось закрасить, потому что их изображения сжаты: {count}. Откройте их перед передачей."
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Файлы, которые не удалось закрасить, потому что их изображения сжаты: {count}. Откройте их перед передачей.",
+ "Unseen pictures": "Новые изображения"
 }

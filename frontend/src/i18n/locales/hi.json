@@ -762,5 +762,6 @@
  "Black out the top of the marked pictures": "चिह्नित तस्वीरों का ऊपरी भाग काला करें",
  "No, leave the pictures as they are": "नहीं, तस्वीरें जैसी हैं वैसी रहने दें",
  "The top {share}": "ऊपर के {share}",
- "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "वे फ़ाइलें जिन्हें ढका नहीं जा सका क्योंकि उनकी तस्वीरें संपीड़ित हैं: {count}। साझा करने से पहले उन्हें खोलकर देखें।"
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "वे फ़ाइलें जिन्हें ढका नहीं जा सका क्योंकि उनकी तस्वीरें संपीड़ित हैं: {count}। साझा करने से पहले उन्हें खोलकर देखें।",
+ "Unseen pictures": "अनदेखी तस्वीरें"
 }

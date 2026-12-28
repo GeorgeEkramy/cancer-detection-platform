@@ -762,5 +762,6 @@
  "Black out the top of the marked pictures": "تسويد أعلى الصور المُعلَّمة",
  "No, leave the pictures as they are": "لا، اترك الصور كما هي",
  "The top {share}": "أعلى {share}",
- "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "ملفات تعذّر تسويدها لأن صورها محفوظة مضغوطة: {count}. افتحها قبل المشاركة."
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "ملفات تعذّر تسويدها لأن صورها محفوظة مضغوطة: {count}. افتحها قبل المشاركة.",
+ "Unseen pictures": "صور لم يرها"
 }
