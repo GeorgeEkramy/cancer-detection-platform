@@ -23,8 +23,8 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
   ([#35](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/35)).
 - Brain MRI model with tumour outline and model card
   ([#38](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/38)).
-- Code to train a skin-spot check that reads the photograph with the patient's answers; no skin model has been
-  released ([#39](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/39)).
+- Code to train a skin-spot check that reads the photograph with the patient's answers
+  ([#39](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/39)).
 - Comparison with frozen BiomedCLIP and DINOv2 features
   ([#40](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/40)).
 - Survival estimates for 33 cancer types ([#41](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/41)).
@@ -53,6 +53,8 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
   yet ([#82](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/82)).
 - Code to train colon tissue and cervix smear checks; no model of either has been released
   ([#83](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/83)).
+- Skin spot model, its model card, an example photograph and its results page
+  ([#89](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/89)).
 
 ### Changed
 
@@ -67,6 +69,10 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 
 ### Fixed
 
+- A skin check could answer about a grey scan; colour checks now refuse grey pictures
+  ([#85](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/85)).
+- All visitors to the public demo shared one analysis limit
+  ([#88](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/88)).
 - A visit without sizes, such as a lab slip, no longer blocks the RECIST table
   ([#78](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/78)).
 - A field left blank in the survival form now takes that cancer's average, not "none recorded"; for some cancers the
@@ -91,6 +97,11 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
   [#46](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/46)).
 - Image and Terraform scans and a ZAP baseline on every change
   ([#51](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/51)).
+
+## Model files: models-2, 2026-12-28
+
+Released as [models-2](https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/models-2): the skin spot
+model, its metadata and its wrong-picture gate.
 
 ## Model files: models-1, 2026-12-28
 

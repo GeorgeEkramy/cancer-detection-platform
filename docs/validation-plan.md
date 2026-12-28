@@ -11,6 +11,7 @@ Retrospective measurements on public data, made on the exported model files. Det
 |---|---|---|---|
 | [Breast ultrasound](model-card-breast.md) | 360 cases, AUC 0.926 | 264 cases, one Spanish hospital, AUC 0.909 | BI-RADS 3: 2 of 7 cancers called benign. Outlines fall from Dice 0.86 to 0.72 |
 | [Brain MRI](model-card-brain.md) | 853 pictures, AUC 1.000 | 938 pictures, not truly independent | No patient numbers; the scores flatter the model |
+| [Skin spot](model-card-skin.md) | 327 cases, AUC 0.980 | 1,794 crops from another camera, AUC 0.748 | Most harmless test spots never biopsied; darker skin untested |
 | [Survival](model-card-survival.md) | Concordance 0.659 (alive) | 1,521 CPTAC patients, 0.646 | No treatment or molecular markers; patients of 1999 to 2013 |
 
 No confidence intervals are reported for the picture models, no reader study has been done, and nothing has been

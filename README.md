@@ -27,10 +27,10 @@ nobody can say which one is urgent.
 
 | Area | Feature | Status |
 |---|---|---|
-| **Images** | Skin photograph: benign or malignant, using the patient's answers too (itch, growth, bleeding) | Planned |
-| | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
+| **Images** | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
 | | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Model ready](#brain-mri) |
-| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures) and [brain](docs/model-card-brain.md#wrong-pictures) ready |
+| | Skin spot photograph: benign, precancer or malignant, using the patient's answers too (itch, growth, bleeding) | [Model ready](#skin-spot-photograph) |
+| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures), [brain](docs/model-card-brain.md#wrong-pictures) and [skin](docs/model-card-skin.md#wrong-pictures) ready |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | [Ready](#the-app) |
 | | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief, one section for each tumour when a patient has more than one | [Ready](#the-app) |
@@ -111,6 +111,26 @@ One T1 slice: no tumour, glioma, meningioma or pituitary tumour. [Model card](do
 **Do not believe these numbers as they stand.** The public data carries no patient numbers, and the one collection
 left for an outside test turned out to share many pictures with the training set. They show the method works, not
 how it would do at a new hospital. [Why](docs/model-card-brain.md#why-the-scores-flatter-it).
+
+### Skin spot photograph
+
+A close-up phone photograph, with where the spot is and whether it itches, grew, hurts, changed, bleeds or is raised.
+[Model card](docs/model-card-skin.md).
+
+| | Unseen patients | Another camera (body scanner crops) |
+|---|---|---|
+| Cases (cancer or precancer) | 327 (259) | 1,794 (294) |
+| AUC | 0.980 | 0.748 |
+| Accuracy when it does answer | 91.7% | 86.4% |
+| Answered "not sure" | 41% | 48% |
+| Cancer or precancer called benign | 2.7% | **26.9%** |
+
+![ROC, calibration, confusion table and learning curve](docs/skin-results.png)
+
+**Read the first column with care.** Nearly every harmless spot in that test was judged by eye and never biopsied, so
+it mostly measures telling apart what a dermatologist would and would not cut out. On biopsied spots the model
+answers "not sure" 57% of the time. It is for phone photographs only, and darker skin is essentially untested.
+[Why](docs/model-card-skin.md#read-the-headline-number-with-care).
 
 ### Would a larger model do better?
 
@@ -212,7 +232,7 @@ popular copy of a skin dataset is marked "public domain" although its source for
 | Dataset | What | From | Licence | Used for |
 |---|---|---|---|---|
 | [PAD-UFES-20](https://data.mendeley.com/datasets/zr7vgbcyr2) | 2,298 phone photos of skin lesions with patient answers, 1,373 patients | Brazil | CC BY 4.0 | Training |
-| [ISIC 2024 SLICE-3D Permissive](https://doi.org/10.34970/2024-slice-3d-permissive) | 217,477 lesion close-ups, 294 malignant | Several centres | CC BY 4.0 | Training |
+| [ISIC 2024 SLICE-3D Permissive](https://doi.org/10.34970/2024-slice-3d-permissive) | 1,794 lesion close-ups used: all 294 malignant and 1,500 benign | Several centres | CC BY 4.0 | Outside test |
 | [BUS-BRA](https://zenodo.org/records/8231412) | 1,875 breast ultrasound images with outlines, 1,064 patients | Brazil | CC BY 4.0 | Training |
 | [BUSI](https://doi.org/10.1016/j.dib.2019.104863) | 780 breast ultrasound images with outlines | **Egypt** | CC BY 4.0 | Training |
 | [BUS-UCLM](https://data.mendeley.com/datasets/7fvgj4jsp7) | 683 breast ultrasound images with outlines | Spain | CC BY 4.0 | Outside test |

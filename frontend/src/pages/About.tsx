@@ -7,21 +7,38 @@ import { decimal, percent, whole } from "../lib/format";
 import { ANSWERS, CHECKS } from "../lib/labels";
 import type { Measures, ModelInfo, Models, OutlookAbout } from "../lib/types";
 
-const SHORTFALLS: Record<string, string[]> = {
-  breast: [
-    msg("Among lesions radiologists rate “probably benign” (BI-RADS 3), it called 2 of 7 cancers benign."),
-    msg("Outlines are clearly worse on a hospital it was not trained on: check them before using a size."),
-    msg("Trained on patients from Brazil and Egypt, tested further in Spain. Doppler and elastography were not measured."),
-  ],
-  brain: [
-    msg("The pictures carry no patient numbers, so slices of one patient may be in both training and testing. The first column is likely optimistic."),
-    msg("The other collection shared many pictures with the training set; only those without a copy are scored, with no pituitary tumour among them."),
-    msg("It reads one slice and knows three tumour types. It cannot rule out a tumour."),
-  ],
-};
-const DATA: Record<string, string> = {
-  breast: "BUS-BRA · BUSI · BUS-UCLM (CC BY 4.0)",
-  brain: "BRISC 2025 · PMRAM (CC BY 4.0)",
+/** What differs from check to check: its data, what a missed case is called, what its second column is, its limits. */
+const WORDS: Record<string, { data: string; missed: string; outside: string; shortfalls: string[] }> = {
+  breast: {
+    data: "BUS-BRA · BUSI · BUS-UCLM (CC BY 4.0)",
+    missed: msg("Cancers called benign"),
+    outside: msg("Unseen hospital"),
+    shortfalls: [
+      msg("Among lesions radiologists rate “probably benign” (BI-RADS 3), it called 2 of 7 cancers benign."),
+      msg("Outlines are clearly worse on a hospital it was not trained on: check them before using a size."),
+      msg("Trained on patients from Brazil and Egypt, tested further in Spain. Doppler and elastography were not measured."),
+    ],
+  },
+  brain: {
+    data: "BRISC 2025 · PMRAM (CC BY 4.0)",
+    missed: msg("Tumours called no tumour"),
+    outside: msg("Other collection"),
+    shortfalls: [
+      msg("The pictures carry no patient numbers, so slices of one patient may be in both training and testing. The first column is likely optimistic."),
+      msg("The other collection shared many pictures with the training set; only those without a copy are scored, with no pituitary tumour among them."),
+      msg("It reads one slice and knows three tumour types. It cannot rule out a tumour."),
+    ],
+  },
+  skin: {
+    data: "PAD-UFES-20 · ISIC 2024 (CC BY 4.0)",
+    missed: msg("Cancer or precancer called benign"),
+    outside: msg("Another camera"),
+    shortfalls: [
+      msg("Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not."),
+      msg("On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign."),
+      msg("Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it."),
+    ],
+  },
 };
 
 export default function About() {
@@ -42,7 +59,7 @@ export default function About() {
         <Card title={t("What none of them can do")}>
           <ul className="list-disc space-y-2 ps-5 text-sm">
             <li>{t("Screen people without symptoms, or decide against a biopsy.")}</li>
-            <li>{t("Show whether results differ by age or ethnicity: the data does not record them.")}</li>
+            <li>{t("Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.")}</li>
             <li>{t("Replace a radiologist or a pathologist. It has no regulatory approval.")}</li>
           </ul>
         </Card>
@@ -91,13 +108,13 @@ function SurvivalResults() {
 
 function Model({ model }: { model: ModelInfo }) {
   const sides = [model.results.test, model.results.outside].filter((side): side is Measures => !!side);
-  const breast = model.task === "breast";
+  const words = WORDS[model.task];
   const rows: [string, (m: Measures) => string][] = [
     [t("Pictures tested"), (m) => whole(m.cases)],
     [t("Area under the ROC curve"), (m) => decimal(m.auc, 3)],
     [t("Accuracy when it does answer"), (m) => share(m.accuracy_when_decided)],
     [t("Answered “not sure”"), (m) => share(m.unsure)],
-    [breast ? t("Cancers called benign") : t("Tumours called no tumour"), (m) => share(m.cancers_called_benign)],
+    [t(words?.missed ?? "Cancers called benign"), (m) => share(m.cancers_called_benign)],
     [t("Outline overlap (Dice)"), (m) => (m.dice === null ? "–" : decimal(m.dice, 3))],
   ];
   if (model.classes.length > 2) {
@@ -105,12 +122,12 @@ function Model({ model }: { model: ModelInfo }) {
       rows.push([t("{kind} found", { kind: t(ANSWERS[name]!) }), (m) => (m.per_class?.[name] ? share(m.per_class[name].found) : "–")]);
     }
   }
-  const head = [t("Measure"), t("Unseen patients"), ...(model.results.outside ? [breast ? t("Unseen hospital") : t("Other collection")] : [])];
+  const head = [t("Measure"), t("Unseen patients"), ...(model.results.outside ? [t(words?.outside ?? "Other collection")] : [])];
 
   return (
-    <Card title={t(CHECKS[model.task] ?? model.task)} hint={DATA[model.task]}>
+    <Card title={t(CHECKS[model.task] ?? model.task)} hint={words?.data}>
       <Table caption={t("Results of {check}", { check: t(CHECKS[model.task] ?? model.task) })} head={head}>
-        {rows.map(([name, show]) => (
+        {rows.filter(([, show]) => sides.some((side) => show(side) !== "–")).map(([name, show]) => (
           <tr key={name}>
             <th scope="row" className="px-3 py-2.5 text-start font-normal">
               {name}
@@ -123,7 +140,7 @@ function Model({ model }: { model: ModelInfo }) {
       </Table>
       <h3 className="mt-4 font-medium">{t("Where it falls short")}</h3>
       <ul className="mt-1 list-disc space-y-1 ps-5 text-sm">
-        {(SHORTFALLS[model.task] ?? []).map((line) => (
+        {(words?.shortfalls ?? []).map((line) => (
           <li key={line}>{t(line)}</li>
         ))}
       </ul>

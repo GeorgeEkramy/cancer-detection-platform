@@ -36,6 +36,24 @@
    "asset": "survival.json",
    "bytes": 465834,
    "sha256": "e3bbf6b04a6a345ffe18a8f1e8c968f7dceac7765fb6fe20116d4bcca9d2ac1d"
+  },
+  "skin/model.onnx": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-2/",
+   "asset": "skin-model.onnx",
+   "bytes": 49780713,
+   "sha256": "4b9b76caa9493cfc3f8ba5215128767fa7564f1c0489dd7b34b4c1771be798b2"
+  },
+  "skin/meta.json": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-2/",
+   "asset": "skin-meta.json",
+   "bytes": 9432,
+   "sha256": "25adc0be75147b0a8642faf5da6182a3c90657a106db5cd03bbe1eb36f0f5f2b"
+  },
+  "skin/gate.npz": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-2/",
+   "asset": "skin-gate.npz",
+   "bytes": 6510,
+   "sha256": "b4f9e12bf0830f3944fee66d49a266999f55726f4f308725faa13167e8409f85"
   }
  }
 }

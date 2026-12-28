@@ -404,7 +404,6 @@
  "Measured on the files that run here, on pictures kept away from training.": "Medido nos arquivos que rodam aqui, em imagens mantidas fora do treino.",
  "What none of them can do": "O que nenhum deles consegue fazer",
  "Screen people without symptoms, or decide against a biopsy.": "Rastrear pessoas sem sintomas, ou decidir não fazer uma biópsia.",
- "Show whether results differ by age or ethnicity: the data does not record them.": "Mostrar se os resultados mudam com a idade ou a etnia: os dados não as registram.",
  "Replace a radiologist or a pathologist. It has no regulatory approval.": "Substituir um radiologista ou um patologista. Não tem aprovação regulatória.",
  "Pictures tested": "Imagens testadas",
  "Area under the ROC curve": "Área sob a curva ROC",
@@ -432,7 +431,6 @@
  "No cancer by that name": "Nenhum câncer com esse nome",
  "Image check": "Análise de imagem",
  "The example could not be loaded. Choose a picture of your own.": "Não foi possível carregar o exemplo. Escolha uma imagem sua.",
- "A second opinion that outlines what it found and says when it is unsure.": "Uma segunda opinião que contorna o que encontra e diz quando não tem certeza.",
  "Your reading first (optional)": "Primeiro a sua leitura (opcional)",
  "Not given": "Não informada",
  "Drop a PNG or JPEG here, paste a screenshot, or choose a file.": "Solte aqui um PNG ou JPEG, cole uma captura de tela ou escolha um arquivo.",
@@ -445,7 +443,6 @@
  "The picture is sent to the server, read, and forgotten. It is never stored.": "A imagem é enviada ao servidor, lida e esquecida. Nunca é guardada.",
  "It was tested on a few hospitals only. Yours may differ.": "Foi testado em poucos hospitais. O seu pode ser diferente.",
  "Sign in to EarlyLight": "Entrar no EarlyLight",
- "A second opinion on breast ultrasound and brain MRI, with the lesion outlined and measured.": "Uma segunda opinião sobre ultrassom de mama e ressonância do cérebro, com a lesão contornada e medida.",
  "Lab results and scan sizes from reports, side by side over time. They never leave your device.": "Exames e tamanhos dos laudos, lado a lado ao longo do tempo. Nunca saem do seu aparelho.",
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "As imagens são lidas e esquecidas. Só ficam as respostas que você salva, com os seus rótulos.",
  "A second opinion that says when it is unsure": "Uma segunda opinião que diz quando não tem certeza",
@@ -712,5 +709,13 @@
  "Colon cancer that has spread to the liver": "Cancro do cólon que se espalhou para o fígado",
  "A response, then progression with a new lesion and a rising marker.": "Uma resposta e depois progressão, com uma nova lesão e um marcador a subir.",
  "Two separate cancers": "Dois cancros distintos",
- "A breast cancer, and a year later a colon cancer, in one patient.": "Um cancro da mama e, um ano depois, um do cólon, na mesma doente."
+ "A breast cancer, and a year later a colon cancer, in one patient.": "Um cancro da mama e, um ano depois, um do cólon, na mesma doente.",
+ "Cancer or precancer called benign": "Câncer ou pré-câncer chamado de benigno",
+ "Another camera": "Outra câmera",
+ "Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not.": "Quase todas as manchas inofensivas do teste foram avaliadas a olho, não por biópsia. Nas manchas biopsiadas respondeu «sem certeza» mais vezes do que não.",
+ "On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign.": "Em imagens pequenas de um scanner corporal, outro tipo de câmera, chamou de benignos 27% dos cânceres.",
+ "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "A pele escura quase não foi testada: nove imagens. Uma marca de caneta junto à mancha pode influenciá-lo.",
+ "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Mostrar que os resultados valem para pele escura ou para todas as etnias: os dados não bastam.",
+ "A second opinion that shows where it looked and says when it is unsure.": "Uma segunda opinião que mostra para onde olhou e diz quando não tem certeza.",
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Uma segunda opinião sobre ultrassom de mama, ressonância do cérebro e fotos de manchas da pele, que diz quando não tem certeza."
 }

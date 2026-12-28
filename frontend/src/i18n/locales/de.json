@@ -404,7 +404,6 @@
  "Measured on the files that run here, on pictures kept away from training.": "Gemessen an den Dateien, die hier laufen, mit Bildern, die vom Training ferngehalten wurden.",
  "What none of them can do": "Was keines von ihnen kann",
  "Screen people without symptoms, or decide against a biopsy.": "Menschen ohne Beschwerden untersuchen oder gegen eine Biopsie entscheiden.",
- "Show whether results differ by age or ethnicity: the data does not record them.": "Zeigen, ob sich die Ergebnisse nach Alter oder Herkunft unterscheiden: Die Daten erfassen beides nicht.",
  "Replace a radiologist or a pathologist. It has no regulatory approval.": "Radiologie oder Pathologie ersetzen. Es hat keine behördliche Zulassung.",
  "Pictures tested": "Getestete Bilder",
  "Area under the ROC curve": "Fläche unter der ROC-Kurve",
@@ -432,7 +431,6 @@
  "No cancer by that name": "Keine Krebsart mit diesem Namen",
  "Image check": "Bildprüfung",
  "The example could not be loaded. Choose a picture of your own.": "Das Beispiel konnte nicht geladen werden. Wählen Sie ein eigenes Bild.",
- "A second opinion that outlines what it found and says when it is unsure.": "Eine Zweitmeinung, die umrandet, was sie findet, und sagt, wann sie unsicher ist.",
  "Your reading first (optional)": "Zuerst Ihre Einschätzung (freiwillig)",
  "Not given": "Nicht angegeben",
  "Drop a PNG or JPEG here, paste a screenshot, or choose a file.": "PNG oder JPEG hier ablegen, Bildschirmfoto einfügen oder Datei wählen.",
@@ -445,7 +443,6 @@
  "The picture is sent to the server, read, and forgotten. It is never stored.": "Das Bild wird an den Server gesendet, gelesen und vergessen. Es wird nie gespeichert.",
  "It was tested on a few hospitals only. Yours may differ.": "Es wurde nur in wenigen Kliniken getestet. Ihre kann abweichen.",
  "Sign in to EarlyLight": "Bei EarlyLight anmelden",
- "A second opinion on breast ultrasound and brain MRI, with the lesion outlined and measured.": "Eine Zweitmeinung zu Brustultraschall und Hirn-MRT, mit umrandetem und vermessenem Herd.",
  "Lab results and scan sizes from reports, side by side over time. They never leave your device.": "Laborwerte und Größen aus Befunden im zeitlichen Vergleich. Sie verlassen nie Ihr Gerät.",
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "Bilder werden gelesen und vergessen. Behalten werden nur die Antworten, die Sie speichern, unter Ihren Bezeichnungen.",
  "A second opinion that says when it is unsure": "Eine Zweitmeinung, die sagt, wann sie unsicher ist",
@@ -712,5 +709,13 @@
  "Colon cancer that has spread to the liver": "Darmkrebs mit Lebermetastasen",
  "A response, then progression with a new lesion and a rising marker.": "Erst Ansprechen, dann Fortschreiten mit neuem Herd und steigendem Marker.",
  "Two separate cancers": "Zwei getrennte Krebserkrankungen",
- "A breast cancer, and a year later a colon cancer, in one patient.": "Brustkrebs und ein Jahr später Darmkrebs bei einer Person."
+ "A breast cancer, and a year later a colon cancer, in one patient.": "Brustkrebs und ein Jahr später Darmkrebs bei einer Person.",
+ "Cancer or precancer called benign": "Krebs oder Vorstufe als gutartig eingestuft",
+ "Another camera": "Andere Kamera",
+ "Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not.": "Fast alle harmlosen Flecken im Test wurden mit dem Auge beurteilt, nicht per Biopsie. Bei biopsierten Flecken antwortete es meistens „nicht sicher“.",
+ "On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign.": "Bei kleinen Bildern eines Ganzkörperscanners, einer anderen Art Kamera, stufte es 27 % der Krebsfälle als gutartig ein.",
+ "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "Dunklere Haut ist kaum getestet: neun Testbilder. Ein Stiftstrich neben dem Fleck kann die Antwort beeinflussen.",
+ "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Zeigen, dass die Ergebnisse für dunklere Haut oder jede Herkunft gelten: Dafür reichen die Daten nicht.",
+ "A second opinion that shows where it looked and says when it is unsure.": "Eine zweite Meinung, die zeigt, wohin sie geschaut hat, und sagt, wenn sie unsicher ist.",
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Eine zweite Meinung zu Brustultraschall, Hirn-MRT und Fotos von Hautflecken, die sagt, wenn sie unsicher ist."
 }
