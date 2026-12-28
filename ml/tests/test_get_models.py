@@ -35,3 +35,20 @@ def test_a_file_that_is_not_the_released_one_is_not_kept(tmp_path):
 def test_refuses_an_unencrypted_address(tmp_path):
     with pytest.raises(ValueError, match="https"):
         get_models.get(tmp_path, {"base": "http://example.org/", "files": {}})
+
+
+def test_a_later_file_comes_from_its_own_release(tmp_path):
+    wanted = manifest(tmp_path, b"weights")
+    later = tmp_path / "later"
+    later.mkdir()
+    (later / "skin-model.onnx").write_bytes(b"skin")
+    wanted["files"]["skin/model.onnx"] = {
+        "base": later.as_uri() + "/",
+        "asset": "skin-model.onnx",
+        "sha256": hashlib.sha256(b"skin").hexdigest(),
+    }
+
+    assert get_models.get(tmp_path / "out", wanted, "file:") == ["breast/model.onnx", "skin/model.onnx"]
+    wanted["files"]["skin/model.onnx"]["base"] = "http://example.org/"
+    with pytest.raises(ValueError, match="https"):
+        get_models.get(tmp_path / "fresh", wanted | {"base": "https://example.org/"})

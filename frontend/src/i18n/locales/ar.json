@@ -404,7 +404,6 @@
  "Measured on the files that run here, on pictures kept away from training.": "قيست على الملفات التي تعمل هنا، وعلى صور أُبعدت عن التدريب.",
  "What none of them can do": "ما لا يستطيعه أي منها",
  "Screen people without symptoms, or decide against a biopsy.": "فحص أشخاص بلا أعراض، أو تقرير عدم أخذ خزعة.",
- "Show whether results differ by age or ethnicity: the data does not record them.": "بيان ما إذا كانت النتائج تختلف حسب العمر أو العرق: البيانات لا تسجلهما.",
  "Replace a radiologist or a pathologist. It has no regulatory approval.": "الحلول محل طبيب الأشعة أو طبيب الأنسجة. لا يملك أي موافقة تنظيمية.",
  "Pictures tested": "الصور المختبرة",
  "Area under the ROC curve": "المساحة تحت منحنى ROC",
@@ -432,7 +431,6 @@
  "No cancer by that name": "لا يوجد سرطان بهذا الاسم",
  "Image check": "فحص الصور",
  "The example could not be loaded. Choose a picture of your own.": "تعذر تحميل المثال. اختر صورة من عندك.",
- "A second opinion that outlines what it found and says when it is unsure.": "رأي ثانٍ يحدد ما وجده ويقول متى لا يكون متأكدًا.",
  "Your reading first (optional)": "قراءتك أولًا (اختياري)",
  "Not given": "لم تُذكر",
  "Drop a PNG or JPEG here, paste a screenshot, or choose a file.": "أفلت صورة PNG أو JPEG هنا، أو الصق لقطة شاشة، أو اختر ملفًا.",
@@ -445,7 +443,6 @@
  "The picture is sent to the server, read, and forgotten. It is never stored.": "تُرسل الصورة إلى الخادم وتُقرأ ثم تُنسى. لا تُخزن أبدًا.",
  "It was tested on a few hospitals only. Yours may differ.": "اختُبر في مستشفيات قليلة فقط. قد يختلف مستشفاك.",
  "Sign in to EarlyLight": "تسجيل الدخول إلى EarlyLight",
- "A second opinion on breast ultrasound and brain MRI, with the lesion outlined and measured.": "رأي ثانٍ في موجات الثدي الصوتية ورنين الدماغ، مع تحديد الآفة وقياسها.",
  "Lab results and scan sizes from reports, side by side over time. They never leave your device.": "نتائج التحاليل وأحجام الفحوص من التقارير، جنبًا إلى جنب عبر الزمن. لا تغادر جهازك أبدًا.",
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "تُقرأ الصور ثم تُنسى. لا يُحفظ إلا الإجابات التي تحفظها أنت، بأوسمتك الخاصة.",
  "A second opinion that says when it is unsure": "رأي ثانٍ يقول متى لا يكون متأكدًا",
@@ -712,5 +709,13 @@
  "Colon cancer that has spread to the liver": "سرطان قولون انتشر إلى الكبد",
  "A response, then progression with a new lesion and a rising marker.": "استجابة، ثم تقدم مع آفة جديدة وارتفاع في دلالة الورم.",
  "Two separate cancers": "سرطانان منفصلان",
- "A breast cancer, and a year later a colon cancer, in one patient.": "سرطان ثدي، وبعد عام سرطان قولون، لدى مريضة واحدة."
+ "A breast cancer, and a year later a colon cancer, in one patient.": "سرطان ثدي، وبعد عام سرطان قولون، لدى مريضة واحدة.",
+ "Cancer or precancer called benign": "سرطان أو ما قبل السرطان وُصف بأنه حميد",
+ "Another camera": "كاميرا أخرى",
+ "Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not.": "حُكم على كل البقع غير الضارة تقريبًا التي اختُبر عليها بالعين لا بالخزعة. وفي البقع التي أُخذت منها خزعة أجاب «غير متأكد» في أغلب الأحيان.",
+ "On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign.": "في صور صغيرة من ماسح للجسم، وهو نوع آخر من الكاميرات، وصف 27% من السرطانات بأنها حميدة.",
+ "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "البشرة الداكنة لم تُختبر تقريبًا: تسع صور فقط. وقد تؤثر علامة قلم بجانب البقعة في إجابته.",
+ "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "إثبات أن النتائج تصح للبشرة الداكنة أو لكل الأعراق: البيانات أقل من أن تحكم.",
+ "A second opinion that shows where it looked and says when it is unsure.": "رأي ثانٍ يُظهر أين نظر ويقول متى لا يكون متأكدًا.",
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "رأي ثانٍ في تصوير الثدي بالموجات فوق الصوتية ورنين المخ وصور بقع الجلد، ويقول متى لا يكون متأكدًا."
 }

@@ -404,7 +404,6 @@
  "Measured on the files that run here, on pictures kept away from training.": "यहाँ चलने वाली फ़ाइलों पर, प्रशिक्षण से अलग रखी तस्वीरों पर मापा गया।",
  "What none of them can do": "इनमें से कोई क्या नहीं कर सकता",
  "Screen people without symptoms, or decide against a biopsy.": "बिना लक्षण वाले लोगों की स्क्रीनिंग करना, या बायोप्सी न करने का निर्णय लेना।",
- "Show whether results differ by age or ethnicity: the data does not record them.": "यह बताना कि नतीजे उम्र या जातीयता से बदलते हैं या नहीं: डेटा में ये दर्ज नहीं हैं।",
  "Replace a radiologist or a pathologist. It has no regulatory approval.": "रेडियोलॉजिस्ट या पैथोलॉजिस्ट की जगह लेना। इसे कोई नियामक मंज़ूरी नहीं है।",
  "Pictures tested": "परखी गई तस्वीरें",
  "Area under the ROC curve": "ROC वक्र के नीचे का क्षेत्रफल",
@@ -432,7 +431,6 @@
  "No cancer by that name": "इस नाम का कोई कैंसर नहीं",
  "Image check": "तस्वीर जाँच",
  "The example could not be loaded. Choose a picture of your own.": "उदाहरण लोड नहीं हो सका। अपनी कोई तस्वीर चुनें।",
- "A second opinion that outlines what it found and says when it is unsure.": "ऐसी दूसरी राय जो पाए गए हिस्से को घेरती है और बताती है कि कब पक्का नहीं है।",
  "Your reading first (optional)": "पहले आपका आकलन (वैकल्पिक)",
  "Not given": "नहीं दिया",
  "Drop a PNG or JPEG here, paste a screenshot, or choose a file.": "PNG या JPEG यहाँ छोड़ें, स्क्रीनशॉट पेस्ट करें या फ़ाइल चुनें।",
@@ -445,7 +443,6 @@
  "The picture is sent to the server, read, and forgotten. It is never stored.": "तस्वीर सर्वर पर भेजी जाती है, पढ़ी जाती है और भुला दी जाती है। इसे कभी सहेजा नहीं जाता।",
  "It was tested on a few hospitals only. Yours may differ.": "इसे केवल कुछ अस्पतालों पर परखा गया है। आपका अलग हो सकता है।",
  "Sign in to EarlyLight": "EarlyLight में साइन इन करें",
- "A second opinion on breast ultrasound and brain MRI, with the lesion outlined and measured.": "स्तन अल्ट्रासाउंड और दिमाग़ की MRI पर दूसरी राय, घाव को घेरकर और नापकर।",
  "Lab results and scan sizes from reports, side by side over time. They never leave your device.": "रिपोर्टों से लैब मान और स्कैन के आकार, समय के साथ आमने-सामने। ये आपके डिवाइस से बाहर नहीं जाते।",
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "तस्वीरें पढ़कर भुला दी जाती हैं। केवल वे उत्तर रहते हैं जिन्हें आप अपने लेबल से सहेजते हैं।",
  "A second opinion that says when it is unsure": "ऐसी दूसरी राय जो बताती है कि कब पक्का नहीं है",
@@ -712,5 +709,13 @@
  "Colon cancer that has spread to the liver": "यकृत तक फैला बड़ी आँत का कैंसर",
  "A response, then progression with a new lesion and a rising marker.": "पहले प्रतिक्रिया, फिर नए घाव और बढ़ते मार्कर के साथ बढ़त।",
  "Two separate cancers": "दो अलग-अलग कैंसर",
- "A breast cancer, and a year later a colon cancer, in one patient.": "एक ही मरीज़ में स्तन कैंसर, और एक साल बाद बड़ी आँत का कैंसर।"
+ "A breast cancer, and a year later a colon cancer, in one patient.": "एक ही मरीज़ में स्तन कैंसर, और एक साल बाद बड़ी आँत का कैंसर।",
+ "Cancer or precancer called benign": "कैंसर या कैंसर-पूर्व को सौम्य बताया गया",
+ "Another camera": "दूसरा कैमरा",
+ "Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not.": "परीक्षण के लगभग सभी हानिरहित धब्बे आँख से आँके गए थे, बायोप्सी से नहीं। बायोप्सी वाले धब्बों पर इसने आधे से अधिक बार “पक्का नहीं” कहा।",
+ "On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign.": "बॉडी स्कैनर, यानी दूसरे तरह के कैमरे, की छोटी तस्वीरों पर इसने 27% कैंसर को सौम्य बताया।",
+ "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "गहरी त्वचा पर लगभग परीक्षण नहीं हुआ: केवल नौ तस्वीरें। धब्बे के पास पेन का निशान इसे प्रभावित कर सकता है।",
+ "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "यह दिखाना कि नतीजे गहरी त्वचा या हर जातीय समूह पर भी सही हैं: इसके लिए आँकड़े बहुत कम हैं।",
+ "A second opinion that shows where it looked and says when it is unsure.": "एक दूसरी राय जो दिखाती है कि उसने कहाँ देखा और बताती है कि कब पक्का नहीं है।",
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "स्तन अल्ट्रासाउंड, मस्तिष्क MRI और त्वचा के धब्बों की तस्वीरों पर दूसरी राय, जो बताती है कि कब पक्का नहीं है।"
 }

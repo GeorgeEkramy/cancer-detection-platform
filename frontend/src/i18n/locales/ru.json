@@ -404,7 +404,6 @@
  "Measured on the files that run here, on pictures kept away from training.": "Измерено на тех файлах, что работают здесь, на снимках, не участвовавших в обучении.",
  "What none of them can do": "Чего не может ни одна из моделей",
  "Screen people without symptoms, or decide against a biopsy.": "Обследовать людей без симптомов или решать не делать биопсию.",
- "Show whether results differ by age or ethnicity: the data does not record them.": "Показать, различаются ли результаты по возрасту или этносу: в данных этого нет.",
  "Replace a radiologist or a pathologist. It has no regulatory approval.": "Заменить рентгенолога или патоморфолога. Разрешения регуляторов нет.",
  "Pictures tested": "Проверено снимков",
  "Area under the ROC curve": "Площадь под ROC-кривой",
@@ -432,7 +431,6 @@
  "No cancer by that name": "Такого вида рака нет",
  "Image check": "Проверка снимка",
  "The example could not be loaded. Choose a picture of your own.": "Не удалось загрузить пример. Выберите свой снимок.",
- "A second opinion that outlines what it found and says when it is unsure.": "Второе мнение, которое обводит найденное и говорит, когда не уверено.",
  "Your reading first (optional)": "Сначала ваше прочтение (по желанию)",
  "Not given": "Не указано",
  "Drop a PNG or JPEG here, paste a screenshot, or choose a file.": "Перетащите сюда PNG или JPEG, вставьте снимок экрана или выберите файл.",
@@ -445,7 +443,6 @@
  "The picture is sent to the server, read, and forgotten. It is never stored.": "Снимок отправляется на сервер, читается и забывается. Он нигде не хранится.",
  "It was tested on a few hospitals only. Yours may differ.": "Проверен только в нескольких больницах. В вашей может быть иначе.",
  "Sign in to EarlyLight": "Вход в EarlyLight",
- "A second opinion on breast ultrasound and brain MRI, with the lesion outlined and measured.": "Второе мнение по УЗИ молочной железы и МРТ мозга с обведённым и измеренным очагом.",
  "Lab results and scan sizes from reports, side by side over time. They never leave your device.": "Анализы и размеры из заключений рядом, в динамике. Они не покидают ваше устройство.",
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "Снимки читаются и забываются. Хранятся только ответы, которые вы сохраняете, под вашими метками.",
  "A second opinion that says when it is unsure": "Второе мнение, которое говорит, когда не уверено",
@@ -712,5 +709,13 @@
  "Colon cancer that has spread to the liver": "Рак толстой кишки с метастазами в печень",
  "A response, then progression with a new lesion and a rising marker.": "Сначала ответ, затем прогрессирование с новым очагом и ростом маркера.",
  "Two separate cancers": "Два отдельных рака",
- "A breast cancer, and a year later a colon cancer, in one patient.": "Рак молочной железы, а год спустя рак толстой кишки у одной пациентки."
+ "A breast cancer, and a year later a colon cancer, in one patient.": "Рак молочной железы, а год спустя рак толстой кишки у одной пациентки.",
+ "Cancer or precancer called benign": "Рак или предрак, названные доброкачественными",
+ "Another camera": "Другая камера",
+ "Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not.": "Почти все безобидные пятна в проверке оценены на глаз, без биопсии. На пятнах с биопсией модель чаще всего отвечала «не уверен».",
+ "On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign.": "На маленьких снимках сканера тела, другого типа камеры, модель назвала доброкачественными 27% случаев рака.",
+ "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "Тёмная кожа почти не проверена: девять снимков. Пометка ручкой рядом с пятном может повлиять на ответ.",
+ "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Показать, что результаты верны для тёмной кожи или любой этнической группы: данных слишком мало.",
+ "A second opinion that shows where it looked and says when it is unsure.": "Второе мнение, которое показывает, куда смотрело, и говорит, когда не уверено.",
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Второе мнение по УЗИ груди, МРТ мозга и фото пятен на коже, с указанием, когда оно не уверено."
 }

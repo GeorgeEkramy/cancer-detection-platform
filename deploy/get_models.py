@@ -23,10 +23,13 @@ def checksum(path: Path) -> str:
 
 
 def get(out: Path, manifest: dict, scheme: str = "https://") -> list[str]:
-    """The files that had to be downloaded. Tests pass another scheme to read from a folder."""
-    base = manifest["base"]
-    if not base.startswith(scheme):
-        raise ValueError(f"models are fetched over https, not from {base}")
+    """The files that had to be downloaded. Tests pass another scheme to read from a folder.
+
+    A file added after the manifest's own release names its release with its own "base".
+    """
+    for base in [manifest["base"], *(file["base"] for file in manifest["files"].values() if "base" in file)]:
+        if not base.startswith(scheme):
+            raise ValueError(f"models are fetched over https, not from {base}")
     fetched = []
     for name, file in manifest["files"].items():
         target = out / name
@@ -34,7 +37,7 @@ def get(out: Path, manifest: dict, scheme: str = "https://") -> list[str]:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_name(target.name + ".part")
-        url = base + file["asset"]
+        url = file.get("base", manifest["base"]) + file["asset"]
         with (
             urllib.request.urlopen(url, timeout=120) as response,  # noqa: S310  # nosec B310: checked above
             partial.open("wb") as handle,

@@ -18,6 +18,7 @@ const MOST_BYTES = 20_000_000; // large ones are made smaller before they are se
 const EXAMPLES: Record<string, { file: string; credit: string }> = {
   breast: { file: "/examples/breast.png", credit: "BUSI (Al-Dhabyani et al., 2020), CC BY 4.0" },
   brain: { file: "/examples/brain.jpg", credit: "BRISC 2025, CC BY 4.0" },
+  skin: { file: "/examples/skin.jpg", credit: "PAD-UFES-20 (Pacheco et al., 2020), CC BY 4.0" },
 };
 // What makes a good picture, for each check.
 const PICTURE: Record<string, string> = {
@@ -82,7 +83,7 @@ export default function Check() {
 
   return (
     <>
-      <PageHeader title={t("Check a scan")} subtitle={t("A second opinion that outlines what it found and says when it is unsure.")} />
+      <PageHeader title={t("Check a scan")} subtitle={t("A second opinion that shows where it looked and says when it is unsure.")} />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <Card>

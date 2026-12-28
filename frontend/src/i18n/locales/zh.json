@@ -404,7 +404,6 @@
  "Measured on the files that run here, on pictures kept away from training.": "用本站实际运行的模型文件，在未参与训练的图像上测得。",
  "What none of them can do": "它们都做不到的事",
  "Screen people without symptoms, or decide against a biopsy.": "对无症状人群做筛查，或决定不做活检。",
- "Show whether results differ by age or ethnicity: the data does not record them.": "说明结果是否随年龄或种族而不同：数据中没有这些信息。",
  "Replace a radiologist or a pathologist. It has no regulatory approval.": "代替放射科或病理科医生。它未获任何监管批准。",
  "Pictures tested": "测试图像数",
  "Area under the ROC curve": "ROC 曲线下面积",
@@ -432,7 +431,6 @@
  "No cancer by that name": "没有这个名称的癌症",
  "Image check": "影像检查",
  "The example could not be loaded. Choose a picture of your own.": "无法加载示例。请选择您自己的图像。",
- "A second opinion that outlines what it found and says when it is unsure.": "会勾画所见、并在不确定时明说的第二意见。",
  "Your reading first (optional)": "先填您的判读（可选）",
  "Not given": "未填写",
  "Drop a PNG or JPEG here, paste a screenshot, or choose a file.": "将 PNG 或 JPEG 拖到此处、粘贴截图，或选择文件。",
@@ -445,7 +443,6 @@
  "The picture is sent to the server, read, and forgotten. It is never stored.": "图像发送到服务器、读取后即丢弃，从不保存。",
  "It was tested on a few hospitals only. Yours may differ.": "仅在少数医院测试过。您的医院可能有所不同。",
  "Sign in to EarlyLight": "登录 EarlyLight",
- "A second opinion on breast ultrasound and brain MRI, with the lesion outlined and measured.": "针对乳腺超声和脑部 MRI 的第二意见，勾画并测量病灶。",
  "Lab results and scan sizes from reports, side by side over time. They never leave your device.": "报告中的化验值与尺寸按时间并排呈现，绝不离开您的设备。",
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "图像读取后即丢弃。只保存您主动保存的结果，并使用您自己的标签。",
  "A second opinion that says when it is unsure": "会说“不确定”的第二意见",
@@ -712,5 +709,13 @@
  "Colon cancer that has spread to the liver": "已扩散至肝脏的结肠癌",
  "A response, then progression with a new lesion and a rising marker.": "先缓解，后进展：出现新病灶且标志物上升。",
  "Two separate cancers": "两种独立的癌症",
- "A breast cancer, and a year later a colon cancer, in one patient.": "同一患者先患乳腺癌，一年后又患结肠癌。"
+ "A breast cancer, and a year later a colon cancer, in one patient.": "同一患者先患乳腺癌，一年后又患结肠癌。",
+ "Cancer or precancer called benign": "癌症或癌前病变被判为良性",
+ "Another camera": "另一种相机",
+ "Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not.": "测试中几乎所有无害斑点都是肉眼判断的，未经活检。对做过活检的斑点，它多数时候回答“不确定”。",
+ "On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign.": "对于全身扫描仪（另一类相机）拍的小图，它把27%的癌症判为良性。",
+ "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "深色皮肤几乎未经测试：只有九张测试图片。斑点旁的笔迹可能影响结果。",
+ "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "证明结果适用于深色皮肤或所有族裔：数据太少，无法判断。",
+ "A second opinion that shows where it looked and says when it is unsure.": "第二意见：显示它看了哪里，并在不确定时告知。",
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "对乳腺超声、脑部MRI和皮肤斑点照片给出第二意见，并在不确定时告知。"
 }
