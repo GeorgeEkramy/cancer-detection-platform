@@ -2,9 +2,16 @@
 
 **Cancer decision support for doctors and patients: read the scan, follow the tumour, see the whole case on one page.**
 
-![Status](https://img.shields.io/badge/status-in%20development-b45309)
+[![Live demo](https://img.shields.io/badge/live%20demo-try%20it-0f766e)](https://earlylight-cancer.vercel.app)
+[![CI](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/ci.yml)
+[![Security](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/security.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/security.yml)
+[![Accessibility](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/a11y.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/a11y.yml)
 ![License](https://img.shields.io/badge/licence-MIT-blue)
 ![Data](https://img.shields.io/badge/data-open%20licences%20only-15803d)
+
+**[Try the live demo](https://earlylight-cancer.vercel.app)**: press *Try the demo* and a made-up account opens. Each
+picture check has a built-in example, and the patient file fills itself with a made-up patient in one click. Do not
+upload a real patient's data there.
 
 > [!IMPORTANT]
 > EarlyLight supports a clinician's judgement. It does not diagnose, it is not a medical device and no regulator has
