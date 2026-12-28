@@ -1,0 +1,40 @@
+[
+ {"group": "respiratory", "title": "Respiratory and chest", "cancers": [
+  "Non-small cell lung cancer", "Small cell lung cancer", "Pleural mesothelioma", "Peritoneal mesothelioma", "Thymoma and thymic carcinoma", "Tracheal cancer"]},
+ {"group": "digestive", "title": "Digestive system", "cancers": [
+  "Colon cancer", "Rectal cancer", "Stomach cancer", "Esophageal cancer", "Hepatocellular carcinoma", "Intrahepatic cholangiocarcinoma",
+  "Extrahepatic cholangiocarcinoma", "Gallbladder cancer", "Pancreatic ductal adenocarcinoma", "Pancreatic neuroendocrine tumor",
+  "Small intestine cancer", "Anal cancer", "Gastrointestinal stromal tumor", "Appendix cancer"]},
+ {"group": "breast-female", "title": "Breast and female reproductive", "cancers": [
+  "Invasive ductal breast carcinoma", "Invasive lobular breast carcinoma", "Ductal carcinoma in situ", "Inflammatory breast cancer",
+  "Epithelial ovarian cancer", "Ovarian germ cell tumor", "Fallopian tube cancer", "Endometrial cancer", "Uterine sarcoma",
+  "Cervical cancer", "Vulvar and vaginal cancer"]},
+ {"group": "male-urinary", "title": "Male reproductive and urinary", "cancers": [
+  "Prostate adenocarcinoma", "Testicular seminoma", "Testicular non-seminoma", "Penile cancer", "Urothelial bladder cancer",
+  "Renal cell carcinoma", "Urothelial cancer of the renal pelvis and ureter", "Urethral cancer", "Wilms tumor",
+  "Gestational trophoblastic disease"]},
+ {"group": "skin", "title": "Skin", "cancers": [
+  "Basal cell carcinoma", "Cutaneous squamous cell carcinoma", "Cutaneous melanoma", "Merkel cell carcinoma", "Kaposi sarcoma",
+  "Dermatofibrosarcoma protuberans", "Sebaceous carcinoma"]},
+ {"group": "head-neck", "title": "Head and neck", "cancers": [
+  "Oral cavity cancer", "Tongue cancer", "Oropharyngeal cancer", "Nasopharyngeal cancer", "Hypopharyngeal cancer", "Laryngeal cancer",
+  "Salivary gland cancer", "Nasal cavity and paranasal sinus cancer", "Esthesioneuroblastoma",
+  {"name": "Ameloblastoma", "note": "Usually benign but locally destructive; the malignant forms are rare."}]},
+ {"group": "blood", "title": "Blood, bone marrow and lymph", "cancers": [
+  "Acute lymphoblastic leukemia", "Acute myeloid leukemia", "Chronic lymphocytic leukemia", "Chronic myeloid leukemia",
+  "Chronic myelomonocytic leukemia", "Hairy cell leukemia", "Hodgkin lymphoma", "Diffuse large B-cell lymphoma", "Follicular lymphoma",
+  "Mantle cell lymphoma", "Burkitt lymphoma", "Marginal zone lymphoma", "Cutaneous T-cell lymphoma", "Multiple myeloma",
+  "Waldenstrom macroglobulinemia", "Myelodysplastic syndromes and myeloproliferative neoplasms"]},
+ {"group": "nervous", "title": "Brain, spinal cord and nerves", "cancers": [
+  "Glioblastoma", "Astrocytoma", "Oligodendroglioma",
+  {"name": "Meningioma", "note": "Mostly benign; grades 2 and 3 are atypical or malignant."},
+  "Medulloblastoma", "Ependymoma", "Primary central nervous system lymphoma", "Neuroblastoma",
+  {"name": "Malignant peripheral nerve sheath tumor", "note": "A schwannoma is benign; this is the malignant tumor of the nerve sheath."},
+  "Chordoma"]},
+ {"group": "endocrine", "title": "Endocrine and neuroendocrine", "cancers": [
+  "Papillary thyroid cancer", "Follicular thyroid cancer", "Medullary thyroid cancer", "Anaplastic thyroid cancer",
+  "Adrenocortical carcinoma", "Pheochromocytoma and paraganglioma", "Gastrointestinal and bronchial neuroendocrine tumor"]},
+ {"group": "bone-soft-eye", "title": "Bone, soft tissue and eye", "cancers": [
+  "Osteosarcoma", "Ewing sarcoma", "Chondrosarcoma", "Liposarcoma", "Leiomyosarcoma", "Rhabdomyosarcoma", "Synovial sarcoma",
+  "Uveal melanoma", "Retinoblastoma"]}
+]
