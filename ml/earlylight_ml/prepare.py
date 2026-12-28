@@ -119,6 +119,9 @@ def prepare(task: str, data: Path, out: Path) -> dict:
         with open_set(data, dataset) as archive:
             for sample in READERS[dataset](archive):
                 image = read(archive, sample.image, mode)
+                if sample.crop:
+                    left, top = (image.width - sample.crop) // 2, (image.height - sample.crop) // 2
+                    image = image.crop((left, top, left + sample.crop, top + sample.crop))
                 prints.append(fingerprint(image))
                 images.append(np.asarray(letterbox(image, size, Image.Resampling.BILINEAR)))
                 masks.append(

@@ -128,3 +128,27 @@ def test_pmram_reads_classes_and_knows_only_healthy_outlines(tmp_path):
         glioma, healthy = READERS["pmram"](archive)
     assert (glioma.label, glioma.masks) == ("glioma", None)
     assert (healthy.label, healthy.masks) == ("no_tumor", ())
+
+
+def test_two_laboratories_colon_tiles_share_one_set_of_answers(tmp_path):
+    with zipfile.ZipFile(tmp_path / "tiles.zip", "w") as archive:
+        base = "Kather_texture_2016_image_tiles_5000"
+        for folder in ("01_TUMOR", "03_COMPLEX", "06_MUCOSA", "08_EMPTY"):
+            archive.writestr(f"{base}/{folder}/1A_CRC-Prim-HE-07_002.tif_Row_1_Col_1.tif", b"")
+        for name in ("MUS/MUS-TCGA-A.tif", "TUM/TUM-TCGA-B.tif", "BACK/BACK-TCGA-C.tif"):
+            archive.writestr(f"CRC-VAL-HE-7K/{name}", b"")
+    with zipfile.ZipFile(tmp_path / "tiles.zip") as archive:
+        first = list(READERS["kather-2016"](archive))
+        second = list(READERS["crc-val-7k"](archive, each=1))
+    assert [(s.label, s.extra["tissue"]) for s in first] == [("tumor", "tumor"), ("no_tumor", "mucosa")]
+    assert {s.patient for s in first} == {"kather:CRC-Prim-HE-07"}  # the slide, so tiles never split
+    assert [(s.label, s.crop) for s in second] == [("no_tumor", 150), ("tumor", 150)]
+
+
+def test_pap_smear_folders_become_what_happens_next(tmp_path):
+    with zipfile.ZipFile(tmp_path / "smears.zip", "w") as archive:
+        for folder in ("High squamous intra-epithelial lesion", "Squamous cell carcinoma", "Extra"):
+            archive.writestr(f"{folder}/a (1).jpg", b"")
+    with zipfile.ZipFile(tmp_path / "smears.zip") as archive:
+        found = [s.label for s in READERS["lbc-cervix"](archive)]
+    assert found == ["precancer", "malignant"]
