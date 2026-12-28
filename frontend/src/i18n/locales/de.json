@@ -450,7 +450,6 @@
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "Bilder werden gelesen und vergessen. Behalten werden nur die Antworten, die Sie speichern, unter Ihren Bezeichnungen.",
  "A second opinion that says when it is unsure": "Eine Zweitmeinung, die sagt, wann sie unsicher ist",
  "Lab results and scan sizes from each visit, side by side. Read on this device: nothing is sent or kept.": "Laborwerte und Größen jedes Besuchs nebeneinander. Auf diesem Gerät gelesen: Nichts wird gesendet oder behalten.",
- "Show an example": "Beispiel zeigen",
  "Visit {number}": "Besuch {number}",
  "Remove this visit": "Diesen Besuch entfernen",
  "Scan report or lab slip": "Befund oder Laborzettel",
@@ -700,5 +699,18 @@
  "Thymus": "Thymus",
  "Lung lining (pleura)": "Lungenfell (Pleura)",
  "Bone": "Knochen",
- "Soft tissue": "Weichgewebe"
+ "Soft tissue": "Weichgewebe",
+ "Try a made-up patient": "Eine erfundene Patientenakte ausprobieren",
+ "One click fills the file with papers written for this page.": "Ein Klick füllt die Akte mit Unterlagen, die für diese Seite geschrieben wurden.",
+ "This is a made-up patient, written to try the page. Nothing here is about a real person.": "Dies ist ein erfundener Patient zum Ausprobieren der Seite. Nichts hier betrifft eine echte Person.",
+ "Start an empty file": "Leere Akte beginnen",
+ "Visits with no sizes in their papers are left out of the table.": "Termine ohne Größenangaben in den Unterlagen fehlen in der Tabelle.",
+ "Lung cancer on chemotherapy": "Lungenkrebs unter Chemotherapie",
+ "Shrinking on treatment: response, a tumour marker and a dose change.": "Rückgang unter Therapie: Ansprechen, ein Tumormarker und eine Dosisänderung.",
+ "Breast cancer treated before surgery": "Brustkrebs mit Behandlung vor der Operation",
+ "Receptor markers, a tumour that shrinks, falling white cells.": "Rezeptormarker, ein schrumpfender Tumor, sinkende weiße Blutkörperchen.",
+ "Colon cancer that has spread to the liver": "Darmkrebs mit Lebermetastasen",
+ "A response, then progression with a new lesion and a rising marker.": "Erst Ansprechen, dann Fortschreiten mit neuem Herd und steigendem Marker.",
+ "Two separate cancers": "Zwei getrennte Krebserkrankungen",
+ "A breast cancer, and a year later a colon cancer, in one patient.": "Brustkrebs und ein Jahr später Darmkrebs bei einer Person."
 }

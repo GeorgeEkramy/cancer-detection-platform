@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from earlylight_ml import fetch
 from earlylight_ml.fetch import ALLOWED, HOSTS, REGISTRY, File, download, licence_code
 
 
@@ -52,3 +53,25 @@ def test_a_large_picture_is_kept_small_after_it_is_checked(tmp_path):
     with image.open(saved) as picture:
         assert picture.size == (100, 50)
     assert list((tmp_path / "set").iterdir()) == [saved]
+
+
+@pytest.mark.parametrize(
+    ("address", "code"),
+    [
+        ("https://creativecommons.org/licenses/by/4.0/", "CC-BY-4.0"),
+        ("https://creativecommons.org/licenses/by-nc/4.0/", "CC BY-NC"),
+    ],
+)
+def test_figshare_names_its_licence_without_a_version(monkeypatch, address, code):
+    article = {
+        "title": "A set",
+        "authors": [{"full_name": "A. Author"}],
+        "doi": "10.0/x",
+        "license": {"name": "CC BY" if "by-nc" not in address else "CC BY-NC", "url": address},
+        "files": [{"name": "set.zip", "download_url": "https://example.invalid/f", "computed_md5": "ab"}],
+    }
+    monkeypatch.setattr(fetch, "_json", lambda url: article)
+    label, credit, files = fetch.figshare({"ref": "1"})
+    assert licence_code(label) == code
+    assert credit["authors"] == ["A. Author"]
+    assert files == [File("set.zip", "https://example.invalid/f", "md5:ab")]
