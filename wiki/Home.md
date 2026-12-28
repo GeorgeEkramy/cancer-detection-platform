@@ -44,6 +44,6 @@ flowchart TB
 | Check | State |
 |---|---|
 | Breast ultrasound, brain MRI, skin photograph, colon tissue | Released |
-| Cervical smear, thyroid ultrasound, mammogram | Trained, **held back**: they fail on pictures from elsewhere |
+| Cervical smear, thyroid ultrasound, mammogram, lymph node | Trained, **held back**: not good enough on pictures from elsewhere |
 
 Milestones and open work are in [issues](https://github.com/GeorgeEkramy/cancer-detection-platform/issues).

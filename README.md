@@ -205,6 +205,12 @@ AUC 1.000 on its own test pictures; on another laboratory's it calls 95% of abno
 be solved from colour alone (also AUC 1.000), so the model never had to look at a cell.
 [Model card](docs/model-card-cervix.md).
 
+### Lymph node tissue: trained, not released
+
+AUC 0.987 on its own test tiles and 1.6% of tumour tiles missed at a first outside hospital. At the second it calls
+**15% of tumour tiles tumour-free**, past the 5% it had to stay under. It still ranks well there (AUC 0.963): the
+threshold does not travel. [Model card](docs/model-card-lymph.md).
+
 **Before trusting a picture model here**, it is scored on a collection from somewhere else, and compared with what
 [colour alone](ml/earlylight_ml/shortcut.py) can do. Each model card gives both.
 
@@ -320,6 +326,7 @@ popular copy of a skin dataset is marked "public domain" although its source for
 | [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
 | [Kather 2016](https://zenodo.org/records/53169) | 4,121 of 5,000 colon tissue tiles from 10 slides | Germany | CC BY 4.0 | Training |
 | [CRC-VAL-HE-7K](https://zenodo.org/records/1214456) | Colon tissue tiles from 50 patients, every third one used | Germany | CC BY 4.0 | Second test |
+| [Camelyon17](https://camelyon17.grand-challenge.org/Data/) | Lymph node tiles, a sample by hospital | Netherlands | CC0 | Training and outside test (model held back) |
 | [TCGA-CDR](https://doi.org/10.1016/j.cell.2018.02.052) | Curated outcomes of TCGA patients, 33 cancer types | United States mostly | NIH open access | Survival |
 | [CPTAC](https://proteomics.cancer.gov/programs/cptac) through the GDC | Clinical records of 2,208 patients | Several | NIH open access | Outside test |
 

@@ -19,7 +19,7 @@ NAMES = {
     "brain": "Brain MRI",
     "skin": "Skin photograph",
     "colon": "Colon tissue",
-    "lymph": "Lymph node tissue",
+    "lymph": "Lymph node tissue (held back)",
     "cervix": "Cervical smear (held back)",
     "thyroid": "Thyroid ultrasound (held back)",
     "mammogram": "Mammogram (held back)",

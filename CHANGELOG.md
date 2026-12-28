@@ -6,6 +6,16 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- 95% intervals, ROC and calibration points for every released picture check, computed from the released files, with
+  charts in the README ([#149](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/149)).
+- What each publisher says about how its labels were made, and BibTeX for every dataset and method.
+- A wiki with diagrams, kept in `wiki/` and published by a workflow ([#151](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/151)).
+- Downloading and preparing a sample of Camelyon17 lymph node tiles, split by hospital. A model was trained and is not
+  released: at the second outside hospital it calls 15% of tumour tiles tumour-free
+  ([#144](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/144)).
+
 ## [1.1.0] - 2026-12-28
 
 ### Added
