@@ -133,7 +133,7 @@ function Model({ model }: { model: ModelInfo }) {
       rows.push([t("{kind} found", { kind: t(ANSWERS[name]!) }), (m) => (m.per_class?.[name] ? share(m.per_class[name].found) : "–")]);
     }
   }
-  const head = [t("Measure"), t(words?.unseen ?? "Unseen patients"), ...(model.results.outside ? [t(words?.outside ?? "Other collection")] : [])];
+  const head = [t("Measure"), words?.unseen ? t(words.unseen) : t("Unseen patients"), ...(model.results.outside ? [t(words?.outside ?? "Other collection")] : [])];
 
   return (
     <Card title={t(CHECKS[model.task] ?? model.task)} hint={words?.data}>
