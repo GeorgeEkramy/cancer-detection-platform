@@ -35,7 +35,7 @@ nobody can say which one is urgent.
 | | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | [Ready](#the-app) |
 | | Pathology reports read into histology, grade, stage and markers, each with its sentence | [Ready](#pathology-reports) |
-| | DICOM folders from several centres merged by date, scan type and body region, patient details removed | Planned |
+| | DICOM folders from several centres merged by date, scan type and body region, patient details removed | [Ready](#scan-folders) |
 | **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
 | **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | [Ready](#the-app) |
 | | Ten languages, Arabic right to left; accounts; API with FHIR reports | [Ready](#the-app) |
@@ -47,6 +47,16 @@ nobody can say which one is urgent.
 
 The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. The
 tests run axe on the pages; an audit of contrast, target size and reflow in a real browser is still to be done.
+
+## Scan folders
+
+Scans arrive on discs from different places. Add the folders one after another and get one list by date, type and body
+part, with screenshots and other files named apart. A zip of sorted copies can be made with names, numbers, dates of
+birth and the makers' private fields written over, each at its own length so that nothing else in the file moves. It
+all happens in the browser, and the files chosen are never changed.
+
+It cannot see a name burned into the pixels or typed into a description, and it is not a certified de-identification
+tool: look at the copies before sharing them.
 
 ## Warning signs
 

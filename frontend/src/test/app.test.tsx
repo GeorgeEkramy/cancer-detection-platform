@@ -9,6 +9,7 @@ import { Toaster } from "../components/feedback";
 import { CANCER_WORDS, GROUPS } from "../lib/cancer-words";
 import { AuthProvider } from "../lib/auth";
 import groups from "../../../ml/earlylight_ml/cancers.json";
+import { dicom } from "./dicom-file";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 type Sent = { url: string; method: string; body: unknown; headers: Headers };
@@ -204,6 +205,23 @@ describe("the other pages", () => {
     await user.click(screen.getByLabelText("Drooping of one side of the face"));
     expect(screen.getByText(/it can be a stroke/)).toBeInTheDocument();
     expect(await problems()).toEqual([]);
+  });
+
+  it("lists scans from a folder by date, names the other files and packs copies", async () => {
+    const user = userEvent.setup();
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    renderApp("/scan-folders");
+
+    await user.upload(await screen.findByLabelText("Add files"), [dicom("a.dcm"), dicom("b.dcm", "20260301"), new File(["a screenshot"], "shot.png")]);
+    expect(await screen.findByText("2 scan files, 1 other files")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "5 Jan 2026" })).toBeInTheDocument();
+    expect(screen.getAllByText("North Centre")).toHaveLength(2);
+    expect(await problems()).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Download the copies" }));
+    await vi.waitFor(() => expect(clicked).toHaveBeenCalled());
+    expect(vi.mocked(URL.createObjectURL).mock.lastCall![0]).toMatchObject({ type: "application/zip" });
+    clicked.mockRestore();
   });
 
   it("shows the worklist and takes an outcome", async () => {

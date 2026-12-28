@@ -1,4 +1,4 @@
-import { ChartColumn, FolderOpen, HeartPulse, ListChecks, LogIn, LogOut, Menu, Plug, Ribbon, ScanSearch, Stethoscope, Sunrise, Users } from "lucide-react";
+import { ChartColumn, FolderOpen, FolderTree, HeartPulse, ListChecks, LogIn, LogOut, Menu, Plug, Ribbon, ScanSearch, Stethoscope, Sunrise, Users } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { seesAdmin, useAuth } from "../lib/auth";
@@ -19,6 +19,7 @@ const PAGES = [
   { to: "/", label: msg("Check a scan"), icon: ScanSearch },
   { to: "/worklist", label: msg("Worklist"), icon: ListChecks },
   { to: "/patient-file", label: msg("Patient file"), icon: FolderOpen },
+  { to: "/scan-folders", label: msg("Scan folders"), icon: FolderTree },
   { to: "/survival", label: msg("Survival outlook"), icon: HeartPulse },
   { to: "/cancers", label: msg("Cancers covered"), icon: Ribbon },
   { to: "/signs", label: msg("Warning signs"), icon: Stethoscope },
