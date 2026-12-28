@@ -92,6 +92,18 @@ def split(labels: list[str], groups: np.ndarray, outside: np.ndarray, seed: int 
     return list(sides)
 
 
+def named_split(patients: list[str], outside: np.ndarray, named: dict[str, list[str]]) -> list[str]:
+    """The sides a task names its validation and test patients for; everyone else it may learn from.
+
+    For sets of few patients of very unequal size, where random folds can leave a side without a class.
+    """
+    missing = sorted({p for who in named.values() for p in who} - set(patients))
+    if missing:
+        raise ValueError(f"the split names patients the data does not hold: {', '.join(missing)}")
+    side_of = {patient: side for side, who in named.items() for patient in who}
+    return ["outside" if away else side_of.get(p, "train") for p, away in zip(patients, outside, strict=True)]
+
+
 def read(archive: zipfile.ZipFile, name: str, mode: str) -> Image.Image:
     with Image.open(io.BytesIO(archive.read(name))) as image:
         return image.convert(mode)
@@ -161,10 +173,16 @@ def prepare(task: str, data: Path, out: Path) -> dict:
         print(f"left out {twin.sum()} outside pictures that are copies of training pictures", flush=True)
         table, images, masks = ([each[i] for i in kept] for each in (table, images, masks))
         hashes, outside = hashes[kept], outside[kept]
-    groups = groups_of([r["patient"] for r in table], hashes)
+    patients = [r["patient"] for r in table]
     labels = [r["label"] for r in table]
-    bad = disputed(groups, labels, hashes)
-    sides = split(labels, groups, outside)
+    if config.get("match_pictures", True):
+        groups = groups_of(patients, hashes)
+        bad = disputed(groups, labels, hashes)
+    else:  # tissue tiles: bare fat looks the same from anyone, so only the patient holds pictures together
+        groups = np.unique(patients, return_inverse=True)[1]
+        bad = np.zeros(len(table), dtype=bool)
+    named = config.get("split")
+    sides = named_split(patients, outside, named) if named else split(labels, groups, outside)
     for row, group, side, is_bad in zip(table, groups, sides, bad, strict=True):
         row["group"], row["side"] = int(group), "disputed" if is_bad else side
 

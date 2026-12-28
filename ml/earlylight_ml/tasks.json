@@ -53,6 +53,11 @@
   "classes": ["no_tumor", "tumor"],
   "colour": true,
   "size": 96,
+  "match_pictures": false,
+  "split": {
+   "val": ["camelyon17:0-15", "camelyon17:3-62", "camelyon17:4-92"],
+   "test": ["camelyon17:0-10", "camelyon17:3-75", "camelyon17:4-99"]
+  },
   "train": {"epochs": 12, "batch": 64, "lr": 2e-4, "patience": 4, "members": 3, "turn": 360,
    "augment": {"tint": 0.4}}
  },
