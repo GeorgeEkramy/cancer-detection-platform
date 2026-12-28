@@ -54,6 +54,10 @@ nobody can say which one is urgent.
 
 <img src="docs/app-check.png" width="72%" alt="A brain MRI checked: the answer, how likely, and the tumour outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
 
+**Check a scan** takes PNG, JPEG or DICOM. The picture is taken out of a DICOM file in the browser, so nothing else
+in the file is sent, and the file's pixel spacing gives sizes in millimetres. An ultrasound uploaded as a capture of the
+whole scanner screen is read from its scan ([measured](docs/model-card-breast.md#whole-screen-captures)).
+
 The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. Four
 made-up patients fill it in one click, to see response, lab trends and the one-page brief without typing anything. The
 tests run axe on the pages, and [a job](.github/workflows/a11y.yml) audits every page in a real browser: WCAG 2.2 A, AA
@@ -71,8 +75,9 @@ all happens in the browser, and the files chosen are never changed.
 It cannot read a name burned into the pixels or typed into a description, and it is not a certified de-identification
 tool. It marks the series most likely to carry a burned-in name (those whose file says so, and ultrasound, endoscopy,
 photographs and screen captures whose file does not say). You can black out the top tenth, fifth or three tenths of
-those pictures, with a preview of the first one; compressed pictures cannot be rewritten, and the page says how many.
-Look at the copies before sharing them.
+those pictures, with a preview of the first one. That works for uncompressed pictures and ordinary colour JPEG, as
+most ultrasound machines write; for other forms the page says how many it could not change. Look at the copies before
+sharing them.
 
 ## Warning signs
 
