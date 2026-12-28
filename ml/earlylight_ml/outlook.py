@@ -74,7 +74,11 @@ def columns(types: list[str]) -> list[str]:
 
 
 def encode(types: list[str], given: dict) -> np.ndarray:
-    """given: type, age (years), sex, stage, grade. A blank age counts as 60, a blank stage or grade, none."""
+    """given: type, age (years), sex, stage, grade, as one patient's record holds them.
+
+    What a record lacks is encoded as such (age 60; no sex, stage or grade), as when the model was fitted.
+    A question left blank is not that: see `estimate`.
+    """
     age = given.get("age")
     age = 60.0 if age in (None, "") else float(age)
     age = 0.0 if math.isnan(age) else (age - 60) / 10  # a table's missing value
@@ -89,6 +93,17 @@ def encode(types: list[str], given: dict) -> np.ndarray:
     return np.array(values)
 
 
+def known(name: str, value: object) -> bool:
+    """Whether an answer says something: a blank, or words that are no stage or grade, does not."""
+    if name == "stage":
+        return bool(stage_of(value))
+    if name == "grade":
+        return bool(grade_of(value))
+    if name == "sex":
+        return str(value).lower() in ("female", "male")
+    return value not in (None, "") and not math.isnan(float(value))
+
+
 def parts(types: list[str]) -> dict[str, list[int]]:
     """Which columns belong to which answer."""
     names = columns(types)
@@ -100,10 +115,19 @@ def parts(types: list[str]) -> dict[str, list[int]]:
 
 
 def estimate(model: dict, given: dict) -> dict:
-    """`model` is one endpoint of survival.json. Raises KeyError for a cancer it has no patients of."""
+    """`model` is one endpoint of survival.json. Raises KeyError for a cancer it has no patients of.
+
+    A blank answer takes the average of this cancer's patients, so that with only the cancer given this is its
+    average patient.
+    """
     types = model["types"]
     cancer = model["cancers"][given["type"]]
+    usual = np.array(cancer["usual"])  # the average patient with this cancer
     x = encode(types, given)
+    where = parts(types)
+    answered = [name for name in INPUTS if known(name, given.get(name))]
+    for name in set(INPUTS) - set(answered):
+        x[where[name]] = usual[where[name]]
     coefficients = np.array(model["coefficients"])
     # Against the average patient the baseline was drawn for.
     risk = float(np.exp(coefficients @ (x - np.array(model["center"]))))
@@ -116,7 +140,6 @@ def estimate(model: dict, given: dict) -> dict:
         ]
     )
     low, high = np.quantile(spread, [0.025, 0.975], axis=0) if len(spread) else (curve[at], curve[at])
-    usual = np.array(cancer["usual"])  # the average patient with this cancer
     return {
         "years": list(YEARS),
         "survival": [float(curve[m]) for m in at],
@@ -125,9 +148,7 @@ def estimate(model: dict, given: dict) -> dict:
         "curve": [float(v) for v in curve],  # month by month, from diagnosis
         # how each answer moves the risk, against the average patient with this cancer
         "inputs": {
-            name: float(np.exp(coefficients[where] @ (x - usual)[where]))
-            for name, where in parts(types).items()
-            if given.get(name) not in (None, "")
+            name: float(np.exp(coefficients[where[name]] @ (x - usual)[where[name]])) for name in answered
         },
         "patients": cancer["patients"],
         "events": cancer["events"],

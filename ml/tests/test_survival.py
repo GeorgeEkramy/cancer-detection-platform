@@ -10,7 +10,7 @@ def test_stages_and_grades_are_read_as_written_in_records():
     assert [grade_of(g) for g in ("G3", "High Grade", "low", "GX", "")] == ["G3", "G3", "G1", "", ""]
 
 
-def test_a_blank_answer_counts_as_the_average():
+def test_what_a_record_lacks_fills_no_column():
     assert not encode(["A"], {"type": "A"})[:10].any()
     assert not encode(["A"], {"type": "A", "age": float("nan")}).any()  # as a table says "missing"
     assert encode(["A"], {"type": "A", "age": 70, "sex": "Male", "stage": "III"})[:2].tolist() == [1, 1]
@@ -48,6 +48,15 @@ def test_the_exported_numbers_give_the_fitted_models_curves():
         for low, now, high in zip(said["low"], said["survival"], said["high"], strict=True)
     )
     assert said["inputs"]["stage"] > 1  # stage III raises the risk here
+
+    # With only the cancer given this is its average patient, not a woman of 60 with no stage recorded.
+    cancer = model["cancers"]["BBB"]
+    risk = np.exp(np.dot(model["coefficients"], np.subtract(cancer["usual"], model["center"])))
+    alone = estimate(model, {"type": "BBB"})
+    assert alone["survival"] == pytest.approx([cancer["baseline"][month] ** risk for month in (12, 36, 60)])
+    assert alone["inputs"] == {}
+    unreadable = {"type": "BBB", "age": float("nan"), "sex": "", "stage": "I/II", "grade": "GX"}
+    assert estimate(model, unreadable)["survival"] == alone["survival"]
     assert said["curve"][0] == 1 and np.all(np.diff(said["curve"]) <= 1e-9)
     with pytest.raises(KeyError):
         estimate(model, person | {"type": "CCC"})
