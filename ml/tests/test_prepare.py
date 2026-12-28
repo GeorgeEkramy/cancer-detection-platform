@@ -152,3 +152,13 @@ def test_pap_smear_folders_become_what_happens_next(tmp_path):
     with zipfile.ZipFile(tmp_path / "smears.zip") as archive:
         found = [s.label for s in READERS["lbc-cervix"](archive)]
     assert found == ["precancer", "malignant"]
+
+
+def test_fields_of_one_smear_slide_are_one_patient(tmp_path):
+    folder = "Low squamous intra-epithelial lesion"
+    with zipfile.ZipFile(tmp_path / "smears.zip", "w") as archive:
+        for name in ("LSIL_1 (1).jpg", "LSIL_1 (12).jpg", "lsil_2 (1).jpg", "NL_10_ (3).jpg"):
+            archive.writestr(f"{folder}/{name}", b"")
+    with zipfile.ZipFile(tmp_path / "smears.zip") as archive:
+        slides = [s.patient.split(":")[-1] for s in READERS["lbc-cervix"](archive)]
+    assert slides == ["lsil_1", "lsil_1", "nl_10", "lsil_2"]
