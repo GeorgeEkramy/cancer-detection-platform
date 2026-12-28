@@ -1,0 +1,71 @@
+# Changelog
+
+All notable changes to EarlyLight are recorded here, in the format of
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). No application version has been released yet; versions
+will follow [Semantic Versioning](https://semver.org/) from the first one.
+
+## [Unreleased]
+
+### Added
+
+- Dataset registry that asks each host for the licence and stops when it differs from the publisher's
+  ([#29](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/29)).
+- Catalogue of 100 cancer types in ten groups ([#31](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/31)).
+- Patient-file calculations: sizes from radiology reports, RECIST 1.1 response, one unit per lab test
+  ([#30](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/30)).
+- Image preparation that splits by patient and keeps near-copies together
+  ([#32](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/32)).
+- Clinical measures, temperature scaling and a conformal "not sure" answer
+  ([#33](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/33)).
+- Breast ultrasound model with lesion outline and model card
+  ([#34](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/34)).
+- Single-picture inference with measurement, heat map and refusal of the wrong kind of picture
+  ([#35](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/35)).
+- Brain MRI model with tumour outline and model card
+  ([#38](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/38)).
+- Code to train a skin-spot check that reads the photograph with the patient's answers; no skin model has been
+  released ([#39](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/39)).
+- Comparison with frozen BiomedCLIP and DINOv2 features
+  ([#40](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/40)).
+- Survival estimates for 33 cancer types ([#41](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/41)).
+- API: picture checks, worklist, accounts with two-step sign-in and API keys, survival, FHIR reports
+  ([#42](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/42)).
+- Web app in ten languages, with the patient file processed on the device
+  ([#43](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/43)).
+- Warning-signs page for patients ([#44](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/44)).
+- DICOM folders from several discs, with copies that do not name the patient
+  ([#45](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/45)).
+- Script that downloads the released models and checks their SHA-256
+  ([#46](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/46)).
+- Colab notebook for training a picture model; not yet run on Colab
+  ([#50](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/50)).
+- Code of conduct, support guide, changelog, issue forms for unsafe answers and clinician feedback.
+
+### Changed
+
+- Two brain MRI sets meant as outside tests are excluded: they largely repeat the training set
+  ([#36](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/36)).
+- Contributing guide, security policy, pull request template and citation file rewritten for this project.
+
+### Fixed
+
+- Photos and scanned pages could not be read on the hosted pages, because the content security policy forbade
+  WebAssembly ([#49](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/49)).
+
+### Security
+
+- Lint, CodeQL, secret scanning of the whole history and Dependabot on every change
+  ([#28](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/28)).
+- Bandit and a dependency audit of the server, with one recorded exception for a Pillow advisory that has no fix
+  and is in code not used here ([#42](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/42)).
+- Model files are loaded only when their SHA-256 matches
+  ([#35](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/35),
+  [#46](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/46)).
+
+## Model files: models-1, 2026-12-28
+
+Released as [models-1](https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/models-1): the breast
+ultrasound and brain MRI models with their metadata and input checks, and the survival coefficients. Read the
+[model cards](docs/model-card-breast.md) before using one.
+
+[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/commits/main

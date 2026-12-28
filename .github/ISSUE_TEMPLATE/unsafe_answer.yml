@@ -1,0 +1,80 @@
+name: Wrong or unsafe answer
+description: A model, reader or calculation said something wrong or dangerous
+title: "Unsafe answer: "
+labels: ["type: safety", "area: safety", "priority: high"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # Do not attach any patient data
+
+        **No scans. No ultrasound or MRI pictures. No photographs of skin. No reports, lab slips, DICOM files or screenshots of them.**
+        Not with the name cropped or blurred: this page is public, stays public, and is copied by others.
+        Describe the case in your own words, with no name, number, date of birth, hospital or exact dates.
+
+        If it cannot be explained without patient information, do not explain it here: write only that you need to report something privately, using
+        [private reporting](https://github.com/GeorgeEkramy/cancer-detection-platform/security/advisories/new).
+
+        EarlyLight does not diagnose. If you are worried about a patient or yourself, see a doctor; in an emergency call your local emergency number.
+  - type: dropdown
+    id: part
+    attributes:
+      label: What gave the answer
+      options:
+        - Breast ultrasound check
+        - Brain MRI check
+        - Skin spot check
+        - Outline or size of a lesion
+        - Pathology report reader
+        - Lab reader or units
+        - Radiology sizes or RECIST 1.1 response
+        - Timeline or one-page brief
+        - Survival outlook
+        - Warning signs page
+        - A translation
+    validations:
+      required: true
+  - type: textarea
+    id: said
+    attributes:
+      label: What it said
+      description: The exact words and numbers shown, without any patient information.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What would have been right, and how that is known
+      placeholder: Pathology showed it was malignant / the unit is mmol/L, not mg/dL / the sentence says "no evidence of".
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: What could follow from it
+      options:
+        - Something serious could be missed or delayed
+        - Someone could be worried or investigated without need
+        - A number or unit could be read wrongly
+        - Unclear or misleading wording
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: Can it be reproduced with made-up text or the bundled examples?
+      description: If so, how. For report or lab text, write an invented sentence that triggers the same mistake.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: I attached no picture, file or screenshot from a real patient.
+          required: true
+        - label: Nothing I wrote could identify a person.
+          required: true

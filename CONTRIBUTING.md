@@ -1,23 +1,104 @@
-# Contributing
+# Contributing to EarlyLight
 
-## Workflow
-1. Open or pick an issue.
-2. Branch from `main`: `feat/…`, `fix/…`, `docs/…`, `chore/…`.
-3. Commit using [Conventional Commits](https://www.conventionalcommits.org/): `feat(data): add a dataset`.
-4. Open a pull request that says `Closes #<issue>` and fill in the template.
-5. `main` only accepts pull requests whose checks pass.
+EarlyLight supports a clinician's judgement about cancer. A mistake here can reach a person, so the rules below are
+stricter than in most projects. They are short.
 
-## Local setup
+**Never put patient data anywhere in this repository**: not in issues, pull requests, commits, test files,
+screenshots or logs. That includes pictures with a name burned into them and reports with the name blanked by hand.
+Use the bundled examples, open datasets named in [`datasets.json`](ml/earlylight_ml/datasets.json), or made-up text.
+
+## Ways to help
+
+| You are | Useful contributions |
+|---|---|
+| A clinician | Tell us what your day needs ([clinician feedback form](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/new?template=clinician_feedback.yml)), check the warning-sign wording and the translations, report an answer that is wrong or unsafe |
+| A developer | Issues labelled [`good first issue`](https://github.com/GeorgeEkramy/cancer-detection-platform/labels/good%20first%20issue) or [`help wanted`](https://github.com/GeorgeEkramy/cancer-detection-platform/labels/help%20wanted) |
+| A machine-learning engineer | Better tests of the existing models before new ones; see the [validation plan](docs/validation-plan.md) |
+| Someone who reads another language | Fix a translation in `frontend/src/i18n/locales/` |
+| Anyone | Accessibility problems, unclear wording, a dataset suggestion |
+
+Questions and ideas that are not yet a task belong in
+[Discussions](https://github.com/GeorgeEkramy/cancer-detection-platform/discussions). See [SUPPORT.md](SUPPORT.md).
+
+## Set up
+
+Python 3.12 or later (CI uses 3.13) and Node 26.
+
 ```bash
-python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[train,dev]"
-ruff check . && ruff format --check . && pytest
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e ".[data,dev]"                      # add "train" only to train models (large download)
+python deploy/get_models.py                       # the released models, checked against their SHA-256
+uvicorn app.main:create_app --factory --app-dir backend   # API on http://127.0.0.1:8000/docs
+cd frontend && npm ci && npm run dev              # web app on http://127.0.0.1:5173
 ```
 
-## Standards
+## Run what CI runs
+
+```bash
+ruff check . && ruff format --check .
+pytest --cov --cov-report=term-missing
+bandit -r ml/earlylight_ml backend/app deploy
+cd frontend && npm run lint && npm run typecheck && npm test && npm run build && npm audit --audit-level=high
+```
+
+Tests that need the training libraries (`torch`, `lifelines`, `pandas`) skip themselves when those are not
+installed, and CI does not install them. If you change training code, install `".[train,dev]"` and run `pytest`
+yourself, and say so in the pull request.
+
+## Where things live
+
+| Path | What it holds |
+|---|---|
+| `ml/earlylight_ml/` | Dataset registry and download, preparation, training, export, inference, survival |
+| `backend/app/` | FastAPI: `api/` routes and contracts, `services/` rules, `domain/` plain objects, `infrastructure/` database, rate limits, model loading, `core/` settings and security |
+| `frontend/src/` | React app: `pages/`, `components/`, `lib/` (the patient-file and DICOM logic runs here, in the browser), `i18n/` |
+| `deploy/` | Model manifest and download script |
+| `docs/` | Model cards, intended use, data flow, data dictionary, validation plan, risk register |
+
+New code keeps to the same shape: the services do not import FastAPI or SQLAlchemy, concrete classes are chosen in
+`backend/app/api/deps.py`, and anything a deployment may want to change is a setting in
+`backend/app/core/config.py`, not a constant buried in a function.
+
+## How a change gets in
+
+1. Open an issue, or pick one. Say what the problem is and how we will know it is solved.
+2. Branch from `main`: `feat/…`, `fix/…`, `docs/…`, `chore/…`.
+3. Commit in small steps that each make sense on their own.
+4. Open a pull request with `Closes #<issue>` and fill in the whole template.
+5. `main` accepts only pull requests that are up to date with it and pass Lint, Test, Web, CodeQL (three
+   languages), Bandit and the secret scan.
+
+### Commit messages
+
+A subject in the imperative, under 72 characters, then a blank line and a body that says **why** the change is
+needed, **what** it does and **how it was checked**.
+
+```
+Refuse a picture larger than 25 million pixels before unpacking it
+
+A small PNG can unpack to gigabytes. The size is now read from the header and
+checked first. A test sends such a file and expects a 422 with a sentence.
+```
+
+## Rules for every change
+
 - A dataset enters only with an open licence stated by its original publisher.
 - All of one patient's data is on one side of every split.
-- A model change states its measured results, how they were measured and where it fails.
+- A model change states its measured results, how they were measured and where it fails, in the model card.
 - Nothing may tell a person they do not have cancer, or advise a treatment.
 - Every bug fix comes with a test that fails without it.
+- Every sentence a person can see is translatable. The web tests fail if one of the nine non-English files lacks a
+  string or has different placeholders; a Python test fails if a sentence the server can send is missing.
+- Pages stay usable by keyboard and screen reader, with controls at least 44 pixels high.
 - Never commit datasets, patient data, secrets or `.env` files.
+
+## Adding a dataset
+
+Open a [dataset suggestion](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/new?template=dataset.yml)
+first. Only CC0, CC BY or an equivalent open licence can be used, as stated on the original publisher's page. A copy's
+label proves nothing: the registry records what the publisher says, and the download stops if the host disagrees.
+
+## Conduct, security and licence
+
+Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as
+[SECURITY.md](SECURITY.md) describes, never in an issue. Contributions are licensed under the [MIT licence](LICENSE).
