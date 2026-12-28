@@ -8,6 +8,8 @@ export interface Finding {
   value: string;
   /** The words of the report it was read from. */
   from: string;
+  /** Where in the report (spaces collapsed) the words begin. */
+  at: number;
 }
 
 export interface Pathology {
@@ -30,7 +32,7 @@ const found = (text: string, match: RegExpMatchArray, value: string): Finding =>
   let to = Math.min(text.length, end + 20);
   while (from > 0 && start - from < 50 && /\S/.test(text[from - 1]!)) from -= 1;
   while (to < text.length && to - end < 40 && /\S/.test(text[to]!)) to += 1;
-  return { value, from: text.slice(from, to).replace(/\s+/g, " ").trim() };
+  return { value, from: text.slice(from, to).replace(/\s+/g, " ").trim(), at: start };
 };
 
 const ROMAN: Record<string, string> = { "1": "I", "2": "II", "3": "III", "4": "IV" };
