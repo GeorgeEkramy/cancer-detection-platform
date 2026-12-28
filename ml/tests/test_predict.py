@@ -5,7 +5,12 @@ from PIL import Image
 from earlylight_ml.picture import Frame, diameters, largest_region, letterbox
 from earlylight_ml.predict import Model
 
-META = {"size": 64, "temperature": 1.0, "thresholds": {"malignant": 0.7, "benign": 0.7}}
+META = {
+    "size": 64,
+    "temperature": 1.0,
+    "classes": ["benign", "malignant"],
+    "thresholds": {"malignant": 0.7, "benign": 0.7},
+}
 
 
 class Fake:
@@ -26,9 +31,7 @@ class Fake:
 
 def test_answer_is_in_the_pictures_own_pixels():
     result = Model(META, Fake()).answer(Image.new("RGB", (640, 320)))
-    assert result["answer"] == "malignant" and result["probability_malignant"] == pytest.approx(
-        0.982, abs=0.001
-    )
+    assert result["answer"] == "malignant" and result["probability"] == pytest.approx(0.982, abs=0.001)
     assert result["outline"].size == result["heat"].size == (640, 320)
     assert result["lesion"]["long"] == pytest.approx(345, abs=15)  # 32 by 16 model pixels, ten times larger
     assert result["lesion"]["short"] < result["lesion"]["long"]
@@ -43,7 +46,7 @@ def test_a_picture_unlike_the_training_ones_gets_no_answer():
     meta = META | {"gate": {"limit": 10.0}}
     assert Model(meta, Fake(margin=1.0), gate).answer(Image.new("L", (64, 64)))["answer"] != "other_kind"
     refused = Model(meta, Fake(margin=9.0), gate).answer(Image.new("L", (64, 64)))
-    assert refused["answer"] == "other_kind" and refused["probability_malignant"] is None
+    assert refused["answer"] == "other_kind" and refused["probability"] is None
 
 
 def test_frame_goes_there_and_back():

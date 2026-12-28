@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
+from sklearn.metrics import roc_auc_score
 
 from earlylight_ml import metrics
 from earlylight_ml.model import Net
@@ -117,16 +118,16 @@ def batch(images, masks, index, device) -> tuple[torch.Tensor, torch.Tensor]:
 
 @torch.no_grad()
 def predict(model, images: np.ndarray, masks: np.ndarray, index: np.ndarray, device: str, size: int = 32):
-    """Difference of the two class scores (malignant minus benign) and outline overlap, per case."""
+    """Class scores and outline overlap, per case."""
     model.eval()
-    margins, overlaps = [], []
+    class_scores, overlaps = [], []
     for start in range(0, len(index), size):
         x, m = batch(images, masks, index[start : start + size], device)
         scores, outline = model(x)[:2]
-        margins.append((scores[:, 1] - scores[:, 0]).cpu().numpy())
+        class_scores.append(scores.cpu().numpy())
         found = (outline > 0).cpu().numpy()
         overlaps += [metrics.dice(t > 0.5, f) for t, f in zip(m.cpu().numpy(), found, strict=True)]
-    return np.concatenate(margins), np.array(overlaps)
+    return np.concatenate(class_scores), np.array(overlaps)
 
 
 def fit(
@@ -145,6 +146,8 @@ def fit(
     side = np.array([r["side"] for r in rows])
     outlined = np.array([r["outlined"] == "True" for r in rows])
     train, val = np.flatnonzero(side == "train"), np.flatnonzero((side == "val") & (labels >= 0))
+    # outlines are scored where there is something to outline: two empty ones agreeing would flatter the score
+    scored = val[outlined[val] & masks[val].any(axis=(1, 2, 3))]
 
     model = Net(len(config["classes"]), pretrained=pretrained).to(device)
     counts = np.bincount(labels[train][labels[train] >= 0], minlength=len(config["classes"]))
@@ -204,15 +207,18 @@ def fit(
             total += float(loss.detach())
             if step % 20 == 0:
                 cool_down()
-        margin, overlap = predict(model, images, masks, val, device)
-        auc = metrics.report(labels[val], 1 / (1 + np.exp(-margin)), {"malignant": 1.0, "benign": 1.0})["auc"]
-        score = (auc + float(overlap[outlined[val]].mean())) / 2
+        scores, overlap = predict(model, images, masks, val, device)
+        chances = metrics.softmax(scores)
+        # one class against the rest, averaged; with two classes this is the ordinary AUC
+        auc = float(np.mean([roc_auc_score(labels[val] == k, p) for k, p in enumerate(chances.T)]))
+        drawn = float(overlap[np.isin(val, scored)].mean())
+        score = (auc + drawn) / 2
         history.append(
             {
                 "epoch": epoch + 1,
                 "loss": total / steps,
                 "val_auc": auc,
-                "val_dice": float(overlap[outlined[val]].mean()),
+                "val_dice": drawn,
             }
         )
         log(
@@ -254,10 +260,10 @@ class Ensemble(torch.nn.Module):
         return scores, outline, heat, each[0][3]
 
 
-def export(weights: list[Path], out: Path, size: int, channels: int) -> Path:
+def export(weights: list[Path], out: Path, size: int, channels: int, classes: int) -> Path:
     members = []
     for path in weights:
-        member = Net(2, pretrained=False)
+        member = Net(classes, pretrained=False)
         member.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         members.append(member)
     names = ["scores", "outline", "heat", "features"]
@@ -279,59 +285,67 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
     """Measure the file that ships, not the model it came from."""
     import onnxruntime as ort
 
-    _, rows, images, masks, labels = load(task, work)
+    config, rows, images, masks, labels = load(task, work)
     session = ort.InferenceSession(str(out / "model.onnx"), providers=["CPUExecutionProvider"])
     side = np.array([r["side"] for r in rows])
     outlined = np.array([r["outlined"] == "True" for r in rows])
 
+    classes = config["classes"]
+
     def run(index: np.ndarray):
-        margins, overlaps = [], []
+        class_scores, overlaps = [], []
         for start in range(0, len(index), 16):
             part = index[start : start + 16]
             scores, outline = session.run(
                 ["scores", "outline"], {"images": images[part].astype(np.float32) / 255}
             )
-            margins.append(scores[:, 1] - scores[:, 0])
+            class_scores.append(scores)
             overlaps += [metrics.dice(masks[i] > 0, o > 0) for i, o in zip(part, outline, strict=True)]
-        return np.concatenate(margins), np.array(overlaps)
+        return np.concatenate(class_scores), np.array(overlaps)
 
     val = np.flatnonzero((side == "val") & (labels >= 0))
-    margin, _ = run(val)
-    heat = metrics.temperature(labels[val], margin)
-    q = metrics.thresholds(labels[val], 1 / (1 + np.exp(-margin / heat)))
+    scores, _ = run(val)
+    heat = metrics.temperature(labels[val], scores)
+    q = metrics.thresholds(labels[val], metrics.softmax(scores / heat), classes)
     result = {"temperature": heat, "thresholds": q, "splits": {}}
     cases = []
     for name in ("test", "outside"):
         index = np.flatnonzero((side == name) & (labels >= 0))
         if not len(index):
             continue
-        margin, overlap = run(index)
-        p = 1 / (1 + np.exp(-margin / heat))
+        scores, overlap = run(index)
+        p = metrics.softmax(scores / heat)
         cases += [
             {
                 "dataset": rows[i]["dataset"],
                 "image": rows[i]["image"],
                 "side": name,
-                "truth": int(labels[i]),
-                "probability": f"{chance:.5f}",
+                "truth": int(labels[i] != 0),
+                "label": classes[labels[i]],
+                "best": classes[int(chances.argmax())],
+                "probability": f"{1 - chances[0]:.5f}",
                 "dice": f"{shared:.4f}",
             }
-            for i, chance, shared in zip(index, p, overlap, strict=True)
+            for i, chances, shared in zip(index, p, overlap, strict=True)
         ]
-        entry = metrics.report(labels[index], p, q) | {"dice": float(overlap[outlined[index]].mean())}
+        there = outlined[index] & np.array([masks[i].any() for i in index])
+        entry = metrics.report(labels[index], p, classes, q) | {
+            "dice": float(overlap[there].mean()) if there.any() else None
+        }
         groups = {}
-        for key in ("dataset", "birads", "device"):
+        for key in ("dataset", "birads", "device", "plane"):
             for value in sorted({rows[i].get(key) or "" for i in index} - {""}):
                 members = np.array([rows[i].get(key) == value for i in index])
-                if np.bincount(labels[index][members], minlength=2).min() >= 5:
+                if np.bincount(labels[index][members], minlength=len(classes)).min() >= 5:
+                    inside = metrics.report(labels[index][members], p[members], classes, q)
                     groups[f"{key}={value}"] = {
-                        k: v
-                        for k, v in metrics.report(labels[index][members], p[members], q).items()
-                        if k != "decision_curve"
+                        k: v for k, v in inside.items() if k not in ("decision_curve", "confusion")
                     }
         result["splits"][name] = entry | {"subgroups": groups}
     with (out / "predictions.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, ["dataset", "image", "side", "truth", "probability", "dice"])
+        writer = csv.DictWriter(
+            handle, ["dataset", "image", "side", "truth", "label", "best", "probability", "dice"]
+        )
         writer.writeheader()
         writer.writerows(cases)
     return result
@@ -343,12 +357,13 @@ def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
     count = config["train"].get("members", 1)
     weights = [fit(task, work, out / f"member{k}", epochs, pretrained, seed=k) for k in range(count)]
     shutil.copy(out / "member0" / "history.json", out / "history.json")
-    model = export(weights, out, config["size"], 3 if config["colour"] else 1)
+    model = export(weights, out, config["size"], 3 if config["colour"] else 1, len(config["classes"]))
     result = evaluate(task, work, out)
     meta = {
         "task": task,
         "trained": dt.date.today().isoformat(),
         "classes": config["classes"],
+        "safe": config["classes"][0],
         "size": config["size"],
         "members": count,
         "temperature": result["temperature"],

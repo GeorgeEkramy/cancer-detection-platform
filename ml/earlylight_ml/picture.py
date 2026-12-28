@@ -47,11 +47,15 @@ class Frame:
         return np.asarray(self.back(Image.fromarray(values.astype(np.float32), mode="F")))
 
 
-def answers(p: np.ndarray, q: dict[str, float]) -> np.ndarray:
-    """ "malignant", "benign" or "unsure" (both possible, or neither: a case unlike anything seen)."""
-    malignant = 1 - p <= q["malignant"]
-    benign = p <= q["benign"]
-    return np.where(malignant & ~benign, "malignant", np.where(benign & ~malignant, "benign", "unsure"))
+def softmax(scores: np.ndarray) -> np.ndarray:
+    shifted = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    return shifted / shifted.sum(axis=-1, keepdims=True)
+
+
+def answers(probabilities: np.ndarray, classes: list[str], q: dict[str, float]) -> np.ndarray:
+    """The one class that is possible for each case, or "unsure": several are, or none."""
+    possible = 1 - probabilities <= np.array([q[name] for name in classes])
+    return np.where(possible.sum(axis=1) == 1, np.array(classes)[possible.argmax(axis=1)], "unsure")
 
 
 def largest_region(mask: np.ndarray) -> np.ndarray:
