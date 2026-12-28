@@ -49,8 +49,14 @@ def _json(url: str):
     request = urllib.request.Request(  # noqa: S310 - fixed https hosts
         url, headers={"Accept": "application/json", "User-Agent": "earlylight-fetch"}
     )
-    with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # nosec B310
-        return json.load(response)
+    for attempt in range(1, 6):
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # nosec B310
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == 5:
+                raise
+            time.sleep(5 * attempt)  # the host's fault and usually brief
 
 
 # Each host answers with: its licence label, who to credit, and the files.
@@ -118,7 +124,8 @@ GDC_FIELDS = (
     "submitter_id,project.project_id,primary_site,"
     "demographic.vital_status,demographic.days_to_death,demographic.sex_at_birth,demographic.gender,demographic.race,demographic.age_at_index,"
     "diagnoses.age_at_diagnosis,diagnoses.days_to_last_follow_up,diagnoses.primary_diagnosis,diagnoses.tumor_grade,"
-    "diagnoses.ajcc_pathologic_stage,diagnoses.figo_stage,diagnoses.ann_arbor_clinical_stage,follow_ups.days_to_follow_up"
+    "diagnoses.ajcc_pathologic_stage,diagnoses.figo_stage,diagnoses.ann_arbor_clinical_stage,follow_ups.days_to_follow_up,"
+    "diagnoses.ajcc_pathologic_t,diagnoses.ajcc_pathologic_n"
 )
 
 
@@ -144,8 +151,12 @@ def _digest(path: Path, algorithm: str) -> str:
         return hashlib.file_digest(handle, algorithm).hexdigest()
 
 
-def download(file: File, folder: Path, tries: int = 12) -> Path:
-    """Fetch one file, resuming after a broken connection, and check it against the host's checksum."""
+def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path:
+    """Fetch one file, resuming after a broken connection, and check it against the host's checksum.
+
+    `shrink` keeps a picture no longer than that on its longer side, for sets published far larger than the
+    models read.
+    """
     target = (folder / file.path).resolve()
     if not target.is_relative_to(folder.resolve()):
         raise ValueError(f"file name leaves the dataset folder: {file.path}")
@@ -184,7 +195,15 @@ def download(file: File, folder: Path, tries: int = 12) -> Path:
         if _digest(part, algorithm) != expected:
             part.unlink()
             raise ValueError(f"checksum does not match: {file.path}")
-    part.rename(target)
+    if shrink and target.suffix.lower() in (".jpg", ".jpeg", ".png"):
+        from PIL import Image  # only these sets need it
+
+        with Image.open(part) as picture:
+            picture.thumbnail((shrink, shrink))
+            picture.convert("RGB").save(target, quality=95)
+        part.unlink()
+    else:
+        part.rename(target)
     return target
 
 
@@ -201,7 +220,7 @@ def fetch(entry: dict, data: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     total = 0
     for number, file in enumerate(files, 1):
-        total += download(file, folder).stat().st_size
+        total += download(file, folder, shrink=entry.get("shrink", 0)).stat().st_size
         if number % 100 == 0:
             print(f"  {entry['id']}: {number}/{len(files)} files", flush=True)
     credit |= {"licence": entry["licence"], "cite": entry.get("cite"), "bytes": total, "files": len(files)}

@@ -43,3 +43,12 @@ def test_a_file_that_does_not_match_its_checksum_is_thrown_away(tmp_path):
     with pytest.raises(ValueError, match="checksum"):
         download(File("data.bin", (tmp_path / "source.bin").as_uri(), "sha256:" + "0" * 64), tmp_path / "set")
     assert not list((tmp_path / "set").iterdir())
+
+
+def test_a_large_picture_is_kept_small_after_it_is_checked(tmp_path):
+    image = pytest.importorskip("PIL.Image")
+    image.new("RGB", (400, 200)).save(tmp_path / "large.png")
+    saved = download(File("cells.png", (tmp_path / "large.png").as_uri()), tmp_path / "set", shrink=100)
+    with image.open(saved) as picture:
+        assert picture.size == (100, 50)
+    assert list((tmp_path / "set").iterdir()) == [saved]

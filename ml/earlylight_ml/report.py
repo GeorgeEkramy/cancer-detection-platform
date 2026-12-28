@@ -17,6 +17,23 @@ from earlylight_ml.metrics import net_benefit
 
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 SETS = {"test": ("#257de0", "Unseen patients"), "outside": ("#f47230", "Unseen hospital")}
+STYLE = {
+    "font.size": 10,
+    "text.color": INK,
+    "axes.labelcolor": MUTED,
+    "xtick.color": MUTED,
+    "ytick.color": MUTED,
+    "axes.edgecolor": GRID,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "grid.color": GRID,
+    "lines.linewidth": 2,
+    "legend.frameon": False,
+    "axes.titleweight": "bold",
+    "axes.titlesize": 11,
+    "axes.titlelocation": "left",
+}
 # How each task words what counts as a finding.
 WORDS = {
     "breast": {
@@ -114,25 +131,7 @@ def chart(task: str, predictions: list[dict], history: list[dict], classes: list
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update(
-        {
-            "font.size": 10,
-            "text.color": INK,
-            "axes.labelcolor": MUTED,
-            "xtick.color": MUTED,
-            "ytick.color": MUTED,
-            "axes.edgecolor": GRID,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "axes.grid": True,
-            "grid.color": GRID,
-            "lines.linewidth": 2,
-            "legend.frameon": False,
-            "axes.titleweight": "bold",
-            "axes.titlesize": 11,
-            "axes.titlelocation": "left",
-        }
-    )
+    plt.rcParams.update(STYLE)
     figure, ((roc, calibration), (benefit, learning)) = plt.subplots(2, 2, figsize=(10, 8), dpi=150)
     words, several = WORDS[task], len(classes) > 2
     thresholds = np.linspace(0.02, 0.6, 59)
@@ -205,6 +204,67 @@ def chart(task: str, predictions: list[dict], history: list[dict], classes: list
     plt.close(figure)
 
 
+def survival_table(results: dict) -> str:
+    """How often the patient who did worse was given the higher risk, among patients with the same cancer."""
+    heads = " | ".join(f"{name} cross-validation | {name} held out" for name in results)
+    lines = [f"| Model | {heads} |"]
+    lines.append("|---|" + "---:|---:|" * len(results))
+    for model in next(iter(results.values()))["models"]:
+        scores = [result["models"][model] for result in results.values()]
+        cells = [f"{s['cross_validation']:.3f} ± {s['spread']:.3f} | {s['test']:.3f}" for s in scores]
+        lines.append(f"| {model} | {' | '.join(cells)} |")
+    return "\n".join(lines)
+
+
+def survival_chart(results: dict, path: Path) -> None:
+    """Whether the promised share survives, and how well each cancer's patients are put in order."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update(STYLE)
+    figure, (calibration, ranking) = plt.subplots(1, 2, figsize=(10, 6.4), dpi=150, width_ratios=(1, 1.1))
+    colours = {"OS": SETS["test"][0], "PFI": SETS["outside"][0]}
+    for name, result in results.items():
+        points = [(p["predicted"], p["observed"]) for p in result["calibration"]]
+        label = {"OS": "Alive", "PFI": "No progression"}[name]
+        calibration.plot(*zip(*points, strict=True), color=colours[name], marker="o", label=label)
+    calibration.plot([0, 1], [0, 1], color=MUTED, linewidth=1, linestyle="--")
+    calibration.set(
+        title="Does 70% mean 70%? At five years",
+        xlabel="Share the model expected",
+        ylabel="Share seen (Kaplan-Meier)",
+        xlim=(0, 1),
+        ylim=(0, 1),
+    )
+    calibration.set_box_aspect(1)
+    calibration.legend(loc="upper left", fontsize=8.5)
+
+    here = results["OS"]["by_cancer"]
+    elsewhere = results["OS"].get("outside", {}).get("by_cancer", {})
+    order = sorted(here, key=here.get)
+    rows = range(len(order))
+    ranking.scatter([here[k] for k in order], rows, color=colours["OS"], s=28, label="TCGA, held out")
+    ranking.scatter(
+        [elsewhere[k] for k in order if k in elsewhere],
+        [i for i, k in enumerate(order) if k in elsewhere],
+        color=colours["PFI"],
+        marker="D",
+        s=24,
+        label="CPTAC, another programme",
+    )
+    ranking.axvline(0.5, color=MUTED, linewidth=1, linestyle="--")
+    ranking.set_yticks(rows, order, fontsize=8)
+    ranking.set(title="Order right, cancer by cancer (0.5 is chance)", xlabel="Concordance, survival")
+    ranking.legend(loc="lower right", fontsize=8.5)
+    figure.suptitle("Survival model", x=0.012, ha="left", fontsize=13, fontweight="bold")
+    figure.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, facecolor="white", metadata={"Software": None})
+    plt.close(figure)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("task")
@@ -212,6 +272,11 @@ def main() -> None:
     parser.add_argument("--docs", type=Path, required=True)
     args = parser.parse_args()
     folder = args.out / args.task
+    if args.task == "survival":
+        results = json.loads((folder / "results.json").read_text(encoding="utf-8"))["results"]
+        survival_chart(results, args.docs / "survival-results.png")
+        print(survival_table(results))
+        return
     meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     with (folder / "predictions.csv").open(encoding="utf-8") as handle:
         predictions = list(csv.DictReader(handle))
