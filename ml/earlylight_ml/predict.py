@@ -50,6 +50,18 @@ def grey(picture: Image.Image) -> bool:
     return bool(np.percentile(pixels.max(axis=2) - pixels.min(axis=2), 99) < GREY)
 
 
+def _session(model: bytes) -> Any:
+    """A server holds several models and answers several people at once. By default each model's threads spin
+    while they wait for work, taking the processor from the model that has some, and each model keeps the most
+    memory it ever needed."""
+    import onnxruntime as ort
+
+    options = ort.SessionOptions()
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    options.enable_cpu_mem_arena = False
+    return ort.InferenceSession(model, options, providers=["CPUExecutionProvider"])
+
+
 class Kinds:
     """Names the kind of picture, so that a check reads only its own (see kind.py)."""
 
@@ -59,13 +71,11 @@ class Kinds:
 
     @classmethod
     def load(cls, folder: Path) -> Kinds:
-        import onnxruntime as ort
-
         meta = json.loads((folder / "kind.json").read_text(encoding="utf-8"))
         body = (folder / "kind.onnx").read_bytes()
         if hashlib.sha256(body).hexdigest() != meta["sha256"]:
             raise ValueError(f"{folder / 'kind.onnx'} is not the file that was measured")
-        return cls(meta, ort.InferenceSession(body, providers=["CPUExecutionProvider"]))
+        return cls(meta, _session(body))
 
     def chances(self, picture: Image.Image) -> dict[str, float]:
         square = letterbox(picture.convert("RGB"), self.meta["size"], Image.Resampling.BILINEAR)
@@ -97,8 +107,6 @@ class Model:
 
     @classmethod
     def load(cls, folder: Path) -> Model:
-        import onnxruntime as ort
-
         meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
         files = {}
         for name, checksum in meta["sha256"].items():
@@ -109,7 +117,7 @@ class Model:
                     f"{path} is not the file that was measured: its checksum differs from meta.json"
                 )
         gate = dict(np.load(io.BytesIO(files["gate.npz"]))) if "gate.npz" in files else None
-        session = ort.InferenceSession(files["model.onnx"], providers=["CPUExecutionProvider"])
+        session = _session(files["model.onnx"])
         return cls(meta, session, gate)
 
     def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
