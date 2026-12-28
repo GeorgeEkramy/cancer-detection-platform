@@ -39,6 +39,8 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
   ([#46](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/46)).
 - Colab notebook for training a picture model; not yet run on Colab
   ([#50](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/50)).
+- Audit of every page in a real browser in CI: WCAG 2.2 rules up to AAA, reflow, target size, focus and reading a
+  picture of a report ([#47](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/47)).
 - Code of conduct, support guide, changelog, issue forms for unsafe answers and clinician feedback.
 
 ### Changed
@@ -51,6 +53,8 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 
 - Photos and scanned pages could not be read on the hosted pages, because the content security policy forbade
   WebAssembly ([#49](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/49)).
+- Sentences quoted from a report as evidence were cut in the middle of words, and one code box was 43 pixels high
+  ([#47](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/47)).
 
 ### Security
 
