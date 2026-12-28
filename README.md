@@ -333,6 +333,22 @@ The images fetch the released models and check them. `Dockerfile.vercel` builds 
 hosting. Terraform for [AWS](infra/aws), [Azure](infra/azure) and [GCP](infra/gcp) is tested against mocked clouds
 and has never been applied to a real one. [`loadtest/`](loadtest) holds the load test that CI runs.
 
+### Under load
+
+Thirty callers sending request after request for 90 seconds, on a GitHub runner with 4 processors and 1 GiB per API
+container, rate limits raised so that the app is what is measured. Two runs of each:
+
+| | 1 API replica | 3 API replicas |
+|---|---|---|
+| Failed requests | 0 | 0 |
+| Picture checks a second | 3.4 to 3.5 | 9.2 to 9.6 |
+| A breast check, median | 8.5 s | 3.0 to 3.1 s |
+| The case list, median | 13 to 14 ms | 23 to 30 ms |
+| Memory in an API container afterwards | 686 to 697 MiB | 674 to 719 MiB |
+
+Picture checks queue for the processor, so their time grows with the number of callers; the rest of the app stays
+quick. Shared runners vary: the same code has measured up to 1.5 times faster or slower between runs.
+
 ## Train a model
 
 No graphics card: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GeorgeEkramy/cancer-detection-platform/blob/main/notebooks/train_colab.ipynb)
