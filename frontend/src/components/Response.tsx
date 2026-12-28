@@ -53,9 +53,10 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
   const wrong = results.length ? problems(measured[0]!) : [];
 
   return (
-    <Card title={t("Scan sizes and response (RECIST 1.1)")} hint={t("Match each size to a lesion. Give the same lesion the same number at every visit; write “0 mm” in the report if it can no longer be seen.")}>
+    // On paper only a finished table is worth a page: no controls, and no instructions for using them.
+    <Card className={results.length ? "print:break-inside-avoid print:[&>p]:hidden" : "print:hidden"} title={t("Scan sizes and response (RECIST 1.1)")} hint={t("Match each size to a lesion. Give the same lesion the same number at every visit; write “0 mm” in the report if it can no longer be seen.")}>
       {visits.map((visit, i) => (
-        <fieldset key={visit.id} className="mb-4">
+        <fieldset key={visit.id} className="mb-4 print:hidden">
           <legend className="font-medium">{dayOf(new Date(visit.date))}</legend>
           {!found[i]!.length && <p className="text-sm text-ink-soft">{t("No sizes found in this report.")}</p>}
           <ul className="mt-1 space-y-2">
@@ -90,7 +91,7 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
         </fieldset>
       ))}
       {used.map((id) => (
-        <label key={id} className="me-6 inline-flex min-h-11 items-center gap-2 text-sm">
+        <label key={id} className="me-6 inline-flex min-h-11 items-center gap-2 text-sm print:hidden">
           <input type="checkbox" className="size-5" checked={!!nodes[id]} onChange={(event) => setNodes((all) => ({ ...all, [id]: event.target.checked }))} />
           {t("Lesion {number} is a lymph node", { number: id })}
         </label>
@@ -117,6 +118,17 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
             </tr>
           ))}
         </Table>
+      )}
+      {results.length > 0 && (
+        <ul className="mt-2 hidden space-y-1 text-xs print:block">
+          {scans.flatMap(({ visit, sizes }) =>
+            used.map((id) => (
+              <li key={`${visit.id}:${id}`}>
+                {dayOf(new Date(visit.date))}, {t("Lesion {number}", { number: id })}: <q dir="auto">{sizes.find((_, j) => chosen[`${visit.id}:${j}`] === id)!.sentence}</q>
+              </li>
+            )),
+          )}
+        </ul>
       )}
       {results.length > 0 && scans.length < visits.length && <p className="mt-2 text-sm text-ink-soft">{t("Visits with no sizes in their papers are left out of the table.")}</p>}
       <p className="mt-3 text-xs text-ink-soft">{t("A calculator, not a report: check each size against the images, and judge non-target disease yourself.")}</p>

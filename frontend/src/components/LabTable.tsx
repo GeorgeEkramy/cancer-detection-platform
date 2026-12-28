@@ -54,7 +54,7 @@ export function LabTable({ visits }: { visits: Visit[] }) {
   const unsure = read.some((found) => [...found.values()].some((r) => r.unsure));
 
   return (
-    <Card title={t("Lab results")} hint={t("Converted to one unit per test. The shaded band is the range printed on the latest slip, or a usual adult range.")}>
+    <Card className="print:break-inside-avoid" title={t("Lab results")} hint={t("Converted to one unit per test. The shaded band is the range printed on the latest slip, or a usual adult range.")}>
       <Table caption={t("Lab results by visit")} head={[t("Test"), ...visits.map((v) => dayOf(new Date(v.date))), t("Trend")]}>
         {keys.map((key) => {
           const points = read.flatMap((found) => found.get(key) ?? []);
@@ -87,7 +87,7 @@ export function LabTable({ visits }: { visits: Visit[] }) {
         })}
       </Table>
       {unsure && <p className="mt-2 text-xs text-ink-soft">{t("* No unit was found next to this value, so the number is taken as written. Check it.")}</p>}
-      <Button className="mt-3" onClick={csv}>
+      <Button className="mt-3 print:hidden" onClick={csv}>
         <Download aria-hidden className="size-4" /> {t("Download as CSV")}
       </Button>
     </Card>

@@ -82,7 +82,8 @@ export default function PatientFile() {
         {dated.length > 0 ? (
           <>
             <Brief visits={dated} />
-            <div className="space-y-4 print:hidden">
+            {/* Printed after the brief: together they are the tumour board's pages. */}
+            <div className="space-y-4">
               <LabTable visits={dated} />
               <Response key={demo?.id ?? "own"} visits={dated} start={demo ? matched(demo) : undefined} />
             </div>

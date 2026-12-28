@@ -202,8 +202,8 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 export function Table({ caption, head, children, className }: { caption: string; head: string[]; children: ReactNode; className?: string }) {
   return (
     // Focusable so keyboard users can scroll a wide table.
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
-      <table className={cx("w-full text-start text-sm [&_td]:px-3 [&_td]:py-2.5 [&_tbody_tr]:border-t [&_tbody_tr]:border-line", className)}>
+    <div className="overflow-x-auto print:overflow-visible" tabIndex={0} role="region" aria-label={caption}>
+      <table className={cx("w-full text-start text-sm print:text-xs print:[&_td]:px-1 print:[&_th]:px-1 [&_td]:px-3 [&_td]:py-2.5 [&_tbody_tr]:border-t [&_tbody_tr]:border-line", className)}>
         <caption className="sr-only">{caption}</caption>
         <thead className="text-xs text-ink-soft uppercase">
           <tr>
