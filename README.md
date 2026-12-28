@@ -33,7 +33,7 @@ nobody can say which one is urgent.
 | | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures) and [brain](docs/model-card-brain.md#wrong-pictures) ready |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | [Ready](#the-app) |
 | | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
-| | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | [Ready](#the-app) |
+| | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief, one section for each tumour when a patient has more than one | [Ready](#the-app) |
 | | Pathology reports read into histology, grade, stage and markers, each with its sentence | [Ready](#pathology-reports) |
 | | DICOM folders from several centres merged by date, scan type and body region, patient details removed | [Ready](#scan-folders) |
 | **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
@@ -46,7 +46,10 @@ nobody can say which one is urgent.
 <img src="docs/app-check.png" width="72%" alt="A brain MRI checked: the answer, how likely, and the tumour outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
 
 The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. The
-tests run axe on the pages; an audit of contrast, target size and reflow in a real browser is still to be done.
+tests run axe on the pages, and [a job](.github/workflows/a11y.yml) audits every page in a real browser: WCAG 2.2 A, AA
+and AAA rules, 44px targets, visible focus and no sideways scrolling at 320px, in both themes and right to left. The
+same job reads a picture of a report on the built site. An automated audit does not replace trying it with a screen
+reader, which nobody has done yet.
 
 ## Scan folders
 
@@ -264,6 +267,18 @@ cd frontend && npm ci && npm run dev                      # the app, on http://1
 The API reads models from `artifacts/`, either [the released ones](https://github.com/GeorgeEkramy/cancer-detection-platform/releases)
 or ones you train (see below), and says plainly when one is not there. Settings are
 environment variables starting `EARLYLIGHT_`; [`.env.example`](.env.example) lists the ones a deployment needs.
+
+## Deploy
+
+```bash
+cp .env.example .env        # fill in the three secrets
+docker compose up --build   # http://localhost:8080: nginx, three API replicas, PostgreSQL, Redis
+EARLYLIGHT_ADMIN_PASSWORD=... python deploy/smoke_test.py http://localhost:8080
+```
+
+The images fetch the released models and check them. `Dockerfile.vercel` builds the whole app as one container for
+hosting. Terraform for [AWS](infra/aws), [Azure](infra/azure) and [GCP](infra/gcp) is tested against mocked clouds
+and has never been applied to a real one. [`loadtest/`](loadtest) holds the load test that CI runs.
 
 ## Train a model
 

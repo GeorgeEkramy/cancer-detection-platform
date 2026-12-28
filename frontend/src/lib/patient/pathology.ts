@@ -8,6 +8,8 @@ export interface Finding {
   value: string;
   /** The words of the report it was read from. */
   from: string;
+  /** Where in the report (spaces collapsed) the words begin. */
+  at: number;
 }
 
 export interface Pathology {
@@ -22,9 +24,15 @@ export interface Pathology {
   markers: (Finding & { name: string })[];
 }
 
+/** The words around a match, for comparing with the paper: whole words, without going far for scripts with no spaces. */
 const found = (text: string, match: RegExpMatchArray, value: string): Finding => {
   const start = match.index ?? 0;
-  return { value, from: text.slice(Math.max(0, start - 30), start + match[0].length + 20).replace(/\s+/g, " ").trim() };
+  const end = start + match[0].length;
+  let from = Math.max(0, start - 30);
+  let to = Math.min(text.length, end + 20);
+  while (from > 0 && start - from < 50 && /\S/.test(text[from - 1]!)) from -= 1;
+  while (to < text.length && to - end < 40 && /\S/.test(text[to]!)) to += 1;
+  return { value, from: text.slice(from, to).replace(/\s+/g, " ").trim(), at: start };
 };
 
 const ROMAN: Record<string, string> = { "1": "I", "2": "II", "3": "III", "4": "IV" };

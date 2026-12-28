@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findMeasurements } from "../lib/patient/measurements";
+import { readPathology } from "../lib/patient/pathology";
 import { assess, problems, type Visit } from "../lib/patient/recist";
 
 const visit = (date: string, sizes: number[], extra: Partial<Visit> = {}): Visit => ({
@@ -61,4 +62,13 @@ describe("sizes in a report", () => {
   it("leaves out scan settings, areas and bare numbers", () => {
     expect(sizes("Slice thickness 5 mm. Area 3 cm². Series 12, image 40.")).toEqual([]);
   });
+});
+
+it("quotes whole words of the report", () => {
+  const report = "Core needle biopsy on 2026-03-09: invasive adenocarcinoma, moderately differentiated, pT2a N2 M0, stage IIIA.";
+  const { histology, grade, stage } = readPathology(report);
+  for (const { from } of [histology!, grade!, stage!]) {
+    const at = report.indexOf(from);
+    expect([report[at - 1] ?? " ", report[at + from.length] ?? " "]).toEqual([" ", " "]);
+  }
 });

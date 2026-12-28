@@ -1,0 +1,57 @@
+name: Clinician feedback
+description: What would help, or gets in the way, of your daily work
+title: "Clinician feedback: "
+labels: ["type: feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This project has not yet been evaluated with clinicians, so what you write here shapes what gets built.
+        **Do not include any patient information.** You do not need to say who you are or where you work.
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your work
+      options:
+        - Radiology
+        - Medical or clinical oncology
+        - Pathology
+        - Surgery
+        - Dermatology
+        - Family or general medicine
+        - Nursing
+        - Clinical research or statistics
+        - Hospital IT or PACS
+        - Student or trainee
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: The task that takes too long or goes wrong
+      description: How you do it today, and how often.
+    validations:
+      required: true
+  - type: textarea
+    id: tool
+    attributes:
+      label: What EarlyLight would need to do to be useful there
+  - type: textarea
+    id: concerns
+    attributes:
+      label: What would stop you trusting or using it
+  - type: dropdown
+    id: further
+    attributes:
+      label: Would you comment on a prototype later
+      options:
+        - "Yes, here in this issue"
+        - "No"
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: Nothing here holds information about a real patient.
+          required: true

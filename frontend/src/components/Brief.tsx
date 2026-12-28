@@ -4,7 +4,8 @@ import { msg, t } from "../i18n";
 import { dayOf, decimal } from "../lib/format";
 import { type Kind, readEvents } from "../lib/patient/events";
 import { flag, readLabs } from "../lib/patient/labs";
-import { type Finding, type Pathology, readPathology } from "../lib/patient/pathology";
+import type { Finding, Pathology } from "../lib/patient/pathology";
+import { tumoursIn } from "../lib/patient/tumours";
 import type { Visit } from "../pages/PatientFile";
 import { LAB_NAMES } from "./LabTable";
 import { Badge, Button, Card } from "./ui";
@@ -36,13 +37,13 @@ function newest(papers: Pathology[]) {
   };
 }
 
-export function Brief({ visits }: { visits: Visit[] }) {
-  const tumour = newest(visits.map((v) => readPathology(v.text)));
-  const events = readEvents(visits);
-  const latest = readLabs(visits.at(-1)!.text).filter((r) => flag(r) !== "normal");
+/** A label, what to show, and the words of the report it was read from. */
+type Fact = [string, string, string | undefined];
+
+function factsOf(reports: Pathology[]): Fact[] {
+  const tumour = newest(reports);
   const tnm = [tumour.t, tumour.n, tumour.m].flatMap((f) => f?.value ?? []).join(" ");
-  // A label, what to show, and the words of the report it was read from.
-  const facts: [string, string, string | undefined][] = (
+  return (
     [
       [t("Tumour type"), tumour.histology?.value, tumour.histology?.from],
       [t("Grade"), tumour.grade?.value, tumour.grade?.from],
@@ -52,35 +53,59 @@ export function Brief({ visits }: { visits: Visit[] }) {
       [t("Margins"), tumour.margins && t(MARGINS[tumour.margins.value]!), tumour.margins?.from],
       ...tumour.markers.map((m) => [m.name, m.value, m.from]),
     ] as [string, string | null | undefined, string | undefined][]
-  ).filter((fact): fact is [string, string, string | undefined] => Boolean(fact[1]));
-  if (!facts.length && !events.length) return null;
+  ).filter((fact): fact is Fact => Boolean(fact[1]));
+}
+
+function Facts({ facts }: { facts: Fact[] }) {
+  return (
+    <>
+      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-ink-soft">{label}</dt>
+            <dd dir="auto" className="font-medium">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <details className="mt-2 text-sm print:hidden">
+        <summary className="min-h-11 cursor-pointer py-2 text-brand underline">{t("Show the words each was read from")}</summary>
+        <ul className="space-y-1">
+          {facts.map(([label, , from]) => (
+            <li key={label}>
+              <strong>{label}:</strong>
+              <q dir="auto" className="block">{from}</q>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  );
+}
+
+export function Brief({ visits }: { visits: Visit[] }) {
+  const tumours = tumoursIn(visits.map((v) => v.text))
+    .map(({ site, reports }) => ({ site, facts: factsOf(reports) }))
+    .filter((tumour) => tumour.facts.length);
+  const several = tumours.length > 1;
+  const events = readEvents(visits);
+  const latest = readLabs(visits.at(-1)!.text).filter((r) => flag(r) !== "normal");
+  if (!tumours.length && !events.length) return null;
 
   return (
     <Card title={t("One-page brief")} hint={t("Read from the papers above by fixed rules. Check each against the report before relying on it.")}>
-      {facts.length > 0 && (
-        <>
-          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-xs text-ink-soft">{label}</dt>
-                <dd dir="auto" className="font-medium">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <details className="mt-2 text-sm print:hidden">
-            <summary className="min-h-11 cursor-pointer py-2 text-brand underline">{t("Show the words each was read from")}</summary>
-            <ul className="space-y-1">
-              {facts.map(([label, , from]) => (
-                <li key={label}>
-                  <strong>{label}:</strong> <q dir="auto">{from}</q>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </>
+      {several && (
+        <p className="mb-3 rounded-lg border border-line p-3 text-sm font-medium">
+          {t("These papers name tumours in more than one organ. Check whether they are separate cancers or one that has spread. A report that calls a tumour metastatic is not counted as a new cancer.")}
+        </p>
       )}
+      {tumours.map(({ site, facts }) => (
+        <section key={site ?? "apart"} className="not-first:mt-4">
+          {several && <h3 className="mb-2 font-medium">{site ? t("Tumour: {organ}", { organ: t(site) }) : t("Not tied to one tumour")}</h3>}
+          <Facts facts={facts} />
+        </section>
+      ))}
       {events.length > 0 && (
         <>
           <h3 className="mt-4 font-medium">{t("Timeline")}</h3>

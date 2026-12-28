@@ -1,16 +1,47 @@
 name: Feature request
-description: Propose an improvement
-labels: [enhancement]
+description: Propose an improvement or a new check
+title: "Feature: "
+labels: ["type: feature"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the problem, not the solution. **Never include patient data.**
+        A new dataset has [its own form](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/new?template=dataset.yml).
   - type: textarea
+    id: problem
     attributes:
       label: Problem
-      description: What is hard or impossible today?
+      description: What is hard, slow or impossible today, and for whom?
     validations:
       required: true
   - type: textarea
+    id: done
     attributes:
       label: Done when
-      description: How will we know it works?
+      description: How will we know it works? Say what a person can do that they could not before.
     validations:
       required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is it for
+      multiple: true
+      options:
+        - Radiologist
+        - Oncologist
+        - Pathologist
+        - Surgeon
+        - Other clinician
+        - Patient or family
+        - Developer or researcher
+        - Hospital IT
+  - type: textarea
+    id: harm
+    attributes:
+      label: Could it mislead or harm anyone?
+      description: For example by sounding more certain than it is, or by being used without a clinician.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead, or other ways to solve it
