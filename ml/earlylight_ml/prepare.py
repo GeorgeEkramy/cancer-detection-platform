@@ -102,6 +102,9 @@ def outline(archive: zipfile.ZipFile, sample: Sample, size: tuple[int, int]) -> 
     for name in sample.masks or ():
         colours = np.asarray(read(archive, name, "RGB").resize(size, Image.Resampling.NEAREST))
         joined |= colours.max(axis=2) > 127
+    if sample.box:
+        left, top, right, bottom = sample.box
+        joined[top:bottom, left:right] = True
     return Image.fromarray(joined.astype(np.uint8) * 255)
 
 
@@ -135,7 +138,7 @@ def prepare(task: str, data: Path, out: Path) -> dict:
                         "dataset": dataset,
                         "patient": sample.patient,
                         "label": sample.label,
-                        "outlined": sample.masks is not None,
+                        "outlined": sample.masks is not None or sample.box is not None,
                         "image": sample.image,
                         **sample.extra,
                     }

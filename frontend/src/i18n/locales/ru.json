@@ -731,5 +731,9 @@
  "This does not look like a cervix smear, so no answer is given.": "Это не похоже на мазок с шейки матки, поэтому ответ не даётся.",
  "This result can no longer be saved. Check the picture again.": "Этот результат больше нельзя сохранить. Проверьте снимок ещё раз.",
  "Your reading is not one of the answers of this check.": "Ваша оценка не входит в ответы этой проверки.",
- "Result": "Результат"
+ "Result": "Результат",
+ "Thyroid ultrasound": "УЗИ щитовидной железы",
+ "Ultrasound: the grey-scale picture of one thyroid nodule.": "УЗИ: чёрно-белое изображение одного узла щитовидной железы.",
+ "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "Доброкачественный ответ не повод отказываться от биопсии, которой требуют размер или признаки узла.",
+ "This does not look like a thyroid ultrasound picture, so no answer is given.": "Это не похоже на УЗИ щитовидной железы, поэтому ответ не даётся."
 }

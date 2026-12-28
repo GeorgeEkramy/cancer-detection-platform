@@ -7,6 +7,14 @@
   "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3,
    "augment": {"stretch": 0.3, "speckle": 0.2, "gain": 0.4, "shadow": 0.5}}
  },
+ "thyroid": {
+  "datasets": ["tn5000"],
+  "classes": ["benign", "malignant"],
+  "colour": false,
+  "size": 320,
+  "outlines": false,
+  "train": {"epochs": 20, "batch": 8, "lr": 2e-4, "patience": 6, "members": 3}
+ },
  "brain": {
   "datasets": ["brisc", "pmram"],
   "classes": ["no_tumor", "glioma", "meningioma", "pituitary"],

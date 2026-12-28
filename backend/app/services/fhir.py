@@ -4,6 +4,7 @@ from ..domain.entities import Case
 
 TASKS = {
     "breast": ("Breast ultrasound", "malignancy"),
+    "thyroid": ("Thyroid ultrasound", "malignancy"),
     "brain": ("Brain MRI", "a tumour"),
     "skin": ("Skin spot photograph", "cancer or precancer"),
     "colon": ("Colon tissue slide", "tumour tissue"),

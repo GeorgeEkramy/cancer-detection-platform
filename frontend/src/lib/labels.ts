@@ -20,6 +20,13 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
     limit: msg("A benign answer is no reason to skip follow-up or a biopsy that is otherwise indicated. Among lesions rated BI-RADS 3, it called 2 of 7 cancers benign."),
     wrong: msg("This does not look like a breast ultrasound picture, so no answer is given."),
   },
+  thyroid: {
+    name: msg("Thyroid ultrasound"),
+    picture: msg("Ultrasound: the grey-scale picture of one thyroid nodule."),
+    of: msg("Probability of malignancy: {chance}"),
+    limit: msg("A benign answer is no reason to skip a biopsy that the nodule's size or features call for."),
+    wrong: msg("This does not look like a thyroid ultrasound picture, so no answer is given."),
+  },
   brain: {
     name: msg("Brain MRI"),
     picture: msg("MRI: one slice."),

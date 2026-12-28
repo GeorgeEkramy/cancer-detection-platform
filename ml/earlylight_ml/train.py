@@ -385,6 +385,7 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
             for i, chances, shared in zip(index, p, overlap, strict=True)
         ]
         there = outlined[index] & np.array([masks[i].any() for i in index])
+        there &= config.get("outlines", True)  # overlap with a box would not be overlap with the lesion
         entry = metrics.report(labels[index], p, classes, q) | {
             "dice": float(overlap[there].mean()) if there.any() else None
         }
@@ -437,7 +438,8 @@ def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
         "safe": config["classes"][0],
         "size": config["size"],
         "colour": config["colour"],
-        "outlines": any(r["outlined"] == "True" for r in rows),
+        # false in tasks.json where the training outlines are only boxes: they guide learning, not shown
+        "outlines": config.get("outlines", any(r["outlined"] == "True" for r in rows)),
         **({"answers": config["answers"]} if asked else {}),
         "members": count,
         "temperature": result["temperature"],

@@ -731,5 +731,9 @@
  "This does not look like a cervix smear, so no answer is given.": "यह गर्भाशय ग्रीवा स्मीयर नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।",
  "This result can no longer be saved. Check the picture again.": "यह नतीजा अब सहेजा नहीं जा सकता। तस्वीर को फिर से जाँचें।",
  "Your reading is not one of the answers of this check.": "आपका आकलन इस जाँच के उत्तरों में से नहीं है।",
- "Result": "नतीजा"
+ "Result": "नतीजा",
+ "Thyroid ultrasound": "थायरॉयड अल्ट्रासाउंड",
+ "Ultrasound: the grey-scale picture of one thyroid nodule.": "अल्ट्रासाउंड: थायरॉयड की एक गाँठ की ग्रे-स्केल तस्वीर।",
+ "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "सौम्य उत्तर उस बायोप्सी को छोड़ने का कारण नहीं है जिसकी माँग गाँठ का आकार या लक्षण करते हैं।",
+ "This does not look like a thyroid ultrasound picture, so no answer is given.": "यह थायरॉयड अल्ट्रासाउंड तस्वीर जैसी नहीं लगती, इसलिए कोई उत्तर नहीं दिया गया।"
 }
