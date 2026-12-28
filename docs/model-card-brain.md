@@ -74,6 +74,9 @@ that contributed nothing to these sets.
 
 ## Wrong pictures
 
+A [kind-of-picture model](model-card-kinds.md) runs first and turns away other kinds of picture. It exists mainly because this check's own refusal let
+most mammograms and nearly every liver ultrasound through.
+
 A separate check compares the picture's texture with the training pictures and refuses what does not look like a
 brain MRI slice. It refused 300 of 300 breast ultrasound pictures, 300 of 300 skin close-ups and 300 of 300 colon
 tissue tiles, and 0.5% of the real test slices. It also refused **11%** of the outside collection, which look

@@ -1,0 +1,113 @@
+# Model card: kind of picture
+
+> **It learnt most kinds from one collection each.** Such a model can learn a collection's machine as much as the
+> organ in front of it. The rules below are built around that.
+
+## What it does
+
+Before a check reads a picture, this model says what kind of picture it is: breast, thyroid or liver ultrasound, brain
+MRI, mammogram, colon slide, cervix smear, mouth slide, skin photograph or chest CT. It gives no medical answer.
+
+It exists because each check's own refusal was not enough. In release `models-3` the brain MRI check answered most
+mammograms (82% to 98%, by sample) and nearly every liver ultrasound, and the breast ultrasound check answered every
+thyroid ultrasound
+([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)). Those lie close to what the checks saw
+in training.
+
+**The rule:**
+
+1. A check reads a picture only if the chances of the check's **group** add up to at least 20%. The groups are
+   ultrasound, brain MRI, mammogram, stained slide, skin photograph and chest CT.
+2. The breast check also refuses a picture it finds more than 99% likely to be thyroid, or liver.
+3. A refused picture is offered to the check it most looks like, when that check is installed.
+
+This model only ever adds refusals: each check's own refusal still applies after it.
+
+## Model
+
+The features of MobileNetV3-Small (ImageNet weights, not fine-tuned), averaged over the picture, and one linear layer
+fitted by logistic regression. One 3.7 MB ONNX file, about 15 ms on a CPU. Pictures are letterboxed to 224 × 224.
+Each training picture is used with two mirrored, cropped and relit copies.
+
+## Data
+
+| Kind | Learnt from | Also scored on, never learnt from |
+|---|---|---|
+| Breast ultrasound | BUS-BRA, BUSI | BUS-UCLM, Rodrigues |
+| Thyroid ultrasound | TN5000 | none |
+| Liver ultrasound | Zenodo 7272660 | none |
+| Brain MRI | BRISC 2025 | PMRAM |
+| Mammogram | CDD-CESM | none |
+| Colon slide | Kather 2016 | CRC-VAL-HE-7K |
+| Cervix smear | Mendeley zddtpgzv63 | none |
+| Mouth slide | Mendeley ftmp4cvtmb | none |
+| Skin photograph | PAD-UFES-20 | ISIC 2024 permissive |
+| Chest CT | IQ-OTH/NCCD | none |
+
+All CC BY 4.0. Up to 400 pictures a collection.
+"Held out" below means pictures of a learnt-from collection that were not used to learn: its publisher's test set where
+there is one, else the last fifth by file name. Patients are not guaranteed to be on one side.
+
+## How well the groups are told apart
+
+Share of pictures whose most likely kind is in the right group.
+
+| Pictures | Collection | Pictures scored | Right group |
+|---|---|---:|---:|
+| Breast ultrasound | held out | 531 | 100% |
+| Breast ultrasound | BUS-UCLM (never seen) | 400 | 99.5% |
+| Breast ultrasound | Rodrigues (never seen) | 250 | 100% |
+| Brain MRI | PMRAM (never seen) | 400 | 100% |
+| Colon slide | CRC-VAL-HE-7K (never seen) | 400 | 99.0% |
+| Skin photograph | ISIC crops (never seen) | 400 | 83.8% |
+| Every other kind | held out | 147 to 400 | 99.4% to 100% |
+
+Single kinds are told apart much less well on new collections: only 59% of BUS-UCLM is named breast rather than
+thyroid or liver, and 71% of CRC-VAL-HE-7K colon rather than another slide. That is why the rule works on groups.
+
+## Together with the checks
+
+What matters in use: the share of each collection that a check **answers**, without and with this model.
+
+Sixty pictures a collection, given to each released check as they are. Where the model changes a figure, it reads
+`alone → with`. Bold marks a check reading its own kind, or a change.
+
+| Pictures | Breast check | Brain check | Skin check | Colon check |
+|---|---:|---:|---:|---:|
+| Breast ultrasound, held out | **100%** | 0% | 0% | 0% |
+| Breast ultrasound, BUS-UCLM | **100%** | **2% → 0%** | 0% | 0% |
+| Breast ultrasound, Rodrigues | **0%** | 0% | 0% | 0% |
+| Thyroid ultrasound | **100% → 33%** | **7% → 0%** | 0% | 0% |
+| Liver ultrasound | **3% → 0%** | **100% → 0%** | 0% | 0% |
+| Brain MRI, held out | 0% | **100%** | 0% | 0% |
+| Brain MRI, PMRAM | 0% | **90%** | 0% | 0% |
+| Mammogram | 0% | **82% → 0%** | 0% | 0% |
+| Colon slide, Kather 2016 | 0% | 0% | 0% | **82%** |
+| Colon slide, CRC-VAL-HE-7K | 0% | 0% | 0% | **22%** |
+| Cervix smear | 0% | 0% | **7% → 0%** | 0% |
+| Mouth slide | 0% | 0% | **3% → 0%** | 0% |
+| Skin photograph, held out | 0% | 0% | **100%** | 0% |
+| Skin photograph, ISIC crops | 0% | 0% | **80%** | 0% |
+| Chest CT | 0% | 0% | 0% | 0% |
+
+No check answered fewer of its own pictures with the model than without. The low shares for Rodrigues and the colon
+tiles are those checks' own refusals. Strays it stopped: every mammogram and liver ultrasound the brain check used to
+answer, and two in three of the thyroid ultrasounds that reached the breast check.
+
+## Limits
+
+- **Thyroid ultrasound still reaches the breast check** about one time in three, and that figure comes from the one
+  thyroid collection the model learnt from. From another machine it may be more.
+- The groups, the 20% and the 99% were chosen after looking at the scores above, so those are a little optimistic.
+- Only the kinds listed are known. A photograph of a page, a chest X-ray or a holiday picture still depends on the
+  check's own refusal.
+- The breast check's own refusal turns away every picture of the Rodrigues collection, whose pictures are about
+  95 × 75 pixels, with or without this model.
+
+## Reproduce
+
+```sh
+python -m earlylight_ml.kind --data data/raw --work data/work --out runs/kind --models artifacts
+```
+
+The collections and rules are listed in [`ml/earlylight_ml/kinds.json`](../ml/earlylight_ml/kinds.json).

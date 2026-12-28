@@ -36,11 +36,18 @@ SIZE = 224
 PICTURES = (".png", ".jpg", ".jpeg", ".tif", ".bmp")
 
 
-def pictures(data: Path, work: Path, source: str, split: str, count: int) -> Iterator[Image.Image]:
+def pictures(
+    data: Path, work: Path, source: str, split: str, count: int, size: int | None = SIZE
+) -> Iterator[Image.Image]:
     """An even sample of a collection. `split` is "learn", "held-out" or "outside" (all of it).
 
     "skin:NAME" reads the prepared skin pictures of that collection; anything else, the downloaded folder.
+    Pictures come as squares of `size`, or as they are where `size` is None.
     """
+
+    def shaped(picture: Image.Image) -> Image.Image:
+        return picture if size is None else letterbox(picture, size, Image.Resampling.BILINEAR)
+
     if source.startswith("skin:"):
         with (work / "skin" / "table.csv").open(encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
@@ -48,8 +55,7 @@ def pictures(data: Path, work: Path, source: str, split: str, count: int) -> Ite
         side = {"learn": ("train",), "held-out": ("test",), "outside": ("outside",)}[split]
         found = [i for i, r in enumerate(rows) if r["dataset"] == source[5:] and r["side"] in side]
         for i in found[:: max(1, len(found) // count)][:count]:
-            picture = Image.fromarray(np.asarray(images[i])).convert("RGB")
-            yield letterbox(picture, SIZE, Image.Resampling.BILINEAR)
+            yield shaped(Image.fromarray(np.asarray(images[i])).convert("RGB"))
         return
     with Folder(data / source) as z:
         names = sorted(n for n in z.namelist() if n.lower().endswith(PICTURES) and "mask" not in n.lower())
@@ -67,7 +73,7 @@ def pictures(data: Path, work: Path, source: str, split: str, count: int) -> Ite
             raise ValueError(f"no pictures for {source} ({split})")
         for name in names[:: max(1, len(names) // count)][:count]:
             with Image.open(io.BytesIO(z.read(name))) as image:
-                yield letterbox(image.convert("RGB"), SIZE, Image.Resampling.BILINEAR)
+                yield shaped(image.convert("RGB"))
 
 
 def varied(picture: Image.Image, rng: np.random.Generator) -> Image.Image:
@@ -201,7 +207,8 @@ def together(data: Path, work: Path, out: Path, artifacts: Path, setup: dict, co
     for kind, spec in setup["kinds"].items():
         sources = [(s, "held-out") for s in spec["learn"]] + [(s, "outside") for s in spec.get("outside", [])]
         for source, split in sources:
-            found = list(pictures(data, work, source, split, count))
+            # as they are: the checks must see what a person would upload, not this model's small copy
+            found = list(pictures(data, work, source, split, count, size=None))
             row = {}
             for task, model in models.items():
                 answered = [model.answer(p, {})["answer"] != "other_kind" for p in found]

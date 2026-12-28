@@ -29,6 +29,12 @@ def test_masks_are_never_learned_and_the_two_sides_do_not_meet(tmp_path):
     assert [np.asarray(p).max() for p in pictures(tmp_path, tmp_path, "b", "held-out", 100)] == [90]
 
 
+def test_pictures_can_be_had_as_they_are(tmp_path):
+    collection(tmp_path / "a", 50, [f"{i}.png" for i in range(5)])
+    assert next(pictures(tmp_path, tmp_path, "a", "outside", 1)).size == (224, 224)
+    assert next(pictures(tmp_path, tmp_path, "a", "outside", 1, size=None)).size == (48, 32)
+
+
 def test_what_is_built_loads_and_judges(tmp_path):
     collection(tmp_path / "dark", 20, [f"{i}.png" for i in range(10)])
     collection(tmp_path / "light", 220, [f"{i}.png" for i in range(10)])

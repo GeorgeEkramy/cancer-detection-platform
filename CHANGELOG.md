@@ -22,7 +22,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 ### Fixed
 
 - The brain MRI check answered mammograms and liver ultrasound, and the breast ultrasound check answered thyroid
-  ultrasound ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)).
+  ultrasound ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)). The first two are stopped;
+  a thyroid ultrasound still reaches the breast check about one time in three.
 
 ## [1.0.0] - 2026-12-28
 

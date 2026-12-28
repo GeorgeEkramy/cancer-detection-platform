@@ -60,6 +60,8 @@ method. A slide stained and scanned elsewhere is a harder test that has **not be
 
 ## Wrong pictures
 
+A [kind-of-picture model](model-card-kinds.md) runs first and turns away pictures that are not stained slides.
+
 A separate check compares the picture's texture with the training tiles and refuses what does not look like one. It
 refused 300 of 300 cervix smears, 300 of 300 breast ultrasound pictures and 300 of 300 brain MRI slices, and none of
 the 876 test tiles. It also refused **18% of the second set**, so expect refusals on tissue that was prepared

@@ -96,6 +96,8 @@ On the spots a doctor was worried about enough to biopsy, it answers "not sure" 
 
 ## Wrong pictures
 
+A [kind-of-picture model](model-card-kinds.md) runs first and turns away pictures that are not skin photographs.
+
 Scans, X-rays and other grey pictures are refused before the model runs, because it reads colour. A second check
 compares the picture's texture with the training pictures: it refused 97% of stained tissue slides, and also 0.9% of
 real test photographs and 16% of the body-scanner crops. Photographs of other things (a room, a pet, a document with

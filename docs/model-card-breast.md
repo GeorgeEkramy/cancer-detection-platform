@@ -96,6 +96,9 @@ noise.
 
 ## Wrong pictures
 
+A [kind-of-picture model](model-card-kinds.md) runs first and turns away other kinds of picture. It exists mainly because this check's own refusal let
+every thyroid ultrasound through; about one in three still gets through.
+
 A separate check compares the picture's texture with the training pictures and refuses what does not look like
 breast ultrasound. It refused 300 of 300 brain MRI slices, 300 of 300 skin close-ups and 300 of 300 colon tissue
 tiles, and also 0.3% of real test scans and 0.4% of the other hospital's.
