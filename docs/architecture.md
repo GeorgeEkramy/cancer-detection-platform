@@ -102,7 +102,9 @@ The [threat model](security/threat-model.md) names the test behind each.
 | `infra/` (AWS, Azure, GCP) | Terraform; validated in CI, never applied to a real account | see each stack |
 
 The API keeps no session state, so replicas can be added. What limits throughput is the model: it runs on the
-processor, off the event loop, inside the request. There is **no job queue**, so a caller waits for the answer and
-heavy load shows up as slower answers, then rate limits. A queue and a separate model service would be the next step
+processor, off the event loop, inside the request. Each process gives the models two pictures at a time
+(`EARLYLIGHT_INFERENCE_SLOTS`) and the others wait their turn, so memory does not grow with the number of callers and
+quick requests are not held up. There is **no job queue**, so a caller waits for the answer and heavy load shows up as
+slower answers, then rate limits. A queue and a separate model service would be the next step
 if checks took seconds or came in batches. `deploy/smoke_test.py` checks a running stack end to end, and the live demo
 is checked with it after each deployment.
