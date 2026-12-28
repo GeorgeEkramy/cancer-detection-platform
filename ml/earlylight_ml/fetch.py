@@ -113,6 +113,20 @@ def kaggle(entry: dict) -> tuple[str, dict, list[File]]:
     return info["licenseName"], credit, [File(f"{entry['id']}.zip", url, checksum)]
 
 
+def figshare(entry: dict) -> tuple[str, dict, list[File]]:
+    article = _json(f"https://api.figshare.com/v2/articles/{entry['ref']}")
+    licence = article["license"]
+    # figshare names the licence "CC BY" and gives its version only in the licence's address
+    label = "CC BY 4.0" if "/licenses/by/4.0" in licence["url"] else licence["name"]
+    credit = {
+        "title": article["title"],
+        "authors": [a["full_name"] for a in article["authors"]],
+        "doi": article.get("doi"),
+    }
+    files = [File(f["name"], f["download_url"], "md5:" + f["computed_md5"]) for f in article["files"]]
+    return label, credit, files
+
+
 def direct(entry: dict) -> tuple[str, dict, list[File]]:
     """Fixed addresses, licence read by hand on the publisher's page. `urls` may be {file name: url}."""
     urls = entry["urls"]
@@ -143,7 +157,14 @@ def gdc(entry: dict) -> tuple[str, dict, list[File]]:
     return entry["licence"], {"url": "https://portal.gdc.cancer.gov/"}, [File("cases.json", url)]
 
 
-HOSTS = {"zenodo": zenodo, "mendeley": mendeley, "kaggle": kaggle, "gdc": gdc, "direct": direct}
+HOSTS = {
+    "zenodo": zenodo,
+    "mendeley": mendeley,
+    "kaggle": kaggle,
+    "figshare": figshare,
+    "gdc": gdc,
+    "direct": direct,
+}
 
 
 def _digest(path: Path, algorithm: str) -> str:
