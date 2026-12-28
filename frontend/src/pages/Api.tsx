@@ -6,7 +6,7 @@ import { t } from "../i18n";
 import { isDemo, useAuth } from "../lib/auth";
 
 const code = (text: string) => (
-  <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg bg-raised p-3 font-mono text-xs">
+  <pre dir="ltr" tabIndex={0} className="min-h-11 overflow-x-auto rounded-lg bg-raised p-3 font-mono text-xs">
     {text}
   </pre>
 );

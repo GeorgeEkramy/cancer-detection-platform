@@ -74,7 +74,8 @@ export function Brief({ visits }: { visits: Visit[] }) {
             <ul className="space-y-1">
               {facts.map(([label, , from]) => (
                 <li key={label}>
-                  <strong>{label}:</strong> <q dir="auto">{from}</q>
+                  <strong>{label}:</strong>
+                  <q dir="auto" className="block">{from}</q>
                 </li>
               ))}
             </ul>
