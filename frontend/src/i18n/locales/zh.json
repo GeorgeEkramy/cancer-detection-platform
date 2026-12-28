@@ -717,12 +717,10 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "深色皮肤几乎未经测试：只有九张测试图片。斑点旁的笔迹可能影响结果。",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "证明结果适用于深色皮肤或所有族裔：数据太少，无法判断。",
  "A second opinion that shows where it looked and says when it is unsure.": "第二意见：显示它看了哪里，并在不确定时告知。",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "对乳腺超声、脑部MRI和皮肤斑点照片给出第二意见，并在不确定时告知。",
  "Colon tissue slide": "结肠组织切片",
  "Cervix smear": "宫颈涂片",
  "Tumour seen": "可见肿瘤",
  "Normal": "正常",
- "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "组织：一块染色（H&E）图块，放大20倍。",
  "Smear: one field of a liquid-based cytology slide.": "涂片：液基细胞学玻片的一个视野。",
  "Probability of tumour tissue: {chance}": "肿瘤组织的概率：{chance}",
  "A tile without tumour says nothing about the rest of the slide.": "一个图块没有肿瘤，并不能说明整张切片的情况。",
@@ -738,5 +736,13 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "这看起来不像甲状腺超声图像，因此不给出结果。",
  "Abnormal cells seen": "发现异常细胞",
  "Find recruiting trials on ClinicalTrials.gov": "在 ClinicalTrials.gov 查找正在招募的临床试验",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "仅带上肿瘤类型和最多一个标志物打开其搜索页面。这些文件中的其他内容不会发送。"
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "仅带上肿瘤类型和最多一个标志物打开其搜索页面。这些文件中的其他内容不会发送。",
+ "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "组织：一张约 0.07 毫米宽的染色（H&E）图块（20 倍放大下 150 像素）。",
+ "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "为乳腺超声、脑部 MRI、皮肤斑点照片和结肠组织提供第二意见，并在没有把握时如实说明。",
+ "Tumour tiles called tumour-free": "含肿瘤却被判为无肿瘤的图块",
+ "Second tile set": "第二组图块",
+ "Unseen slides": "未见过的切片",
+ "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "第二组来自同一研究团队，颜色经软件统一处理。您实验室的切片会有所不同。",
+ "On that second set it refused nearly one tile in five as the wrong kind of picture.": "在第二组上，它将近五分之一的图块判为类型不符而拒绝作答。",
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "从七张切片学习、在两张上测试，全部来自一家医院的档案，基础很窄。"
 }

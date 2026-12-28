@@ -8,6 +8,9 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 
 ### Added
 
+- A colon tissue tile check (tumour or not) with its model card (release `models-3`).
+- Refusal thresholds for breast and brain fitted again: they turn away far fewer real pictures (brain, other
+  collection: 20% to 11%; breast: about 1% to under 0.5%).
 - Printing the patient file now gives the tumour-board pages: the brief, the lab trends and the RECIST 1.1 table
   with the sentence each size was read from ([#62](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/62)).
 - A link from the one-page brief to recruiting trials on ClinicalTrials.gov for each tumour.

@@ -717,12 +717,10 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "Les peaux foncées sont à peine testées : neuf images. Un trait de stylo près de la tache peut l’influencer.",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Montrer que les résultats valent pour les peaux foncées ou toutes les origines : les données sont insuffisantes.",
  "A second opinion that shows where it looked and says when it is unsure.": "Un second avis qui montre où il a regardé et dit quand il n’est pas sûr.",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Un second avis sur l’échographie du sein, l’IRM cérébrale et les photos de taches cutanées, qui dit quand il n’est pas sûr.",
  "Colon tissue slide": "Lame de tissu du côlon",
  "Cervix smear": "Frottis cervical",
  "Tumour seen": "Tumeur visible",
  "Normal": "Normal",
- "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "Tissu : une vignette colorée (H&E), vue au grossissement ×20.",
  "Smear: one field of a liquid-based cytology slide.": "Frottis : un champ d’une lame en milieu liquide.",
  "Probability of tumour tissue: {chance}": "Probabilité de tissu tumoral : {chance}",
  "A tile without tumour says nothing about the rest of the slide.": "Une vignette sans tumeur ne dit rien du reste de la lame.",
@@ -738,5 +736,13 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Cela ne ressemble pas à une échographie thyroïdienne, aucune réponse n’est donc donnée.",
  "Abnormal cells seen": "Cellules anormales observées",
  "Find recruiting trials on ClinicalTrials.gov": "Trouver des essais qui recrutent sur ClinicalTrials.gov",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Ouvre leur recherche avec le type de tumeur et au plus un marqueur. Rien d’autre de ces documents n’est envoyé."
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Ouvre leur recherche avec le type de tumeur et au plus un marqueur. Rien d’autre de ces documents n’est envoyé.",
+ "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "Tissu : une vignette colorée (H&E) d’environ 0,07 mm de large (150 pixels au grossissement 20×).",
+ "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "Un second avis sur l’échographie du sein, l’IRM du cerveau, les photos de taches cutanées et le tissu du côlon, qui dit quand il n’est pas sûr.",
+ "Tumour tiles called tumour-free": "Vignettes avec tumeur jugées sans tumeur",
+ "Second tile set": "Second jeu de vignettes",
+ "Unseen slides": "Lames jamais vues",
+ "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "Le second jeu vient de la même équipe de recherche, avec des couleurs harmonisées par logiciel. Les lames de votre laboratoire seront différentes.",
+ "On that second set it refused nearly one tile in five as the wrong kind of picture.": "Sur ce second jeu, il a refusé près d’une vignette sur cinq comme image du mauvais type.",
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "Appris sur sept lames et testé sur deux, toutes des archives d’un seul hôpital : une base restreinte."
 }

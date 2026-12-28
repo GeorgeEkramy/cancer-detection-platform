@@ -1,5 +1,5 @@
 {
- "release": "models-1",
+ "release": "models-3",
  "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-1/",
  "files": {
   "breast/model.onnx": {
@@ -8,11 +8,13 @@
    "sha256": "448e66a436b42c8be17b2dd272f97cec1d63e549ee536183411d9ccdbdf9b59d"
   },
   "breast/meta.json": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
    "asset": "breast-meta.json",
-   "bytes": 7006,
-   "sha256": "5adeb6373aef99c6213fd296379f354efda730fc7cc31226048ff90e3809f75e"
+   "bytes": 6841,
+   "sha256": "a18e9591fa4e14763176e6f5f94b114a06b18d46ba67896e5bdf80411c2d417f"
   },
   "breast/gate.npz": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
    "asset": "breast-gate.npz",
    "bytes": 6510,
    "sha256": "a8dc28a55cca7d696ab6c008f1fe0fd4ad07b65e3154af0760d0b100952524f3"
@@ -23,11 +25,13 @@
    "sha256": "57ff37a81d69941b0dc7a00b657b634110eb3b030adc9e396c64a3a736c49163"
   },
   "brain/meta.json": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
    "asset": "brain-meta.json",
-   "bytes": 8668,
-   "sha256": "6d72046430ec7a166f36fdb0f3902837643913333ecfe63b58714171bd7c4e3f"
+   "bytes": 8266,
+   "sha256": "b0ead57bae1305c0ff5b7c0b2c0b0f97bf5415b0ba5893d4adb37bf6360862cb"
   },
   "brain/gate.npz": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
    "asset": "brain-gate.npz",
    "bytes": 6510,
    "sha256": "2b95f3ffa602fa69ed437ecaebf22cbec6e17de551e274f7096b2745242d76f6"
@@ -54,6 +58,24 @@
    "asset": "skin-gate.npz",
    "bytes": 6510,
    "sha256": "b4f9e12bf0830f3944fee66d49a266999f55726f4f308725faa13167e8409f85"
+  },
+  "colon/model.onnx": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
+   "asset": "colon-model.onnx",
+   "bytes": 49728676,
+   "sha256": "0e788b54c63bff246ea69c4ece442eab568618b52471e125aaec0649e4ae7541"
+  },
+  "colon/meta.json": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
+   "asset": "colon-meta.json",
+   "bytes": 4231,
+   "sha256": "3547d466cfcfcf2c077f39306e5a81b8e7743c61ba3c3bcdabae4fe551bb5a54"
+  },
+  "colon/gate.npz": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
+   "asset": "colon-gate.npz",
+   "bytes": 6510,
+   "sha256": "72d137a3b94917c4754028ee29bf35468823b0a4879d6ca56e63b414ba00890d"
   }
  }
 }
