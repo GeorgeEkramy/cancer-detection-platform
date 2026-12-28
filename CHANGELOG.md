@@ -6,6 +6,11 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- What blur, JPEG compression, poor light and grain do to each released check, with a command that reproduces it
+  ([#159](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/159)).
+
 ## [1.2.0] - 2026-12-29
 
 The release to cite in research: every released figure now has an interval, a source and a way to reproduce it.
