@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findMeasurements } from "../lib/patient/measurements";
 import { readPathology } from "../lib/patient/pathology";
 import { assess, problems, type Visit } from "../lib/patient/recist";
+import { trialsSearch, tumoursIn } from "../lib/patient/tumours";
 
 const visit = (date: string, sizes: number[], extra: Partial<Visit> = {}): Visit => ({
   date,
@@ -71,4 +72,21 @@ it("quotes whole words of the report", () => {
     const at = report.indexOf(from);
     expect([report[at - 1] ?? " ", report[at + from.length] ?? " "]).toEqual([" ", " "]);
   }
+});
+
+describe("looking for trials", () => {
+  const search = (report: string) => tumoursIn([report]).map(trialsSearch);
+
+  it("asks the registry about the kind of tumour and the marker that limits trials most", () => {
+    expect(search("Invasive ductal carcinoma of the breast. ER positive. HER2 (3+).")).toEqual([
+      "https://clinicaltrials.gov/search?cond=Breast+cancer&term=HER2&aggFilters=status%3Arec",
+    ]);
+    expect(search("Adenocarcinoma of the sigmoid colon, pT3. KRAS wild type.")).toEqual([
+      "https://clinicaltrials.gov/search?cond=Colorectal+cancer&aggFilters=status%3Arec",
+    ]);
+  });
+
+  it("offers nothing when no tumour can be named", () => {
+    expect(search("Invasive adenocarcinoma, grade 2.")).toEqual([null]);
+  });
 });

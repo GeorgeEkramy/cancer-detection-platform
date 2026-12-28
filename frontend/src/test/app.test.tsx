@@ -185,6 +185,7 @@ describe("the one-page brief", () => {
     const page = within(brief ?? document.body);
     expect(page.getByText("IIIA")).toBeInTheDocument();
     expect(page.getByText("T2a N2 M0")).toBeInTheDocument();
+    expect(page.getByRole("link", { name: "Find recruiting trials on ClinicalTrials.gov" }).getAttribute("href")).toContain("https://clinicaltrials.gov/search?cond=Lung+cancer&term=PD-L1");
     expect(page.getAllByText("Drug treatment").length).toBeGreaterThan(1);
     expect(page.getByText("Dose change")).toBeInTheDocument();
     expect(await problems()).toEqual([]);

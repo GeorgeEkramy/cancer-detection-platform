@@ -8,6 +8,7 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 
 ### Added
 
+- A link from the one-page brief to recruiting trials on ClinicalTrials.gov for each tumour.
 - Dataset registry that asks each host for the licence and stops when it differs from the publisher's
   ([#29](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/29)).
 - Catalogue of 100 cancer types in ten groups ([#31](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/31)).

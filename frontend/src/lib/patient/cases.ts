@@ -24,7 +24,7 @@ export const CASES: DemoCase[] = [
       {
         date: "2026-03-02",
         targets: ["1", "2", "3"],
-        text: "CT chest and abdomen.\nMass in the right lower lobe measuring 4.2 x 3.1 cm.\nEnlarged subcarinal lymph node, short axis 2.1 cm.\nLiver lesion 18 mm.\nSlice thickness 1 mm.\nCore needle biopsy on 2026-03-09: invasive adenocarcinoma, moderately differentiated, pT2a N2 M0, stage IIIA. EGFR negative, ALK negative, PD-L1 positive.\nCarboplatin and paclitaxel, cycle 1 on 2026-03-23.\n\nLab results\nCEA 24.6 ng/mL (0 - 5)\nHaemoglobin 11.2 g/dL (12 - 16)\nWBC 6.8 10^9/L (4 - 11)\nPlatelets 310 10^9/L (150 - 450)\nCreatinine 0.9 mg/dL (0.6 - 1.3)",
+        text: "CT chest and abdomen.\nMass in the right lower lobe measuring 4.2 x 3.1 cm.\nEnlarged subcarinal lymph node, short axis 2.1 cm.\nLiver lesion 18 mm.\nSlice thickness 1 mm.\nCore needle biopsy of the right lower lobe on 2026-03-09: invasive adenocarcinoma, moderately differentiated, pT2a N2 M0, stage IIIA. EGFR negative, ALK negative, PD-L1 positive.\nCarboplatin and paclitaxel, cycle 1 on 2026-03-23.\n\nLab results\nCEA 24.6 ng/mL (0 - 5)\nHaemoglobin 11.2 g/dL (12 - 16)\nWBC 6.8 10^9/L (4 - 11)\nPlatelets 310 10^9/L (150 - 450)\nCreatinine 0.9 mg/dL (0.6 - 1.3)",
       },
       {
         date: "2026-06-08",

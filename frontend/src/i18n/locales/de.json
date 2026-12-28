@@ -736,5 +736,7 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "Ultraschall: das Graustufenbild eines Schilddrüsenknotens.",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "Ein gutartiges Ergebnis ist kein Grund, eine Biopsie auszulassen, die Größe oder Merkmale des Knotens verlangen.",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Das sieht nicht nach einem Schilddrüsen-Ultraschallbild aus, daher gibt es keine Antwort.",
- "Abnormal cells seen": "Auffällige Zellen gesehen"
+ "Abnormal cells seen": "Auffällige Zellen gesehen",
+ "Find recruiting trials on ClinicalTrials.gov": "Studien mit offener Rekrutierung auf ClinicalTrials.gov finden",
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Öffnet deren Suche mit der Tumorart und höchstens einem Marker. Sonst wird nichts aus diesen Unterlagen gesendet."
 }

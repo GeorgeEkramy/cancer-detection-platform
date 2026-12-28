@@ -119,3 +119,29 @@ export function tumoursIn(texts: string[]): Tumour[] {
   }
   return apart.length ? [...groups, { site: null, reports: apart }] : groups;
 }
+
+// What the registry calls a tumour of an organ, where "<organ> cancer" would not say it.
+const CONDITIONS: Record<string, string> = {
+  "Colon or rectum": "Colorectal cancer",
+  Womb: "Uterine cancer",
+  "Bile ducts": "Bile duct cancer",
+  "Urinary bladder": "Bladder cancer",
+  "Lung lining (pleura)": "Mesothelioma",
+  "Soft tissue": "Soft tissue sarcoma",
+  Brain: "Brain tumor",
+};
+// Markers trials are often limited to, the most limiting first.
+const SEARCHED = ["HER2", "EGFR", "ALK", "KRAS", "BRAF", "IDH1", "PD-L1", "ER", "PR"];
+
+/**
+ * A ClinicalTrials.gov search for recruiting studies, for the person to open. Only the tumour's organ and one
+ * marker that was found go in the address: nothing that could point to the patient.
+ */
+export function trialsSearch({ site, reports }: Tumour): string | null {
+  if (!site) return null; // "adenocarcinoma" alone would list trials for half the organs there are
+  const condition = CONDITIONS[site] ?? `${site} cancer`;
+  const latest = new Map(reports.flatMap((r) => r.markers).map((m) => [m.name, m.value]));
+  const marker = SEARCHED.find((name) => /^(positive|amplified|mutated|mutation|detected|3\+)$/.test(latest.get(name) ?? ""));
+  const query = new URLSearchParams({ cond: condition, ...(marker && { term: marker }), aggFilters: "status:rec" });
+  return `https://clinicaltrials.gov/search?${query}`;
+}
