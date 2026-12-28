@@ -175,6 +175,15 @@ check like that is not offered. [Model card](docs/model-card-thyroid.md).
 AUC 0.914 on its own test pictures, where it still says "not sure" to half. On a second collection it says "not sure"
 to 98.5%. [Model card](docs/model-card-mammogram.md).
 
+### Cervical smear: trained, not released
+
+AUC 1.000 on its own test pictures; on another laboratory's it calls 95% of abnormal fields normal. The training set can
+be solved from colour alone (also AUC 1.000), so the model never had to look at a cell.
+[Model card](docs/model-card-cervix.md).
+
+**Before trusting a picture model here**, it is scored on a collection from somewhere else, and compared with what
+[colour alone](ml/earlylight_ml/shortcut.py) can do. Each model card gives both.
+
 ### Would a larger model do better?
 
 Two large models trained on other pictures were tried as they are: a logistic regression on their frozen features,

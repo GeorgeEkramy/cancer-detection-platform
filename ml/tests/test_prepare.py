@@ -227,3 +227,13 @@ def test_mastery_mammograms_are_cancer_or_not_by_their_folder(tmp_path):
         Image.new("L", (8, 8)).save(tmp_path / "Original Dataset" / folder / "1.jpg")
     with Folder(tmp_path) as archive:
         assert [sample.label for sample in READERS["mammogram-mastery"](archive)] == ["malignant", "benign"]
+
+
+def test_a_graded_smear_field_is_abnormal_when_any_of_its_cells_is(tmp_path):
+    (tmp_path / "csv").mkdir()
+    for number, grades in (("0001", ["Negative", "Negative"]), ("0002", ["Negative", "HSIL"])):
+        lines = "\n".join(["cell_id,bethesda_system", *(f"{i},{grade}" for i, grade in enumerate(grades))])
+        (tmp_path / "csv" / f"{number}.csv").write_text(lines, encoding="utf-8")
+        Image.new("RGB", (8, 8)).save(tmp_path / f"{number} field (1).jpg")
+    with Folder(tmp_path) as archive:
+        assert [sample.label for sample in READERS["apcdata-cervix"](archive)] == ["normal", "abnormal"]

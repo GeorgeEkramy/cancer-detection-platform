@@ -64,6 +64,11 @@ Measured on the exported file.
 Treat it as a demonstration of the method until it has been tested on scans with patient numbers from a hospital
 that contributed nothing to these sets.
 
+**What colour alone does.** A logistic regression that sees only the mean and spread of each channel, fitted on the
+same training pictures (`python -m earlylight_ml.shortcut brain --work data/work`), scores AUC 0.75 on the
+test slices and 0.65 on the outside collection (the model: 1.00 and 1.00). So part of what tells these sets' classes
+apart is brightness, which another scanner may not share.
+
 ## Limits
 
 - One slice only. A slice without a tumour says nothing about the rest of the brain.

@@ -64,6 +64,10 @@ thresholds below that, biopsy everyone.
 
 The sets do not record age or ethnicity, so fairness across them **could not be measured**.
 
+**What colour alone does.** A logistic regression that sees only the mean and spread of each channel, fitted on the
+same training pictures (`python -m earlylight_ml.shortcut breast --work data/work`), scores AUC 0.46 on the
+test pictures and 0.65 on the other hospital's (the model: 0.93 and 0.91). Brightness is no shortcut here.
+
 ## Tried and not adopted
 
 Retrained with what differs between ultrasound machines varied on purpose (stretch, speckle grain, gain with depth,
