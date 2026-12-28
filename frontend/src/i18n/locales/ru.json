@@ -738,5 +738,8 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Это не похоже на УЗИ щитовидной железы, поэтому ответ не даётся.",
  "Abnormal cells seen": "Видны изменённые клетки",
  "Find recruiting trials on ClinicalTrials.gov": "Найти набирающие участников исследования на ClinicalTrials.gov",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Открывает их поиск с видом опухоли и не более чем одним маркером. Больше ничего из этих документов не отправляется."
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Открывает их поиск с видом опухоли и не более чем одним маркером. Больше ничего из этих документов не отправляется.",
+ "Not found in these papers": "В этих документах не найдено",
+ "Reports differ": "Заключения расходятся",
+ "Also written: {values}": "Также указано: {values}"
 }

@@ -738,5 +738,8 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "لا تبدو هذه صورة موجات صوتية للغدة الدرقية، لذلك لا تُعطى أي نتيجة.",
  "Abnormal cells seen": "تظهر خلايا غير طبيعية",
  "Find recruiting trials on ClinicalTrials.gov": "ابحث عن تجارب سريرية مفتوحة للتسجيل في ClinicalTrials.gov",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "يفتح صفحة البحث لديهم بنوع الورم ومؤشر واحد على الأكثر. لا يُرسل أي شيء آخر من هذه الأوراق."
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "يفتح صفحة البحث لديهم بنوع الورم ومؤشر واحد على الأكثر. لا يُرسل أي شيء آخر من هذه الأوراق.",
+ "Not found in these papers": "غير موجود في هذه الأوراق",
+ "Reports differ": "التقارير تختلف",
+ "Also written: {values}": "ورد أيضًا: {values}"
 }

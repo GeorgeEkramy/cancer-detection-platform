@@ -738,5 +738,8 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "这看起来不像甲状腺超声图像，因此不给出结果。",
  "Abnormal cells seen": "发现异常细胞",
  "Find recruiting trials on ClinicalTrials.gov": "在 ClinicalTrials.gov 查找正在招募的临床试验",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "仅带上肿瘤类型和最多一个标志物打开其搜索页面。这些文件中的其他内容不会发送。"
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "仅带上肿瘤类型和最多一个标志物打开其搜索页面。这些文件中的其他内容不会发送。",
+ "Not found in these papers": "这些资料中未找到",
+ "Reports differ": "各报告不一致",
+ "Also written: {values}": "另有记录：{values}"
 }

@@ -738,5 +738,8 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Non sembra un’ecografia tiroidea, quindi non viene data alcuna risposta.",
  "Abnormal cells seen": "Viste cellule anomale",
  "Find recruiting trials on ClinicalTrials.gov": "Trova sperimentazioni che arruolano su ClinicalTrials.gov",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Apre la loro ricerca con il tipo di tumore e al massimo un marcatore. Null’altro di questi documenti viene inviato."
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Apre la loro ricerca con il tipo di tumore e al massimo un marcatore. Null’altro di questi documenti viene inviato.",
+ "Not found in these papers": "Non trovato in questi documenti",
+ "Reports differ": "I referti non concordano",
+ "Also written: {values}": "Riportato anche: {values}"
 }
