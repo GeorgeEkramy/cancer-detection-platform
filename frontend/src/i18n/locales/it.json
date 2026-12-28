@@ -717,5 +717,16 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "La pelle scura è appena testata: nove immagini. Un segno di penna accanto alla macchia può influenzarlo.",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Dimostrare che i risultati valgono per la pelle scura o per ogni etnia: i dati sono troppo pochi.",
  "A second opinion that shows where it looked and says when it is unsure.": "Un secondo parere che mostra dove ha guardato e dice quando non è sicuro.",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Un secondo parere su ecografie mammarie, risonanze cerebrali e foto di macchie della pelle, che dice quando non è sicuro."
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Un secondo parere su ecografie mammarie, risonanze cerebrali e foto di macchie della pelle, che dice quando non è sicuro.",
+ "Colon tissue slide": "Vetrino di tessuto del colon",
+ "Cervix smear": "Striscio cervicale",
+ "Tumour seen": "Tumore visibile",
+ "Normal": "Normale",
+ "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "Tessuto: un riquadro colorato (H&E), visto a 20 ingrandimenti.",
+ "Smear: one field of a liquid-based cytology slide.": "Striscio: un campo di un vetrino in fase liquida.",
+ "Probability of tumour tissue: {chance}": "Probabilità di tessuto tumorale: {chance}",
+ "A tile without tumour says nothing about the rest of the slide.": "Un riquadro senza tumore non dice nulla sul resto del vetrino.",
+ "A normal answer does not replace reading the whole slide.": "Una risposta normale non sostituisce la lettura dell’intero vetrino.",
+ "This does not look like a stained tissue tile, so no answer is given.": "Non sembra un riquadro di tessuto colorato, quindi non viene data risposta.",
+ "This does not look like a cervix smear, so no answer is given.": "Non sembra uno striscio cervicale, quindi non viene data risposta."
 }

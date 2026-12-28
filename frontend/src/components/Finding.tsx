@@ -1,39 +1,22 @@
 /** The model's answer in words and numbers, with what to keep in mind and a way to put it on the worklist. */
 import { useState } from "react";
 import { Link } from "react-router";
-import { msg, t } from "../i18n";
+import { t } from "../i18n";
 import { post } from "../lib/api";
 import { isDemo, useAuth } from "../lib/auth";
 import { chance, decimal, whole } from "../lib/format";
-import { ANSWERS, classesOf, toneOf } from "../lib/labels";
+import { ANSWERS, CHECK_WORDS, classesOf, toneOf } from "../lib/labels";
 import type { Analysis, Case } from "../lib/types";
 import { Action, text } from "./Action";
 import { Badge, Bar, Card, Field, Warning } from "./ui";
 
 // What a reassuring answer does not mean, for each check.
-const LIMITS: Record<string, string> = {
-  breast: msg("A benign answer is no reason to skip follow-up or a biopsy that is otherwise indicated. Among lesions rated BI-RADS 3, it called 2 of 7 cancers benign."),
-  brain: msg("One slice without a tumour does not rule one out elsewhere in the brain. The model only knows glioma, meningioma and pituitary tumours."),
-  skin: msg("A benign answer does not rule out cancer. A spot that grows, bleeds, changes or does not heal needs a doctor to look at it."),
-};
-const WRONG_PICTURE: Record<string, string> = {
-  breast: msg("This does not look like a breast ultrasound picture, so no answer is given."),
-  brain: msg("This does not look like a brain MRI slice, so no answer is given."),
-  skin: msg("This does not look like a photograph of a skin spot, so no answer is given."),
-};
-// The probability shown is of anything but the harmless answer.
-const OF: Record<string, string> = {
-  breast: msg("Probability of malignancy: {chance}"),
-  brain: msg("Probability of a tumour: {chance}"),
-  skin: msg("Probability of cancer or precancer: {chance}"),
-};
-
 export function Finding({ task, result, reading }: { task: string; result: Analysis; reading: string }) {
   const { session } = useAuth();
   const [spacing, setSpacing] = useState(""); // millimetres per pixel, from the scanner
   const [kept, setKept] = useState<Case | null>(null);
   const { answer, probability, probabilities, lesion } = result;
-  if (answer === "other_kind") return <Warning>{t(WRONG_PICTURE[task]!)}</Warning>;
+  if (answer === "other_kind") return <Warning>{t(CHECK_WORDS[task]!.wrong)}</Warning>;
   const scale = Number(spacing);
   const safe = classesOf(task)[0];
 
@@ -42,7 +25,7 @@ export function Finding({ task, result, reading }: { task: string; result: Analy
       <div role="status" className="flex flex-wrap items-center gap-3">
         <Badge tone={toneOf(task, answer)}>{t(ANSWERS[answer]!)}</Badge>
         <p className="text-sm">
-          {t(OF[task]!, { chance: chance(probability!) })}
+          {t(CHECK_WORDS[task]!.of, { chance: chance(probability!) })}
         </p>
       </div>
       {answer === "unsure" && <p className="mt-2 text-sm">{t("The model cannot tell. Decide as you would without it.")}</p>}
@@ -77,7 +60,7 @@ export function Finding({ task, result, reading }: { task: string; result: Analy
       )}
 
       <div className="mt-4 space-y-3 border-t border-line pt-4">
-        {answer === safe && <Warning>{t(LIMITS[task]!)}</Warning>}
+        {answer === safe && <Warning>{t(CHECK_WORDS[task]!.limit)}</Warning>}
         <p className="text-sm text-ink-soft">{t("A second opinion for a clinician, not a diagnosis. It has no regulatory approval.")}</p>
         {isDemo(session) ? (
           <p className="text-sm text-ink-soft">{t("The demo is shared, so nothing can be saved in it. Create your own account to keep your results.")}</p>

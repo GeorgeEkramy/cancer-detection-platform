@@ -1,11 +1,14 @@
 import base64
 import io
+from datetime import datetime
 
 import pytest
 from conftest import ANALYST_PASSWORD, CSRF, login
 from PIL import Image
 
+from app.domain.entities import CLASSES, Case
 from app.examples import EXAMPLES
+from app.services import fhir
 
 ANALYSE = "/api/v1/analyse/breast"
 CASES = "/api/v1/cases"
@@ -142,3 +145,11 @@ def test_the_demo_cannot_save(tmp_path, settings):
         assert demo.get(CASES, headers=headers).json()["total"] == len(EXAMPLES)
         assert demo.post(CASES, json=case(), headers=headers).status_code == 403
         assert login(demo)
+
+
+@pytest.mark.parametrize("task", sorted(CLASSES))
+def test_every_check_and_answer_can_be_written_as_a_report(task):
+    for answer in (*CLASSES[task], "unsure"):
+        case = Case(task, "bed 4", answer, 0.5, "somebody", answer, answer, 1, datetime(2026, 1, 1))
+        report = fhir.report(case)  # the clinician's reading and the outcome are worded too
+        assert report["status"] == "preliminary" and report["conclusion"]

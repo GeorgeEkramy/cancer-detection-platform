@@ -6,12 +6,16 @@ TASKS = {
     "breast": ("Breast ultrasound", "malignancy"),
     "brain": ("Brain MRI", "a tumour"),
     "skin": ("Skin spot photograph", "cancer or precancer"),
+    "colon": ("Colon tissue slide", "tumour tissue"),
+    "cervix": ("Cervix smear", "cancer or precancer"),
 }
 ANSWERS = {
     "benign": "likely benign",
     "malignant": "suspicious for malignancy",
     "precancer": "appearance of a precancer",
     "no_tumor": "no tumour seen",
+    "tumor": "tumour tissue seen",
+    "normal": "no abnormal cells seen",
     "glioma": "appearance of a glioma",
     "meningioma": "appearance of a meningioma",
     "pituitary": "appearance of a pituitary tumour",

@@ -717,5 +717,16 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "深色皮肤几乎未经测试：只有九张测试图片。斑点旁的笔迹可能影响结果。",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "证明结果适用于深色皮肤或所有族裔：数据太少，无法判断。",
  "A second opinion that shows where it looked and says when it is unsure.": "第二意见：显示它看了哪里，并在不确定时告知。",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "对乳腺超声、脑部MRI和皮肤斑点照片给出第二意见，并在不确定时告知。"
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "对乳腺超声、脑部MRI和皮肤斑点照片给出第二意见，并在不确定时告知。",
+ "Colon tissue slide": "结肠组织切片",
+ "Cervix smear": "宫颈涂片",
+ "Tumour seen": "可见肿瘤",
+ "Normal": "正常",
+ "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "组织：一块染色（H&E）图块，放大20倍。",
+ "Smear: one field of a liquid-based cytology slide.": "涂片：液基细胞学玻片的一个视野。",
+ "Probability of tumour tissue: {chance}": "肿瘤组织的概率：{chance}",
+ "A tile without tumour says nothing about the rest of the slide.": "一个图块没有肿瘤，并不能说明整张切片的情况。",
+ "A normal answer does not replace reading the whole slide.": "“正常”的结果不能代替阅读整张玻片。",
+ "This does not look like a stained tissue tile, so no answer is given.": "这看起来不像染色组织图块，因此不给出结果。",
+ "This does not look like a cervix smear, so no answer is given.": "这看起来不像宫颈涂片，因此不给出结果。"
 }

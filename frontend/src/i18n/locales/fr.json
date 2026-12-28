@@ -717,5 +717,16 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "Les peaux foncées sont à peine testées : neuf images. Un trait de stylo près de la tache peut l’influencer.",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Montrer que les résultats valent pour les peaux foncées ou toutes les origines : les données sont insuffisantes.",
  "A second opinion that shows where it looked and says when it is unsure.": "Un second avis qui montre où il a regardé et dit quand il n’est pas sûr.",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Un second avis sur l’échographie du sein, l’IRM cérébrale et les photos de taches cutanées, qui dit quand il n’est pas sûr."
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Un second avis sur l’échographie du sein, l’IRM cérébrale et les photos de taches cutanées, qui dit quand il n’est pas sûr.",
+ "Colon tissue slide": "Lame de tissu du côlon",
+ "Cervix smear": "Frottis cervical",
+ "Tumour seen": "Tumeur visible",
+ "Normal": "Normal",
+ "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "Tissu : une vignette colorée (H&E), vue au grossissement ×20.",
+ "Smear: one field of a liquid-based cytology slide.": "Frottis : un champ d’une lame en milieu liquide.",
+ "Probability of tumour tissue: {chance}": "Probabilité de tissu tumoral : {chance}",
+ "A tile without tumour says nothing about the rest of the slide.": "Une vignette sans tumeur ne dit rien du reste de la lame.",
+ "A normal answer does not replace reading the whole slide.": "Un résultat normal ne remplace pas la lecture de toute la lame.",
+ "This does not look like a stained tissue tile, so no answer is given.": "Cela ne ressemble pas à une vignette de tissu coloré, aucune réponse n’est donc donnée.",
+ "This does not look like a cervix smear, so no answer is given.": "Cela ne ressemble pas à un frottis cervical, aucune réponse n’est donc donnée."
 }

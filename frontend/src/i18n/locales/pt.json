@@ -717,5 +717,16 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "A pele escura quase não foi testada: nove imagens. Uma marca de caneta junto à mancha pode influenciá-lo.",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Mostrar que os resultados valem para pele escura ou para todas as etnias: os dados não bastam.",
  "A second opinion that shows where it looked and says when it is unsure.": "Uma segunda opinião que mostra para onde olhou e diz quando não tem certeza.",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Uma segunda opinião sobre ultrassom de mama, ressonância do cérebro e fotos de manchas da pele, que diz quando não tem certeza."
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Uma segunda opinião sobre ultrassom de mama, ressonância do cérebro e fotos de manchas da pele, que diz quando não tem certeza.",
+ "Colon tissue slide": "Lâmina de tecido do cólon",
+ "Cervix smear": "Esfregaço cervical",
+ "Tumour seen": "Tumor visível",
+ "Normal": "Normal",
+ "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "Tecido: um recorte corado (H&E), visto com ampliação de 20×.",
+ "Smear: one field of a liquid-based cytology slide.": "Esfregaço: um campo de uma lâmina em meio líquido.",
+ "Probability of tumour tissue: {chance}": "Probabilidade de tecido tumoral: {chance}",
+ "A tile without tumour says nothing about the rest of the slide.": "Um recorte sem tumor não diz nada sobre o resto da lâmina.",
+ "A normal answer does not replace reading the whole slide.": "Um resultado normal não substitui a leitura da lâmina inteira.",
+ "This does not look like a stained tissue tile, so no answer is given.": "Isto não parece um recorte de tecido corado, por isso não há resposta.",
+ "This does not look like a cervix smear, so no answer is given.": "Isto não parece um esfregaço cervical, por isso não há resposta."
 }

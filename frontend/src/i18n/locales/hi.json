@@ -717,5 +717,16 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "गहरी त्वचा पर लगभग परीक्षण नहीं हुआ: केवल नौ तस्वीरें। धब्बे के पास पेन का निशान इसे प्रभावित कर सकता है।",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "यह दिखाना कि नतीजे गहरी त्वचा या हर जातीय समूह पर भी सही हैं: इसके लिए आँकड़े बहुत कम हैं।",
  "A second opinion that shows where it looked and says when it is unsure.": "एक दूसरी राय जो दिखाती है कि उसने कहाँ देखा और बताती है कि कब पक्का नहीं है।",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "स्तन अल्ट्रासाउंड, मस्तिष्क MRI और त्वचा के धब्बों की तस्वीरों पर दूसरी राय, जो बताती है कि कब पक्का नहीं है।"
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "स्तन अल्ट्रासाउंड, मस्तिष्क MRI और त्वचा के धब्बों की तस्वीरों पर दूसरी राय, जो बताती है कि कब पक्का नहीं है।",
+ "Colon tissue slide": "बड़ी आँत के ऊतक की स्लाइड",
+ "Cervix smear": "गर्भाशय ग्रीवा स्मीयर",
+ "Tumour seen": "ट्यूमर दिखा",
+ "Normal": "सामान्य",
+ "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "ऊतक: एक रंगा हुआ (H&E) टुकड़ा, 20× आवर्धन पर।",
+ "Smear: one field of a liquid-based cytology slide.": "स्मीयर: तरल-आधारित साइटोलॉजी स्लाइड का एक क्षेत्र।",
+ "Probability of tumour tissue: {chance}": "ट्यूमर ऊतक की संभावना: {chance}",
+ "A tile without tumour says nothing about the rest of the slide.": "बिना ट्यूमर वाला टुकड़ा बाकी स्लाइड के बारे में कुछ नहीं बताता।",
+ "A normal answer does not replace reading the whole slide.": "“सामान्य” उत्तर पूरी स्लाइड पढ़ने की जगह नहीं लेता।",
+ "This does not look like a stained tissue tile, so no answer is given.": "यह रंगे हुए ऊतक का टुकड़ा नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।",
+ "This does not look like a cervix smear, so no answer is given.": "यह गर्भाशय ग्रीवा स्मीयर नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।"
 }
