@@ -748,6 +748,10 @@
  "Not found in these papers": "In diesen Unterlagen nicht gefunden",
  "Reports differ": "Befunde weichen ab",
  "Also written: {values}": "Außerdem angegeben: {values}",
+ "Mammogram": "Mammogramm",
+ "Mammogram: one view of one breast, CC or MLO.": "Mammogramm: eine Aufnahme einer Brust, CC oder MLO.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Ein gutartiges Ergebnis schließt Krebs nicht aus: dichtes Gewebe verdeckt Tumoren, und eine Vorsorgebefundung braucht beide Aufnahmen beider Brüste.",
+ "This does not look like a mammogram, so no answer is given.": "Das sieht nicht nach einem Mammogramm aus, daher gibt es keine Antwort.",
  "It looks like a picture for another check: {check}.": "Es sieht nach einem Bild für eine andere Prüfung aus: {check}.",
  "Use that check": "Diese Prüfung verwenden",
  "Turn away every wrong picture: choose the check that matches the picture you have.": "Jedes falsche Bild abweisen: Wählen Sie die Prüfung, die zu Ihrem Bild passt."

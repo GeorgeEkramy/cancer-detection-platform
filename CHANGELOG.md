@@ -8,8 +8,13 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- Pathology reports with Arabic or Spanish wording are read for type, grade, stage, lymph nodes, margins and
+  receptors. Not measured: no labelled set of such reports is at hand
+  ([#61](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/61)).
 - The patient brief says which facts no paper states and when two reports give different values
   ([#113](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/113)).
+- Code to train a mammography check from a Cairo collection (CDD-CESM); no model of it has been released
+  ([#108](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/108)).
 - A small model names the kind of picture before a check reads it, and a refused picture comes with a button that
   switches to the check it belongs to ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117),
   release `models-4`).

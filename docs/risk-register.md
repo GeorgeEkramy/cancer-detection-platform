@@ -25,7 +25,7 @@ remaining harm is limited.
 | C10 | The patient file misreads a size, lab value, date, stage or marker | Fixed rules on free text and on text read from photographs | The words each value came from; printed range preferred; asterisk on unknown units | Medium |
 | C11 | Two tumours' facts are mixed in the brief | One patient, several cancers | Grouped by organ (`frontend/src/lib/patient/tumours.ts`); a notice | Medium: two cancers in one organ still share a section |
 | C12 | A RECIST response is wrong | Lesions matched by hand; no field for non-target disease; two-per-organ limit not checked | Warnings on the first visit; "judge non-target disease yourself" | Medium |
-| C13 | A report in another language is half read | Pathology rules read English; sizes English and Arabic | Fields shown with their words, so gaps are visible | Medium. [#61](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/61) |
+| C13 | A report in another language is half read | Pathology rules read English, and common Arabic and Spanish wording (unmeasured); sizes English and Arabic | Fields shown with their words, so gaps are visible | Medium. [#61](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/61) |
 | C14 | A warning sign or a button is mistranslated | Ten languages, not reviewed by clinicians who are native speakers | Tests require every string to be translated, which says nothing about quality | Medium. [#64](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/64) |
 | C15 | Compression changes an answer | A picture over 4 MB is sent as JPEG (`frontend/src/lib/api.ts`) | Width and height are kept, so sizes stay true; the model reads a 256 pixel copy | Low; the effect on answers has not been measured |
 

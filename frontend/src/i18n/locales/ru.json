@@ -748,6 +748,10 @@
  "Not found in these papers": "В этих документах не найдено",
  "Reports differ": "Заключения расходятся",
  "Also written: {values}": "Также указано: {values}",
+ "Mammogram": "Маммограмма",
+ "Mammogram: one view of one breast, CC or MLO.": "Маммограмма: одна проекция одной молочной железы, CC или MLO.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Доброкачественный ответ не исключает рак: плотная ткань скрывает опухоли, а для скрининга нужны обе проекции обеих молочных желёз.",
+ "This does not look like a mammogram, so no answer is given.": "Это не похоже на маммограмму, поэтому ответ не даётся.",
  "It looks like a picture for another check: {check}.": "Похоже на снимок для другой проверки: {check}.",
  "Use that check": "Использовать эту проверку",
  "Turn away every wrong picture: choose the check that matches the picture you have.": "Отсеять каждый неподходящий снимок: выберите проверку, соответствующую вашему снимку."

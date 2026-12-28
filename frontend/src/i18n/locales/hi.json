@@ -748,6 +748,10 @@
  "Not found in these papers": "इन कागज़ों में नहीं मिला",
  "Reports differ": "रिपोर्टों में अंतर है",
  "Also written: {values}": "यह भी लिखा है: {values}",
+ "Mammogram": "मैमोग्राम",
+ "Mammogram: one view of one breast, CC or MLO.": "मैमोग्राम: एक स्तन का एक व्यू, CC या MLO।",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "सौम्य उत्तर से कैंसर खारिज नहीं होता: घने स्तन में ट्यूमर छिप जाते हैं, और स्क्रीनिंग पढ़ने के लिए दोनों स्तनों के दोनों व्यू चाहिए।",
+ "This does not look like a mammogram, so no answer is given.": "यह मैमोग्राम जैसा नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।",
  "It looks like a picture for another check: {check}.": "यह किसी दूसरी जाँच की तस्वीर लगती है: {check}।",
  "Use that check": "वह जाँच इस्तेमाल करें",
  "Turn away every wrong picture: choose the check that matches the picture you have.": "हर गलत तस्वीर को लौटा देना: अपनी तस्वीर के अनुरूप जाँच चुनें।"
