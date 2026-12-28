@@ -27,9 +27,11 @@ from sklearn.metrics import roc_auc_score
 
 from earlylight_ml import metrics
 from earlylight_ml.model import Net
+from earlylight_ml.picture import answers, encode
 
 HERE = Path(__file__).parent
 TOO_HOT, COOL_ENOUGH = 85, 75  # degrees Celsius
+FORGET = 0.3  # share of training cases whose answers are hidden, so that a photograph alone still works
 
 
 def log(message: str) -> None:
@@ -78,11 +80,16 @@ def load(task: str, work: Path) -> tuple[dict, list[dict], np.ndarray, np.ndarra
     return config, rows, images, masks, labels
 
 
-def augment(images: torch.Tensor, masks: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+def answers_of(config: dict, rows: list[dict]) -> np.ndarray | None:
+    """One line of numbers per case where the check asks the patient questions, else nothing."""
+    return np.stack([encode(config["answers"], row) for row in rows]) if "answers" in config else None
+
+
+def augment(images: torch.Tensor, masks: torch.Tensor, turn: float = 24) -> tuple[torch.Tensor, torch.Tensor]:
     """Mirror, turn, zoom and shift picture and outline alike; vary the picture's brightness and contrast."""
     n, device = images.shape[0], images.device
     spread = lambda width: (torch.rand(n, device=device) - 0.5) * width  # noqa: E731
-    angle, scale = spread(math.radians(24)), 1 + spread(0.3)
+    angle, scale = spread(math.radians(turn)), 1 + spread(0.3)
     mirror = torch.where(torch.rand(n, device=device) < 0.5, -1.0, 1.0)
     cos, sin = torch.cos(angle) * scale, torch.sin(angle) * scale
     rows = [
@@ -117,13 +124,14 @@ def batch(images, masks, index, device) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 @torch.no_grad()
-def predict(model, images: np.ndarray, masks: np.ndarray, index: np.ndarray, device: str, size: int = 32):
+def predict(model, images, masks, index: np.ndarray, device: str, asked=None, size: int = 32):
     """Class scores and outline overlap, per case."""
     model.eval()
     class_scores, overlaps = [], []
     for start in range(0, len(index), size):
-        x, m = batch(images, masks, index[start : start + size], device)
-        scores, outline = model(x)[:2]
+        part = index[start : start + size]
+        x, m = batch(images, masks, part, device)
+        scores, outline = model(x, *([] if asked is None else [torch.from_numpy(asked[part]).to(device)]))[:2]
         class_scores.append(scores.cpu().numpy())
         found = (outline > 0).cpu().numpy()
         overlaps += [metrics.dice(t > 0.5, f) for t, f in zip(m.cpu().numpy(), found, strict=True)]
@@ -148,8 +156,11 @@ def fit(
     train, val = np.flatnonzero(side == "train"), np.flatnonzero((side == "val") & (labels >= 0))
     # outlines are scored where there is something to outline: two empty ones agreeing would flatter the score
     scored = val[outlined[val] & masks[val].any(axis=(1, 2, 3))]
+    drawing = bool(outlined[train].any())  # some sets have no outlines at all: then only the class is learned
+    asked = answers_of(config, rows)
+    size = 0 if asked is None else asked.shape[1]
 
-    model = Net(len(config["classes"]), pretrained=pretrained).to(device)
+    model = Net(len(config["classes"]), pretrained=pretrained, answers=size).to(device)
     counts = np.bincount(labels[train][labels[train] >= 0], minlength=len(config["classes"]))
     weight = torch.tensor(counts.sum() / (len(counts) * counts), dtype=torch.float32, device=device)
     # Kendall et al. 2018: the two tasks' weights are learned instead of guessed.
@@ -188,8 +199,12 @@ def fit(
         total = 0.0
         for step in range(steps):
             index = order[step * hp["batch"] : (step + 1) * hp["batch"]]
-            x, m = augment(*batch(images, masks, index, device))
-            scores, outline = model(x)[:2]
+            x, m = augment(*batch(images, masks, index, device), turn=hp.get("turn", 24))
+            extra = []
+            if asked is not None:
+                told = torch.from_numpy(asked[index]).to(device)
+                extra = [told * (torch.rand(len(index), 1, device=device) >= FORGET)]
+            scores, outline = model(x, *extra)[:2]
             classify, draw = losses(
                 scores,
                 outline,
@@ -198,7 +213,8 @@ def fit(
                 torch.from_numpy(outlined[index]).to(device),
                 weight,
             )
-            loss = sum(torch.exp(-s) * part + s for s, part in zip(balance, (classify, draw), strict=True))
+            parts = (classify, draw) if drawing else (classify,)
+            loss = sum(torch.exp(-s) * part + s for s, part in zip(balance, parts, strict=False))
             optimiser.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
@@ -207,12 +223,12 @@ def fit(
             total += float(loss.detach())
             if step % 20 == 0:
                 cool_down()
-        scores, overlap = predict(model, images, masks, val, device)
+        scores, overlap = predict(model, images, masks, val, device, asked)
         chances = metrics.softmax(scores)
         # one class against the rest, averaged; with two classes this is the ordinary AUC
         auc = float(np.mean([roc_auc_score(labels[val] == k, p) for k, p in enumerate(chances.T)]))
-        drawn = float(overlap[np.isin(val, scored)].mean())
-        score = (auc + drawn) / 2
+        drawn = float(overlap[np.isin(val, scored)].mean()) if len(scored) else None
+        score = auc if drawn is None else (auc + drawn) / 2
         history.append(
             {
                 "epoch": epoch + 1,
@@ -222,8 +238,8 @@ def fit(
             }
         )
         log(
-            f"epoch {epoch + 1}/{epochs} loss {total / steps:.3f} "
-            f"val AUC {auc:.3f} dice {history[-1]['val_dice']:.3f}"
+            f"epoch {epoch + 1}/{epochs} loss {total / steps:.3f} val AUC {auc:.3f}"
+            + ("" if drawn is None else f" dice {drawn:.3f}")
         )
         if score > best:
             best, waited = score, 0
@@ -254,29 +270,31 @@ class Ensemble(torch.nn.Module):
         super().__init__()
         self.members = torch.nn.ModuleList(members)
 
-    def forward(self, images: torch.Tensor) -> tuple[torch.Tensor, ...]:
-        each = [member(images) for member in self.members]
+    def forward(self, images: torch.Tensor, answers: torch.Tensor | None = None) -> tuple[torch.Tensor, ...]:
+        each = [member(images, answers) for member in self.members]
         scores, outline, heat = (torch.stack([one[i] for one in each]).mean(dim=0) for i in range(3))
         return scores, outline, heat, each[0][3]
 
 
-def export(weights: list[Path], out: Path, size: int, channels: int, classes: int) -> Path:
+def export(weights: list[Path], out: Path, size: int, channels: int, classes: int, asked: int = 0) -> Path:
     members = []
     for path in weights:
-        member = Net(classes, pretrained=False)
+        member = Net(classes, pretrained=False, answers=asked)
         member.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         members.append(member)
     names = ["scores", "outline", "heat", "features"]
+    inputs = ["images", "answers"] if asked else ["images"]
+    example = (torch.zeros(1, channels, size, size), *([torch.zeros(1, asked)] if asked else []))
     target = out / "model.onnx"
     torch.onnx.export(
         Ensemble(members).eval(),
-        (torch.zeros(1, channels, size, size),),
+        example,
         str(target),
         dynamo=False,
         opset_version=17,
-        input_names=["images"],
+        input_names=inputs,
         output_names=names,
-        dynamic_axes={name: {0: "batch"} for name in ["images", *names]},
+        dynamic_axes={name: {0: "batch"} for name in [*inputs, *names]},
     )
     return target
 
@@ -291,14 +309,16 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
     outlined = np.array([r["outlined"] == "True" for r in rows])
 
     classes = config["classes"]
+    asked = answers_of(config, rows)
 
-    def run(index: np.ndarray):
+    def run(index: np.ndarray, told: bool = True):
         class_scores, overlaps = [], []
         for start in range(0, len(index), 16):
             part = index[start : start + 16]
-            scores, outline = session.run(
-                ["scores", "outline"], {"images": images[part].astype(np.float32) / 255}
-            )
+            feed = {"images": images[part].astype(np.float32) / 255}
+            if asked is not None:
+                feed["answers"] = asked[part] * told
+            scores, outline = session.run(["scores", "outline"], feed)
             class_scores.append(scores)
             overlaps += [metrics.dice(masks[i] > 0, o > 0) for i, o in zip(part, outline, strict=True)]
         return np.concatenate(class_scores), np.array(overlaps)
@@ -332,6 +352,19 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
         entry = metrics.report(labels[index], p, classes, q) | {
             "dice": float(overlap[there].mean()) if there.any() else None
         }
+        if asked is not None:  # what the photograph is worth on its own
+            alone = metrics.softmax(run(index, told=False)[0] / heat)
+            entry["without_answers"] = metrics.report(labels[index], alone, classes, q)
+        kinds = [rows[i].get("diagnosis") or "" for i in index]
+        if any(kinds):  # how often each named disease was called harmless
+            said = answers(p, classes, q)
+            entry["by_diagnosis"] = {
+                kind: {
+                    "cases": kinds.count(kind),
+                    "called_harmless": int(sum(said[np.array(kinds) == kind] == classes[0])),
+                }
+                for kind in sorted(set(kinds) - {""})
+            }
         groups = {}
         for key in ("dataset", "birads", "device", "plane"):
             for value in sorted({rows[i].get(key) or "" for i in index} - {""}):
@@ -357,14 +390,19 @@ def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
     count = config["train"].get("members", 1)
     weights = [fit(task, work, out / f"member{k}", epochs, pretrained, seed=k) for k in range(count)]
     shutil.copy(out / "member0" / "history.json", out / "history.json")
-    model = export(weights, out, config["size"], 3 if config["colour"] else 1, len(config["classes"]))
+    asked = len(encode(config["answers"], {})) if "answers" in config else 0
+    model = export(weights, out, config["size"], 3 if config["colour"] else 1, len(config["classes"]), asked)
     result = evaluate(task, work, out)
+    rows = load(task, work)[1]
     meta = {
         "task": task,
         "trained": dt.date.today().isoformat(),
         "classes": config["classes"],
         "safe": config["classes"][0],
         "size": config["size"],
+        "colour": config["colour"],
+        "outlines": any(r["outlined"] == "True" for r in rows),
+        **({"answers": config["answers"]} if asked else {}),
         "members": count,
         "temperature": result["temperature"],
         "thresholds": result["thresholds"],

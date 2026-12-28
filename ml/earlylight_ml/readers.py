@@ -92,7 +92,42 @@ def pmram(archive: zipfile.ZipFile) -> Iterator[Sample]:
             )
 
 
+# PAD-UFES-20's six diagnoses as what a doctor does next. Actinic keratosis can turn into cancer.
+PAD_LABELS = {"NEV": "benign", "SEK": "benign", "ACK": "precancer"}
+PAD_LABELS |= dict.fromkeys(("BCC", "SCC", "MEL"), "malignant")
+# What was asked of every patient. Smoking, history, sex and size are left blank for harmless spots only:
+# a model given them would learn that a blank means harmless.
+PAD_ASKED = ("age", "region", "itch", "grew", "hurt", "changed", "bleed", "elevation")
+
+
+def pad_ufes(archive: zipfile.ZipFile) -> Iterator[Sample]:
+    """Phone photographs with the patient's answers."""
+    found = {name.rsplit("/", 1)[-1]: name for name in archive.namelist()}
+    for row in rows(archive, "metadata.csv"):
+        yield Sample(
+            patient=f"pad-ufes:{row['patient_id']}",
+            label=PAD_LABELS[row["diagnostic"]],
+            image=found[row["img_id"]],
+            extra={"diagnosis": row["diagnostic"], **{name: row[name] for name in PAD_ASKED}},
+        )
+
+
+def isic2024(archive: zipfile.ZipFile, harmless: int = 1500) -> Iterator[Sample]:
+    """Small crops from a 3D body scanner, a different camera: every malignant one and an even sample of the
+    harmless ones. Only used to test."""
+    names = {name.rsplit("/", 1)[-1]: name for name in archive.namelist()}
+    table = rows(archive, "ISIC_2024_Permissive_Training_GroundTruth.csv")
+    cancer = [r["isic_id"] for r in table if float(r["malignant"]) == 1]
+    others = [r["isic_id"] for r in table if float(r["malignant"]) == 0]
+    others = others[:: max(1, len(others) // harmless)][:harmless]
+    for label, group in (("malignant", cancer), ("benign", others)):
+        for name in group:
+            yield Sample(patient=f"isic:{name}", label=label, image=names[f"{name}.jpg"])
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
+    "pad-ufes-20": pad_ufes,
+    "isic2024-permissive": isic2024,
     "bus-bra": bus_bra,
     "busi": busi,
     "bus-uclm": bus_uclm,
@@ -102,30 +137,34 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
 
 
 class Folder:
-    """A set published as loose files, read the way a zip is."""
+    """A downloaded set read as if it were one zip: its loose files and whatever its zips hold."""
 
     def __init__(self, root: Path):
         self.root = root
+        self.zips = [zipfile.ZipFile(path) for path in sorted(root.rglob("*.zip"))]
+        self.inside = {name: z for z in self.zips for name in z.namelist() if not name.endswith("/")}
 
     def __enter__(self) -> Folder:
         return self
 
     def __exit__(self, *_: object) -> None:
-        return None
+        for z in self.zips:
+            z.close()
 
     def namelist(self) -> list[str]:
-        return [p.relative_to(self.root).as_posix() for p in self.root.rglob("*") if p.is_file()]
+        loose = [p for p in self.root.rglob("*") if p.is_file() and p.suffix != ".zip"]
+        return [p.relative_to(self.root).as_posix() for p in loose] + list(self.inside)
 
     def read(self, name: str) -> bytes:
-        return (self.root / name).read_bytes()
+        z = self.inside.get(name)
+        return z.read(name) if z else (self.root / name).read_bytes()
 
 
-def open_set(data: Path, dataset: str) -> zipfile.ZipFile | Folder:
+def open_set(data: Path, dataset: str) -> Folder:
     """A downloaded dataset. source.json is written last, so its absence means the download did not finish."""
     folder = data / dataset
     if not (folder / "source.json").exists():
         raise FileNotFoundError(
             f"{dataset} is not downloaded: python -m earlylight_ml.fetch --data {data} {dataset}"
         )
-    archives = sorted(folder.glob("*.zip"))
-    return zipfile.ZipFile(archives[0]) if archives else Folder(folder)
+    return Folder(folder)
