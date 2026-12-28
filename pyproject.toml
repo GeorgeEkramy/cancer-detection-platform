@@ -15,6 +15,7 @@ dependencies = []
 data = ["numpy>=2.3", "pillow>=11", "scikit-learn>=1.7"]
 train = [
     "cancer-detection-platform[data]",
+    "matplotlib>=3.9",
     "onnx>=1.20",
     "onnxruntime>=1.24",
     "pandas>=2.3",

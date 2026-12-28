@@ -1,0 +1,77 @@
+# Model card: breast ultrasound
+
+## What it does
+
+Given one B-mode breast ultrasound picture it returns the probability that the lesion is malignant, an answer
+(`benign`, `malignant` or `unsure`), the lesion's outline, and a map of what pushed the answer.
+
+**For:** a second opinion for a clinician who is already looking at the picture.
+**Not for:** screening people without symptoms, deciding against a biopsy, or use by patients on their own. It has
+no regulatory approval.
+
+## Model
+
+Three EfficientNet-B0 encoders (ImageNet weights to start), each with a classification head and an outline decoder,
+trained from different random seeds and averaged into one 50 MB ONNX file. Grey pictures at 256 × 256, fitted
+without stretching. The two tasks' weights are learned (Kendall et al., 2018).
+
+Probabilities are softened by one temperature, and `unsure` comes from split conformal prediction with one threshold
+per class, set to leave out a true class about 5% of the time. Both are fitted on the validation patients.
+
+## Data
+
+| Set | Pictures | Country | Role |
+|---|---:|---|---|
+| BUS-BRA | 1,875 (1,064 patients) | Brazil | Training, validation, test |
+| BUSI | 780 (no patient numbers) | Egypt | Training, validation, test |
+| BUS-UCLM | 683, of which 264 have a lesion | Spain | Outside test only |
+
+All CC BY 4.0. A patient's pictures, and near copies of a picture, are all on one side of the split. Eight pictures
+whose near copies carry a different label were set aside. Training: 1,891 pictures; validation: 359; test: 360 with
+a lesion.
+
+## Results
+
+Measured on the exported file.
+
+| | Unseen patients | Unseen hospital |
+|---|---|---|
+| Cases (malignant) | 360 (117) | 264 (90) |
+| AUC | 0.926 | 0.909 |
+| Average precision | 0.863 | 0.847 |
+| Cancers found at 95% specificity | 62% | 62% |
+| Answered "not sure" | 26% | 30% |
+| Cancers called benign | 4.3% | 6.7% |
+| Benign called malignant | 8.6% | 6.9% |
+| Accuracy when it does answer | 90.3% | 90.3% |
+| Brier score (lower is better) | 0.108 | 0.117 |
+| Calibration error (lower is better) | 0.056 | 0.060 |
+| Outline overlap (Dice) | 0.861 | 0.719 |
+
+![ROC, calibration, decision curve and learning curve](breast-results.png)
+
+The decision curve shows more net benefit than biopsying everyone at every threshold from about 5% upwards. At
+thresholds below that, biopsy everyone.
+
+### By group (unseen patients)
+
+| Group | Cases (malignant) | AUC | Cancers called benign | Not sure |
+|---|---|---:|---:|---:|
+| Brazil (BUS-BRA) | 288 (88) | 0.913 | 4.5% | 26% |
+| Egypt (BUSI) | 72 (29) | 0.967 | 3.4% | 25% |
+| BI-RADS 3 "probably benign" | 81 (7) | 0.743 | **28.6%** | 30% |
+| BI-RADS 4 "suspicious" | 105 (55) | 0.857 | 3.6% | 30% |
+
+The sets do not record age or ethnicity, so fairness across them **could not be measured**.
+
+## Limits
+
+- **It is weakest where it would matter most.** Among lesions radiologists rated "probably benign", 2 of 7 cancers
+  were called benign. A benign answer must not be used to cancel follow-up.
+- **Outlines are clearly worse on a new hospital** (0.72 against 0.86). Check the outline before using a diameter.
+- **Slightly optimistic thresholds.** The validation patients chose the best epoch and then set the thresholds, so
+  the 5% promise is a little generous: test cancers were called benign 4.3% of the time here, but 6.7% at the other
+  hospital.
+- **Only the kinds of picture seen.** Three countries, a handful of scanners. Colour Doppler, elastography and
+  handheld probes were not measured.
+- **BUSI gives no patient numbers**, so two different views of one Egyptian patient could be on both sides.

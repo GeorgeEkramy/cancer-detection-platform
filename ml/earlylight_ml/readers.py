@@ -1,4 +1,4 @@
-"""One reader per dataset: what each image is, whose it is and where its outline is. Nothing is unpacked."""
+"""One reader per dataset: what each image is, whose it is and where its outline is. Zips stay zipped."""
 
 from __future__ import annotations
 
@@ -9,6 +9,9 @@ import zipfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+
+import numpy as np
+from PIL import Image
 
 
 @dataclass(frozen=True)
@@ -44,13 +47,51 @@ def busi(archive: zipfile.ZipFile) -> Iterator[Sample]:
             yield Sample(patient=f"busi:{found[2]}", label=found[1], image=name, masks=masks)
 
 
-READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {"bus-bra": bus_bra, "busi": busi}
+def bus_uclm(archive: zipfile.ZipFile) -> Iterator[Sample]:
+    """No table: the colour of the outline is the diagnosis (red malignant, green benign, black none)."""
+    for name in sorted(archive.namelist()):
+        if not re.fullmatch(r"BUS-UCLM/images/[^/]+\.png", name):
+            continue
+        mask = name.replace("/images/", "/masks/")
+        with Image.open(io.BytesIO(archive.read(mask))) as image:
+            red, green, _ = np.moveaxis(np.asarray(image.convert("RGB")) > 127, -1, 0)
+        label = "malignant" if (red & ~green).any() else "benign" if green.any() else "normal"
+        patient = Path(name).stem.rsplit("_", 1)[0]
+        yield Sample(patient=f"bus-uclm:{patient}", label=label, image=name, masks=(mask,))
 
 
-def archive_of(data: Path, dataset: str) -> Path:
-    found = sorted((data / dataset).glob("*.zip"))
-    if not found or not (data / dataset / "source.json").exists():
+READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
+    "bus-bra": bus_bra,
+    "busi": busi,
+    "bus-uclm": bus_uclm,
+}
+
+
+class Folder:
+    """A set published as loose files, read the way a zip is."""
+
+    def __init__(self, root: Path):
+        self.root = root
+
+    def __enter__(self) -> Folder:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+    def namelist(self) -> list[str]:
+        return [p.relative_to(self.root).as_posix() for p in self.root.rglob("*") if p.is_file()]
+
+    def read(self, name: str) -> bytes:
+        return (self.root / name).read_bytes()
+
+
+def open_set(data: Path, dataset: str) -> zipfile.ZipFile | Folder:
+    """A downloaded dataset. source.json is written last, so its absence means the download did not finish."""
+    folder = data / dataset
+    if not (folder / "source.json").exists():
         raise FileNotFoundError(
             f"{dataset} is not downloaded: python -m earlylight_ml.fetch --data {data} {dataset}"
         )
-    return found[0]
+    archives = sorted(folder.glob("*.zip"))
+    return zipfile.ZipFile(archives[0]) if archives else Folder(folder)
