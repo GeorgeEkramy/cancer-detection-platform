@@ -1,0 +1,52 @@
+// @vitest-environment node
+import dicomParser from "dicom-parser";
+import { describe, expect, it } from "vitest";
+import { group, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
+import { ascii, dicom } from "./dicom-file";
+
+const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
+
+describe("DICOM folders", () => {
+  it("reads what a scan is, and says which files are not scans", async () => {
+    expect(await readScan(dicom())).toMatchObject({ date: "2026-01-05", modality: "MR", region: "HEAD", description: "T1 axial", centre: "North Centre" });
+    expect(await readScan(new File(["\x89PNG a screenshot"], "shot.png"))).toMatchObject({ why: "not_dicom" });
+    const broken = new File([new Uint8Array([...new Array(128).fill(0), ...ascii("DICM"), 1, 2, 3])], "cut.dcm");
+    expect(await readScan(broken)).toMatchObject({ why: "unreadable" });
+  });
+
+  it("writes over the patient's details, also private and nested ones, and nothing else", async () => {
+    const original = dicom();
+    const before = await bytes(original);
+    const after = await bytes(await withoutDetails(original));
+
+    expect(after).toHaveLength(before.length);
+    const text = new TextDecoder("latin1").decode(after);
+    for (const secret of ["Doe", "Jane", "Nested", "SECRET", "19700101", "North Centre"]) expect(text).not.toContain(secret);
+    const data = dicomParser.parseDicom(after);
+    expect([data.string("x00080020"), data.string("x00080060"), data.string("x0020000e")]).toEqual(["20260105", "MR", "1.2.3"]);
+    expect([...after.slice(-4)]).toEqual([1, 2, 3, 4]);
+    expect(await bytes(original)).toEqual(before); // the file chosen is not changed
+  });
+
+  it("sorts series by date and names the copies without the old file names", async () => {
+    const files = [dicom("Jane_Doe_2.dcm", "20260301"), dicom("Jane_Doe_1.dcm"), dicom("Jane_Doe_3.dcm")];
+    const groups = group((await Promise.all(files.map(readScan))) as Scan[]);
+
+    expect(groups.map((g) => [g.date, g.files.length])).toEqual([["2026-01-05", 2], ["2026-03-01", 1]]);
+    expect(sortedPaths(groups).map((p) => p.path)).toEqual([
+      "2026-01-05/MR/HEAD/series-1/0001.dcm",
+      "2026-01-05/MR/HEAD/series-1/0002.dcm",
+      "2026-03-01/MR/HEAD/series-2/0001.dcm",
+    ]);
+  });
+
+  it("packs a zip whose checksums are right", async () => {
+    const packed = await bytes(await zip([{ path: "a/1.dcm", data: new Blob(["first"]) }, { path: "a/2.dcm", data: new Blob(["second"]) }]));
+    const view = new DataView(packed.buffer);
+
+    expect(view.getUint32(0, true)).toBe(0x04034b50);
+    expect(view.getUint32(14, true)).toBe(0x9271ee57); // CRC-32 of "first", as zlib gives it
+    expect(view.getUint16(packed.length - 22 + 10, true)).toBe(2); // files in the index
+    expect(view.getUint32(view.getUint32(packed.length - 6, true), true)).toBe(0x02014b50); // the index is where the end says
+  });
+});

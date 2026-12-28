@@ -14,6 +14,7 @@ const PatientFile = lazy(() => import("./pages/PatientFile"));
 const Survival = lazy(() => import("./pages/Survival"));
 const Cancers = lazy(() => import("./pages/Cancers"));
 const Signs = lazy(() => import("./pages/Signs"));
+const ScanFolders = lazy(() => import("./pages/ScanFolders"));
 const Api = lazy(() => import("./pages/Api"));
 const About = lazy(() => import("./pages/About"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -37,6 +38,7 @@ export default function App() {
           ))}
           <Route path="worklist" element={account(<Worklist />)} />
           <Route path="patient-file" element={<PatientFile />} />
+          <Route path="scan-folders" element={<ScanFolders />} />
           <Route path="survival" element={account(<Survival />)} />
           <Route path="cancers" element={<Cancers />} />
           <Route path="signs" element={<Signs />} />
