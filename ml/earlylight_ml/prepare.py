@@ -20,7 +20,8 @@ import numpy as np
 from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold
 
-from earlylight_ml.readers import READERS, Sample, archive_of
+from earlylight_ml.picture import letterbox
+from earlylight_ml.readers import READERS, Sample, open_set
 
 HERE = Path(__file__).parent
 # Differing bits of 256: up to ALIKE, two pictures stay on the same side of the split; up to SAME they are one
@@ -35,17 +36,6 @@ def fingerprint(image: Image.Image) -> np.ndarray:
     """A difference hash: which of two neighbouring patches is brighter, on a 16 by 16 grid."""
     small = np.asarray(image.convert("L").resize((17, 16), Image.Resampling.BILINEAR), dtype=np.int16)
     return np.packbits(small[:, 1:] > small[:, :-1])
-
-
-def letterbox(image: Image.Image, size: int, resample: Image.Resampling) -> Image.Image:
-    """Fit into a square without stretching: a lesion's shape is part of what tells benign from malignant."""
-    scale = size / max(image.size)
-    resized = image.resize(
-        (max(1, round(image.width * scale)), max(1, round(image.height * scale))), resample
-    )
-    canvas = Image.new(image.mode, (size, size))
-    canvas.paste(resized, ((size - resized.width) // 2, (size - resized.height) // 2))
-    return canvas
 
 
 def groups_of(patients: list[str], prints: np.ndarray) -> np.ndarray:
@@ -100,7 +90,8 @@ def read(archive: zipfile.ZipFile, name: str, mode: str) -> Image.Image:
 def outline(archive: zipfile.ZipFile, sample: Sample, size: tuple[int, int]) -> Image.Image:
     joined = np.zeros(size[::-1], dtype=bool)
     for name in sample.masks:
-        joined |= np.asarray(read(archive, name, "L").resize(size, Image.Resampling.NEAREST)) > 127
+        colours = np.asarray(read(archive, name, "RGB").resize(size, Image.Resampling.NEAREST))
+        joined |= colours.max(axis=2) > 127
     return Image.fromarray(joined.astype(np.uint8) * 255)
 
 
@@ -115,7 +106,7 @@ def prepare(task: str, data: Path, out: Path) -> dict:
 
     table, images, masks, prints = [], [], [], []
     for dataset in config["datasets"]:
-        with zipfile.ZipFile(archive_of(data, dataset)) as archive:
+        with open_set(data, dataset) as archive:
             for sample in READERS[dataset](archive):
                 image = read(archive, sample.image, mode)
                 prints.append(fingerprint(image))

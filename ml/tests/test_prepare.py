@@ -84,12 +84,22 @@ def test_prepare_reads_an_archive_without_unpacking_it(tmp_path, monkeypatch):
             add(archive, f"BUSBRA/Masks/mask_{i}.png", Image.new("L", (120, 90), 0))
         archive.writestr("BUSBRA/bus_data.csv", "\n".join(lines))
 
+    loose = data / "bus-uclm" / "BUS-UCLM"
+    (loose / "images").mkdir(parents=True)
+    (loose / "masks").mkdir()
+    (data / "bus-uclm" / "source.json").write_text("{}")
+    for i, colour in enumerate([(255, 0, 0), (0, 255, 0), (0, 0, 0)]):
+        picture(200 + i).save(loose / "images" / f"AAAA_00{i}.png")
+        Image.new("RGB", (120, 90), colour).save(loose / "masks" / f"AAAA_00{i}.png")
+
     summary = prepare("breast", data, tmp_path / "work")
 
-    assert summary["images"] == 24 and summary["groups"] == 18
+    assert summary["images"] == 27 and summary["groups"] == 19  # the Spanish patient is one group
+    assert summary["counts"]["outside"] == {"malignant": 1, "benign": 1, "normal": 1}
     images = np.load(tmp_path / "work" / "breast" / "images.npy")
     masks = np.unpackbits(np.load(tmp_path / "work" / "breast" / "masks.npy"), axis=-1)
-    assert images.shape == (24, 256, 256) and masks.shape == (24, 256, 256)
+    assert images.shape == (27, 256, 256) and masks.shape == (27, 256, 256)
+    assert [bool(m.any()) for m in masks[-3:]] == [True, True, False]  # red and green outlines both count
     assert not (data / "busi" / "Dataset_BUSI_with_GT").exists()
     with pytest.raises(FileNotFoundError, match="not downloaded"):
         (data / "busi" / "source.json").unlink()

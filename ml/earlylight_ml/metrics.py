@@ -8,6 +8,8 @@ from __future__ import annotations
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
+from earlylight_ml.picture import answers
+
 
 def sensitivity_at_specificity(truth: np.ndarray, p: np.ndarray, specificity: float = 0.95) -> float:
     """The share of cancers found when no more than 1 - specificity of healthy cases are called cancer."""
@@ -48,13 +50,6 @@ def thresholds(truth: np.ndarray, p: np.ndarray, miss: float = 0.05) -> dict[str
         rank = int(np.ceil((len(own) + 1) * (1 - miss)))
         out[name] = float(own[rank - 1]) if rank <= len(own) else 1.0
     return out
-
-
-def answers(p: np.ndarray, q: dict[str, float]) -> np.ndarray:
-    """ "malignant", "benign" or "unsure" (both possible, or neither: a case unlike anything seen)."""
-    malignant = 1 - p <= q["malignant"]
-    benign = p <= q["benign"]
-    return np.where(malignant & ~benign, "malignant", np.where(benign & ~malignant, "benign", "unsure"))
 
 
 def net_benefit(truth: np.ndarray, p: np.ndarray, at: float) -> dict[str, float]:
