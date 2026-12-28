@@ -14,6 +14,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A thyroid ultrasound model was trained and is **not** released: on a second collection it calls 38% of cancers
+  benign. [Model card](docs/model-card-thyroid.md), and `earlylight_ml.elsewhere` to score a model on another
+  collection ([#131](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/131)).
 - The kind-of-picture model is scored on thyroid ultrasound, liver ultrasound and mammograms from places it never
   learnt from; the strays it stopped before, it stops there too
   ([#121](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/121)).

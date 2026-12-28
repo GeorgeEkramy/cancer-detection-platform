@@ -24,7 +24,8 @@ approved it. These documents say what it is for, where data goes, what has been 
 - [Survival estimates](model-card-survival.md)
 - [Kind of picture](model-card-kinds.md), which keeps each check to its own pictures
 
-No cervix, thyroid or mammography model is released.
+No cervix, thyroid or mammography model is released. A [thyroid ultrasound model](model-card-thyroid.md) was trained
+and held back: it does not work on pictures from elsewhere.
 
 ## Elsewhere in the repository
 
