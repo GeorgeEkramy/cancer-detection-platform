@@ -204,8 +204,9 @@ against, beside what the registry records:
 | Grade | 81% | 91.0% |
 | Overall stage | 6% | 79.4% |
 
-A pathology report rarely states the overall stage, which is why it is seldom found. The reader is for English reports,
-and the doctor confirms every field.
+A pathology report rarely states the overall stage, which is why it is seldom found. The scores are for English
+reports. Common Arabic and Spanish wording is read too, but **not measured**: no labelled set of such reports is at
+hand. The doctor confirms every field.
 
 ## Which cancers
 
