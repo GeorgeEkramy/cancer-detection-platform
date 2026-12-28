@@ -11,9 +11,9 @@ import { Action, text } from "./Action";
 import { Badge, Bar, Card, Field, Warning } from "./ui";
 
 // What a reassuring answer does not mean, for each check.
-export function Finding({ task, result, reading, onUse }: { task: string; result: Analysis; reading: string; onUse: (task: string) => void }) {
+export function Finding({ task, result, reading, mm, onUse }: { task: string; result: Analysis; reading: string; mm?: number | null; onUse: (task: string) => void }) {
   const { session } = useAuth();
-  const [spacing, setSpacing] = useState(""); // millimetres per pixel, from the scanner
+  const [spacing, setSpacing] = useState(mm ? String(Number(mm.toFixed(4))) : ""); // millimetres per pixel, from the scanner
   const [kept, setKept] = useState<Case | null>(null);
   const { answer, probability, probabilities, lesion } = result;
   if (answer === "other_kind") {

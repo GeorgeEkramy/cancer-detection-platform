@@ -8,6 +8,7 @@ import { ScanView } from "../components/ScanView";
 import { Button, Card, cx, ErrorNote, Loading, PageHeader, Select } from "../components/ui";
 import { msg, t } from "../i18n";
 import { analyse, get } from "../lib/api";
+import { asPng, looksDicom, openPicture } from "../lib/dicom";
 import { AppError } from "../lib/errors";
 import { ANSWERS, CHECKS, CHECK_WORDS, classesOf } from "../lib/labels";
 import type { Models } from "../lib/types";
@@ -28,7 +29,8 @@ export default function Check() {
   const [chosen, setChosen] = useState("breast");
   const task = installed.includes(chosen) ? chosen : (installed[0] ?? chosen);
   // `credit` is set for an example picture: whose it is stays with it, whichever check reads it.
-  const [picture, setPicture] = useState<{ file: Blob; url: string; credit: string | null } | null>(null);
+  // `scan` is set for a picture taken out of a DICOM file: `mm` to a pixel, where the file says.
+  const [picture, setPicture] = useState<{ file: Blob; url: string; credit: string | null; scan: { mm: number | null } | null } | null>(null);
   const [reading, setReading] = useState("");
   const [patient, setPatient] = useState<PatientAnswers>({});
   const [problem, setProblem] = useState<unknown>(null);
@@ -39,12 +41,25 @@ export default function Check() {
   });
   const asked = models.data?.[task]?.answers;
 
-  function take(file: Blob | undefined, credit: string | null = null) {
-    if (!file) return;
+  /** The picture of a DICOM file, made here: the file and what it says about the patient stay on this device. */
+  async function open(file: Blob) {
+    const shot = await openPicture(file);
+    return shot && { png: await asPng(shot), mm: shot.mm };
+  }
+
+  async function take(chosenFile: Blob | undefined, credit: string | null = null) {
+    if (!chosenFile) return;
     setProblem(null);
+    let file = chosenFile;
+    let scan: { mm: number | null } | null = null;
+    if (!KINDS.includes(file.type) && (await looksDicom(file))) {
+      const opened = await open(file).catch(() => null);
+      if (!opened) return setProblem(new AppError(msg("This DICOM file’s picture is in a form that cannot be opened here. Export it as PNG or JPEG.")));
+      [file, scan] = [opened.png, { mm: opened.mm }];
+    }
     if (!KINDS.includes(file.type)) return setProblem(new AppError(msg("Send a PNG or JPEG picture.")));
     if (file.size > MOST_BYTES) return setProblem(new AppError(msg("The file is too large. Choose a smaller one."), {}, 413));
-    setPicture({ file, url: URL.createObjectURL(file), credit });
+    setPicture({ file, url: URL.createObjectURL(file), credit, scan });
     setReading("");
     if (picture) setPatient({}); // a second picture may be of another patient
     check.reset();
@@ -53,7 +68,7 @@ export default function Check() {
   useEffect(() => () => void (picture && URL.revokeObjectURL(picture.url)), [picture]);
   // A screenshot from the picture viewer can be pasted straight in.
   useEffect(() => {
-    const paste = (event: ClipboardEvent) => take([...(event.clipboardData?.files ?? [])][0]);
+    const paste = (event: ClipboardEvent) => void take([...(event.clipboardData?.files ?? [])][0]);
     window.addEventListener("paste", paste);
     return () => window.removeEventListener("paste", paste);
   }); // listens afresh each time, so that it always sees the current state
@@ -62,7 +77,7 @@ export default function Check() {
     try {
       const response = await fetch(EXAMPLES[task]!.file);
       if (!response.ok) throw new Error();
-      take(await response.blob(), EXAMPLES[task]!.credit);
+      await take(await response.blob(), EXAMPLES[task]!.credit);
     } catch {
       setProblem(new AppError(msg("The example could not be loaded. Choose a picture of your own."), {}, 0));
     }
@@ -71,7 +86,7 @@ export default function Check() {
   const drop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
-    take(event.dataTransfer.files[0]);
+    void take(event.dataTransfer.files[0]);
   };
 
   if (models.isPending) return <Loading />;
@@ -126,9 +141,10 @@ export default function Check() {
               ) : (
                 <div className="py-8">
                   <ImageUp aria-hidden className="mx-auto size-10 text-ink-soft" />
-                  <p className="mt-2 text-sm">{t("Drop a PNG or JPEG here, paste a screenshot, or choose a file.")}</p>
+                  <p className="mt-2 text-sm">{t("Drop a PNG, JPEG or DICOM file here, paste a screenshot, or choose a file.")}</p>
                 </div>
               )}
+              {picture?.scan && <p className="mt-2 text-xs text-ink-soft">{t("Only the picture is sent, none of the file’s details. Look for a name in it before you check.")}</p>}
               {picture?.credit && <p className="mt-2 text-xs text-ink-soft">{/* isolated, so an English credit keeps its order in right-to-left text */}
                   {t("Example picture: {source}", { source: `\u2068${picture.credit}\u2069` })}</p>}
             </div>
@@ -152,12 +168,12 @@ export default function Check() {
               <input
                 ref={input}
                 type="file"
-                accept={KINDS.join(",")}
+                accept={[...KINDS, ".dcm", "application/dicom"].join(",")}
                 className="hidden"
                 tabIndex={-1}
                 aria-label={t("Choose a picture")}
                 onChange={(event) => {
-                  take(event.target.files?.[0]);
+                  void take(event.target.files?.[0]);
                   event.target.value = ""; // the same file can be chosen again
                 }}
               />
@@ -180,6 +196,7 @@ export default function Check() {
               task={check.variables!.task}
               result={check.data}
               reading={reading}
+              mm={picture?.scan?.mm}
               onUse={(name) => {
                 setChosen(name); // the picture stays; only the check that reads it changes
                 setReading("");

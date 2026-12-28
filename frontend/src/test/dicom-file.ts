@@ -4,7 +4,7 @@ const u16 = (n: number) => [n & 255, (n >> 8) & 255];
 const u32 = (n: number) => [...u16(n & 0xffff), ...u16(n >>> 16)];
 
 /** One element in explicit little endian, padded to an even length as the standard asks. */
-function element(tag: string, vr: string, value: string | number[]) {
+export function element(tag: string, vr: string, value: string | number[]) {
   const bytes = typeof value === "string" ? ascii(value) : [...value];
   if (bytes.length % 2) bytes.push(vr === "UI" ? 0 : 32);
   const long = ["OB", "OW", "SQ", "UN"].includes(vr);
@@ -16,8 +16,14 @@ const item = (bytes: number[]) => [...u16(0xfffe), ...u16(0xe000), ...u32(bytes.
 const COMPRESSED = [...u16(0x7fe0), ...u16(0x0010), ...ascii("OB"), 0, 0, ...u32(0xffffffff), ...item([]), ...item([1, 2, 3, 4]), ...u16(0xfffe), ...u16(0xe0dd), ...u32(0)];
 
 /** A 2 by 2 grey picture of 8 bits, stored as it is unless `compressed`. */
-export function dicom(name = "scan.dcm", date = "20260105", modality = "MR", burned = "", compressed = false) {
-  return build(name, date, modality, burned, compressed ? COMPRESSED : element("7fe00010", "OW", [1, 2, 3, 4]), "1.2.840.10008.1.2.1", element("00280002", "US", u16(1)));
+export function dicom(name = "scan.dcm", date = "20260105", modality = "MR", burned = "", compressed = false, extra: number[] = []) {
+  return build(name, date, modality, burned, compressed ? COMPRESSED : element("7fe00010", "OW", [1, 2, 3, 4]), "1.2.840.10008.1.2.1", [...element("00280002", "US", u16(1)), ...extra]);
+}
+
+/** An ultrasound's own scale: each pixel `centimetres` wide, in the file's list of picture regions. */
+export function region(centimetres: number) {
+  const width = [...new Uint8Array(new Float64Array([centimetres]).buffer)];
+  return element("00186011", "SQ", item([...element("00186024", "US", u16(3)), ...element("0018602c", "FD", width)]));
 }
 
 /** The same file holding a colour picture in ordinary JPEG (the bytes stand in for one), with a field after it. */

@@ -1,8 +1,8 @@
 // @vitest-environment node
 import dicomParser from "dicom-parser";
 import { describe, expect, it } from "vitest";
-import { group, preview, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
-import { ascii, dicom, jpegDicom } from "./dicom-file";
+import { group, looksDicom, openPicture, preview, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
+import { ascii, dicom, element, jpegDicom, region } from "./dicom-file";
 
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 
@@ -91,5 +91,18 @@ it("blacks out a picture stored as colour JPEG, and keeps what stands after the 
   expect((await preview(jpegDicom(), 0.2, paint))?.width).toBe(1);
   const failing = () => Promise.reject(new Error("not a JPEG"));
   expect((await withoutDetails(jpegDicom(), 0.2, failing)).covered).toBe(false);
+});
+
+it("opens a file's picture for checking, with its scale where the file gives one", async () => {
+  expect(await looksDicom(dicom("IM0001"))).toBe(true);
+  expect(await looksDicom(new File(["\x89PNG"], "a.png"))).toBe(false);
+  const plain = (await openPicture(dicom()))!;
+  expect([plain.width, plain.height, plain.mm]).toEqual([2, 2, null]);
+  expect([...plain.rgba.filter((_, i) => i % 4 === 0)]).toEqual([0, 85, 170, 255]); // darkest to brightest
+  const windowed = [...element("00281050", "DS", "2"), ...element("00281051", "DS", "2"), ...element("00280030", "DS", "0.5\\0.5")];
+  const shot = (await openPicture(dicom("m.dcm", "20260105", "MR", "", false, windowed)))!;
+  expect([shot.mm, ...shot.rgba.filter((_, i) => i % 4 === 0)]).toEqual([0.5, 0, 128, 255, 255]);
+  expect((await openPicture(dicom("u.dcm", "20260105", "US", "", false, region(0.02))))!.mm).toBeCloseTo(0.2);
+  expect(await openPicture(dicom("c.dcm", "20260105", "US", "", true))).toBeNull(); // compressed some other way
 });
 
