@@ -82,6 +82,11 @@ apart is brightness, which another scanner may not share.
 - T1-weighted pictures only. T2, FLAIR, diffusion and CT were not measured.
 - Ages, sexes and scanners are not recorded, so fairness **could not be measured**.
 
+## Damaged pictures
+
+Cancers called benign stay at 2% or less under every kind of damage tried. Heavy damage is mostly refused.
+[All kinds of damage](robustness.md).
+
 ## Wrong pictures
 
 A [kind-of-picture model](model-card-kinds.md) runs first and turns away other kinds of picture. It exists mainly because this check's own refusal let

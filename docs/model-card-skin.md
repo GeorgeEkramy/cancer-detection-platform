@@ -104,6 +104,12 @@ other camera the model knows hardly more than colour does.
 - **One country, one clinical programme.** Mostly older people with fair skin in Brazil.
 - **Slightly optimistic thresholds.** The validation patients chose the best epoch and then set the thresholds.
 
+## Damaged pictures
+
+Saving as JPEG at quality 30 raises cancers called benign from 2% to 5% on unseen patients. With the other camera
+the gate turns away 18% of pictures even undamaged, and more when they are darker, brighter or compressed.
+[All kinds of damage](robustness.md).
+
 ## Wrong pictures
 
 A [kind-of-picture model](model-card-kinds.md) runs first and turns away pictures that are not skin photographs.

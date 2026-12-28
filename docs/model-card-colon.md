@@ -68,6 +68,12 @@ method. A slide stained and scanned elsewhere is a harder test that has **not be
 - Normal mucosa, polyps, other tumour types of the colon and other organs were not tested as separate questions.
 - Age, sex and skin colour are not recorded, so fairness **could not be measured**.
 
+## Damaged pictures
+
+On the second collection, JPEG at quality 30 raises cancers called benign from 2% to 6%. Brighter slides are nearly
+all refused.
+[All kinds of damage](robustness.md).
+
 ## Wrong pictures
 
 A [kind-of-picture model](model-card-kinds.md) runs first and turns away pictures that are not stained slides.

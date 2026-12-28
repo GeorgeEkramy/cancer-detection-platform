@@ -102,6 +102,12 @@ noise.
   handheld probes were not measured.
 - **BUSI gives no patient numbers**, so two different views of one Egyptian patient could be on both sides.
 
+## Damaged pictures
+
+At the unseen hospital, a 1 pixel blur raises cancers called benign from 7% to **20%**, and only 8% of those
+pictures are refused. Saving as JPEG at quality 30 raises it to 12% there and from 4% to 10% on unseen patients.
+[All kinds of damage](robustness.md).
+
 ## Wrong pictures
 
 A [kind-of-picture model](model-card-kinds.md) runs first and turns away other kinds of picture. It exists mainly because this check's own refusal let
