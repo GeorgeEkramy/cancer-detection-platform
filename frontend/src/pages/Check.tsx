@@ -9,7 +9,7 @@ import { Button, Card, cx, ErrorNote, Loading, PageHeader, Select } from "../com
 import { msg, t } from "../i18n";
 import { analyse, get } from "../lib/api";
 import { AppError } from "../lib/errors";
-import { ANSWERS, CHECKS, classesOf } from "../lib/labels";
+import { ANSWERS, CHECKS, CHECK_WORDS, classesOf } from "../lib/labels";
 import type { Models } from "../lib/types";
 
 const KINDS = ["image/png", "image/jpeg"];
@@ -19,12 +19,6 @@ const EXAMPLES: Record<string, { file: string; credit: string }> = {
   breast: { file: "/examples/breast.png", credit: "BUSI (Al-Dhabyani et al., 2020), CC BY 4.0" },
   brain: { file: "/examples/brain.jpg", credit: "BRISC 2025, CC BY 4.0" },
   skin: { file: "/examples/skin.jpg", credit: "PAD-UFES-20 (Pacheco et al., 2020), CC BY 4.0" },
-};
-// What makes a good picture, for each check.
-const PICTURE: Record<string, string> = {
-  breast: msg("Ultrasound: the grey-scale picture of one lesion."),
-  brain: msg("MRI: one slice."),
-  skin: msg("Skin: one spot, close up, sharp and in good light."),
 };
 
 export default function Check() {
@@ -184,7 +178,7 @@ export default function Check() {
               <ul className="list-disc space-y-2 ps-5 text-sm">
                 <li>{t("Remove the patient's name from the picture: crop any text burnt into the corners.")}</li>
                 <li>{t("The picture is sent to the server, read, and forgotten. It is never stored.")}</li>
-                <li>{t(PICTURE[task] ?? msg("One clear picture of one finding."))}</li>
+                <li>{t(CHECK_WORDS[task]?.picture ?? msg("One clear picture of one finding."))}</li>
                 <li>{t("It was tested on a few hospitals only. Yours may differ.")}</li>
               </ul>
             </Card>

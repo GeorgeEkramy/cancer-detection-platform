@@ -717,5 +717,16 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "Dunklere Haut ist kaum getestet: neun Testbilder. Ein Stiftstrich neben dem Fleck kann die Antwort beeinflussen.",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "Zeigen, dass die Ergebnisse für dunklere Haut oder jede Herkunft gelten: Dafür reichen die Daten nicht.",
  "A second opinion that shows where it looked and says when it is unsure.": "Eine zweite Meinung, die zeigt, wohin sie geschaut hat, und sagt, wenn sie unsicher ist.",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Eine zweite Meinung zu Brustultraschall, Hirn-MRT und Fotos von Hautflecken, die sagt, wenn sie unsicher ist."
+ "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "Eine zweite Meinung zu Brustultraschall, Hirn-MRT und Fotos von Hautflecken, die sagt, wenn sie unsicher ist.",
+ "Colon tissue slide": "Dickdarm-Gewebeschnitt",
+ "Cervix smear": "Zervixabstrich",
+ "Tumour seen": "Tumor zu sehen",
+ "Normal": "Unauffällig",
+ "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "Gewebe: ein gefärbter (H&E) Ausschnitt bei 20-facher Vergrößerung.",
+ "Smear: one field of a liquid-based cytology slide.": "Abstrich: ein Gesichtsfeld eines Dünnschichtpräparats.",
+ "Probability of tumour tissue: {chance}": "Wahrscheinlichkeit für Tumorgewebe: {chance}",
+ "A tile without tumour says nothing about the rest of the slide.": "Ein Ausschnitt ohne Tumor sagt nichts über den Rest des Schnitts aus.",
+ "A normal answer does not replace reading the whole slide.": "Ein unauffälliges Ergebnis ersetzt nicht die Beurteilung des ganzen Präparats.",
+ "This does not look like a stained tissue tile, so no answer is given.": "Das sieht nicht nach einem gefärbten Gewebeausschnitt aus, daher gibt es keine Antwort.",
+ "This does not look like a cervix smear, so no answer is given.": "Das sieht nicht nach einem Zervixabstrich aus, daher gibt es keine Antwort."
 }

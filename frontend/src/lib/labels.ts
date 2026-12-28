@@ -8,10 +8,53 @@ export const TASKS = Object.keys(tasks) as Task[];
 /** The answers of a check, the harmless one first. */
 export const classesOf = (task: string): string[] => tasks[task as Task]?.classes ?? [];
 
-export const CHECKS: Record<string, string> = { breast: msg("Breast ultrasound"), brain: msg("Brain MRI"), skin: msg("Skin spot photo") };
+/**
+ * Everything that has to be said about a check: its name, what a good picture is, what the probability is of, what a
+ * harmless answer does not rule out, and why a picture is refused. A new check is one entry; a test fails until it has one.
+ */
+export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "limit" | "wrong", string>> = {
+  breast: {
+    name: msg("Breast ultrasound"),
+    picture: msg("Ultrasound: the grey-scale picture of one lesion."),
+    of: msg("Probability of malignancy: {chance}"),
+    limit: msg("A benign answer is no reason to skip follow-up or a biopsy that is otherwise indicated. Among lesions rated BI-RADS 3, it called 2 of 7 cancers benign."),
+    wrong: msg("This does not look like a breast ultrasound picture, so no answer is given."),
+  },
+  brain: {
+    name: msg("Brain MRI"),
+    picture: msg("MRI: one slice."),
+    of: msg("Probability of a tumour: {chance}"),
+    limit: msg("One slice without a tumour does not rule one out elsewhere in the brain. The model only knows glioma, meningioma and pituitary tumours."),
+    wrong: msg("This does not look like a brain MRI slice, so no answer is given."),
+  },
+  skin: {
+    name: msg("Skin spot photo"),
+    picture: msg("Skin: one spot, close up, sharp and in good light."),
+    of: msg("Probability of cancer or precancer: {chance}"),
+    limit: msg("A benign answer does not rule out cancer. A spot that grows, bleeds, changes or does not heal needs a doctor to look at it."),
+    wrong: msg("This does not look like a photograph of a skin spot, so no answer is given."),
+  },
+  colon: {
+    name: msg("Colon tissue slide"),
+    picture: msg("Tissue: one stained (H&E) tile, as seen at 20× magnification."),
+    of: msg("Probability of tumour tissue: {chance}"),
+    limit: msg("A tile without tumour says nothing about the rest of the slide."),
+    wrong: msg("This does not look like a stained tissue tile, so no answer is given."),
+  },
+  cervix: {
+    name: msg("Cervix smear"),
+    picture: msg("Smear: one field of a liquid-based cytology slide."),
+    of: msg("Probability of cancer or precancer: {chance}"),
+    limit: msg("A normal answer does not replace reading the whole slide."),
+    wrong: msg("This does not look like a cervix smear, so no answer is given."),
+  },
+};
+export const CHECKS: Record<string, string> = Object.fromEntries(Object.entries(CHECK_WORDS).map(([task, words]) => [task, words.name]));
 
 export const ANSWERS: Record<string, string> = {
   benign: msg("Benign"),
+  normal: msg("Normal"),
+  tumor: msg("Tumour seen"),
   malignant: msg("Malignant"),
   precancer: msg("Precancer"),
   no_tumor: msg("No tumour seen"),
