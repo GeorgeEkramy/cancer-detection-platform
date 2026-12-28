@@ -88,7 +88,7 @@ Reporting items for AI in medical imaging (Tejani et al., *Radiology: Artificial
 | 32 | Evaluation on internal data | Done | Model cards |
 | 33 | Testing on external data | Partly | Good for breast (one hospital), weak for brain |
 | 34 | Trial registration | Missing | Not a trial yet |
-| 35 | Numbers included and excluded | Partly | Counts given, no flow diagram; reasons for exclusion not counted one by one |
+| 35 | Numbers included and excluded | Partly | Counts and flow diagrams in the [wiki](../wiki/Data-and-splits.md#where-each-released-checks-pictures-went); reasons for exclusion not counted one by one |
 | 36 | Demographics of each part | Missing | The data records no age or ethnicity |
 | 37, 38 | Results with uncertainty and precision | Done | Model cards, with 95% intervals, ROC and calibration curves |
 | 39 | Failure analysis | Partly | BI-RADS 3 weakness found; no case review |
