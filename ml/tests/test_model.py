@@ -12,7 +12,7 @@ from earlylight_ml.train import augment, losses  # noqa: E402
 def test_one_pass_gives_a_class_an_outline_and_a_heat_map():
     scores, outline, heat, features = Net(2, pretrained=False).eval()(torch.zeros(2, 1, 256, 256))
     assert scores.shape == (2, 2) and outline.shape == (2, 1, 256, 256) and heat.shape == (2, 2, 8, 8)
-    assert features.shape == (2, 1280)
+    assert features.shape == (2, 80)  # mean and spread of 40 channels
 
 
 def test_outline_moves_with_the_picture():

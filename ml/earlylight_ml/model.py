@@ -10,6 +10,8 @@ from torchvision.models import EfficientNet_B0_Weights, efficientnet_b0
 
 # efficientnet_b0 stage number: its channels, at 1/4, 1/8, 1/16 and 1/32 of the picture's size
 STAGES = {2: 24, 3: 40, 5: 112, 8: 1280}
+# The stage whose texture statistics tell one kind of picture from another (see gate.py).
+TEXTURE = 3
 
 
 class Net(nn.Module):
@@ -27,15 +29,14 @@ class Net(nn.Module):
         self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
 
     def forward(self, images: torch.Tensor) -> tuple[torch.Tensor, ...]:
-        """images: (N, 1 or 3, H, W) in 0..1. Returns class scores, outline, heat maps and features."""
+        """images: (N, 1 or 3, H, W) in 0..1. Returns class scores, outline, heat maps and texture."""
         x = (images.expand(-1, 3, -1, -1) - self.mean) / self.std
         maps = {}
         for number, stage in enumerate(self.encoder):
             x = stage(x)
             if number in STAGES:
                 maps[number] = x
-        features = x.mean(dim=(2, 3))
-        scores = self.head(self.dropout(features))
+        scores = self.head(self.dropout(x.mean(dim=(2, 3))))
         joined = None
         for number in sorted(STAGES, reverse=True):  # from coarse to fine
             here = self.lateral[str(number)](maps[number])
@@ -46,4 +47,7 @@ class Net(nn.Module):
             self.outline(joined), size=images.shape[-2:], mode="bilinear", align_corners=False
         )
         heat = F.conv2d(x, self.head.weight[:, :, None, None])  # class activation map
-        return scores, outline, heat, features
+        middle = maps[TEXTURE]
+        mean = middle.mean(dim=(2, 3))
+        spread = ((middle - mean[:, :, None, None]) ** 2).mean(dim=(2, 3)).clamp_min(1e-12).sqrt()
+        return scores, outline, heat, torch.cat([mean, spread], dim=1)
