@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cancer-detection-platform"
-version = "1.1.0"
+version = "1.2.0"
 description = "EarlyLight: cancer decision support from images, records and the patient's file"
 readme = "README.md"
 license = "MIT"

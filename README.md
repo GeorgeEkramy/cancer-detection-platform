@@ -433,7 +433,8 @@ Work is tracked in [milestones](../../milestones), [issues](../../issues) and th
 |---|---|---|
 | v1.0.0 | Live app with the first picture checks, patient file, survival outlook | Released |
 | v1.1.0 | DICOM on the check page, whole-screen captures, a kind-of-picture guard, names blacked out in scans | Released |
-| v1.2 | More cancer checks: cervix, thyroid, mammogram. Trained and held back until they hold elsewhere | In progress |
+| v1.2.0 | 95% intervals and figures for every released check, reference standard, BibTeX, wiki | Released |
+| Ongoing | More cancer checks: cervix, thyroid, mammogram, lymph node. Held back until they hold elsewhere | In progress |
 | v1.3 | Clinical workflow: tumour-board pages, more report languages | In progress |
 | v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
 
