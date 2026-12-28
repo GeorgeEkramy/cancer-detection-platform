@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   pull_request:
     paths: ["frontend/**", "backend/app/middleware.py", "deploy/*.py", "deploy/models.json", ".github/workflows/a11y.yml"]
+  push: # so that the README's badge says how main stands
+    branches: [main]
+    paths: ["frontend/**", "backend/app/middleware.py", "deploy/*.py", "deploy/models.json", ".github/workflows/a11y.yml"]
 
 permissions:
   contents: read
