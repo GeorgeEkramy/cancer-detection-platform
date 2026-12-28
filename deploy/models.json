@@ -1,0 +1,41 @@
+{
+ "release": "models-1",
+ "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-1/",
+ "files": {
+  "breast/model.onnx": {
+   "asset": "breast-model.onnx",
+   "bytes": 49728676,
+   "sha256": "448e66a436b42c8be17b2dd272f97cec1d63e549ee536183411d9ccdbdf9b59d"
+  },
+  "breast/meta.json": {
+   "asset": "breast-meta.json",
+   "bytes": 7006,
+   "sha256": "5adeb6373aef99c6213fd296379f354efda730fc7cc31226048ff90e3809f75e"
+  },
+  "breast/gate.npz": {
+   "asset": "breast-gate.npz",
+   "bytes": 6510,
+   "sha256": "a8dc28a55cca7d696ab6c008f1fe0fd4ad07b65e3154af0760d0b100952524f3"
+  },
+  "brain/model.onnx": {
+   "asset": "brain-model.onnx",
+   "bytes": 49790152,
+   "sha256": "57ff37a81d69941b0dc7a00b657b634110eb3b030adc9e396c64a3a736c49163"
+  },
+  "brain/meta.json": {
+   "asset": "brain-meta.json",
+   "bytes": 8668,
+   "sha256": "6d72046430ec7a166f36fdb0f3902837643913333ecfe63b58714171bd7c4e3f"
+  },
+  "brain/gate.npz": {
+   "asset": "brain-gate.npz",
+   "bytes": 6510,
+   "sha256": "2b95f3ffa602fa69ed437ecaebf22cbec6e17de551e274f7096b2745242d76f6"
+  },
+  "survival/survival.json": {
+   "asset": "survival.json",
+   "bytes": 465834,
+   "sha256": "e3bbf6b04a6a345ffe18a8f1e8c968f7dceac7765fb6fe20116d4bcca9d2ac1d"
+  }
+ }
+}

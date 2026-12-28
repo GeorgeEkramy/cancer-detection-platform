@@ -58,7 +58,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install bandit==1.9.4
-      - run: bandit -r ml/earlylight_ml backend/app
+      - run: bandit -r ml/earlylight_ml backend/app deploy
 
   audit:
     name: Dependency audit
