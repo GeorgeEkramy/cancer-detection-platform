@@ -52,3 +52,15 @@ def test_what_is_built_loads_and_judges(tmp_path):
     assert set(chances) == {"brain-mri", "colon-slide"} and sum(chances.values()) == pytest.approx(1)
     refused, looks_like = kinds.judge("brain", Image.new("L", (100, 60), 20))
     assert isinstance(refused, bool) and looks_like in {"brain", "colon"}
+
+
+def test_a_check_added_after_the_kinds_were_learnt_reads_the_group_it_is_told():
+    meta = {
+        "groups": {"colon-slide": "slide", "brain-mri": "scan"},
+        "checks": {"colon-slide": "colon"},
+        "reads": {"lymph": "slide"},
+        "floor": 0.2,
+    }
+    kinds = Kinds(meta, session=None)
+    assert not kinds.refuses("lymph", {"colon-slide": 0.9, "brain-mri": 0.1})
+    assert kinds.refuses("lymph", {"colon-slide": 0.1, "brain-mri": 0.9})

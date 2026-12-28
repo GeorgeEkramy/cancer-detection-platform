@@ -90,6 +90,8 @@ class Kinds:
         """Not likely enough to be of the check's group of kinds, or clearly a kind the check is fooled by."""
         groups = self.meta["groups"]
         own = {groups[kind] for kind, check in self.meta["checks"].items() if check == task}
+        if told := self.meta.get("reads", {}).get(task):  # a check added after this model learnt its kinds
+            own.add(told)
         if not own:  # a check this model was never told about: nothing to say
             return False
         veto = self.meta.get("veto", {}).get(task, {})

@@ -55,6 +55,13 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
     limit: msg("A tile without tumour says nothing about the rest of the slide."),
     wrong: msg("This does not look like a stained tissue tile, so no answer is given."),
   },
+  lymph: {
+    name: msg("Lymph node tissue"),
+    picture: msg("Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification)."),
+    of: msg("Probability of tumour tissue: {chance}"),
+    limit: msg("A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed."),
+    wrong: msg("This does not look like a stained tissue tile, so no answer is given."),
+  },
   cervix: {
     name: msg("Cervix smear"),
     picture: msg("Smear: one field of a liquid-based cytology slide."),

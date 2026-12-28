@@ -765,5 +765,8 @@
  "Unseen pictures": "صور لم يرها",
  "Drop a PNG, JPEG or DICOM file here, paste a screenshot, or choose a file.": "أسقط هنا ملف PNG أو JPEG أو DICOM، أو الصق لقطة شاشة، أو اختر ملفًا.",
  "This DICOM file’s picture is in a form that cannot be opened here. Export it as PNG or JPEG.": "صورة ملف DICOM هذا بصيغة لا يمكن فتحها هنا. صدّرها بصيغة PNG أو JPEG.",
- "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "تُرسل الصورة وحدها دون أي من بيانات الملف. ابحث فيها عن اسم قبل الفحص."
+ "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "تُرسل الصورة وحدها دون أي من بيانات الملف. ابحث فيها عن اسم قبل الفحص.",
+ "Lymph node tissue": "نسيج العقدة اللمفية",
+ "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "العقدة اللمفية: قطعة واحدة مصبوغة (H&E) بعرض نحو 0.09 مم (96 بكسل بتكبير 10×).",
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "خلوّ القطعة من الورم لا يقول شيئًا عن بقية العقدة. وقد تفوت بسهولة بؤرة صغيرة في مكان آخر من الشريحة."
 }

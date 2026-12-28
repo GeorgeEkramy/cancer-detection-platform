@@ -765,5 +765,8 @@
  "Unseen pictures": "未见过的图片",
  "Drop a PNG, JPEG or DICOM file here, paste a screenshot, or choose a file.": "将 PNG、JPEG 或 DICOM 文件拖到此处，粘贴截图，或选择文件。",
  "This DICOM file’s picture is in a form that cannot be opened here. Export it as PNG or JPEG.": "此 DICOM 文件中的图像格式无法在此打开。请导出为 PNG 或 JPEG。",
- "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "只发送图像，不发送文件中的任何信息。检查前请确认图像中没有姓名。"
+ "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "只发送图像，不发送文件中的任何信息。检查前请确认图像中没有姓名。",
+ "Lymph node tissue": "淋巴结组织",
+ "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "淋巴结：一张约 0.09 毫米宽的染色（H&E）图块（10 倍放大下 96 像素）。",
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "一个图块没有肿瘤，并不能说明淋巴结其余部分的情况。切片其他位置的小病灶很容易被漏掉。"
 }
