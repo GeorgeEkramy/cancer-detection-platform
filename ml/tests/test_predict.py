@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from earlylight_ml.picture import Frame, diameters, largest_region, letterbox
+from earlylight_ml.picture import Frame, diameters, largest_region, letterbox, scan_box
 from earlylight_ml.predict import Kinds, Model, grey
 
 META = {
@@ -35,6 +35,15 @@ def test_answer_is_in_the_pictures_own_pixels():
     assert result["outline"].size == result["heat"].size == (640, 320)
     assert result["lesion"]["long"] == pytest.approx(345, abs=15)  # 32 by 16 model pixels, ten times larger
     assert result["lesion"]["short"] < result["lesion"]["long"]
+
+
+def test_the_scan_is_found_on_a_screen_and_an_ordinary_picture_is_left_alone():
+    screen = Image.new("L", (800, 500))
+    screen.paste(120, (100, 50, 500, 450))
+    ImageDraw.Draw(screen).text((600, 100), "Gn 46  D 4.0", fill=230)  # settings beside the scan
+    assert scan_box(screen) == pytest.approx((100, 50, 500, 450), abs=6)
+    assert scan_box(Image.new("L", (400, 300), 90)) is None  # all scan already
+    assert scan_box(Image.new("L", (400, 300))) is None  # nothing at all
 
 
 def test_a_close_call_is_unsure():

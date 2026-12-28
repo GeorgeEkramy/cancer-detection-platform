@@ -105,3 +105,21 @@ tiles, and also 0.3% of real test scans and 0.4% of the other hospital's.
 
 The threshold sits between the real validation pictures and the nearest of these wrong kinds, so the 300 of 300 is
 partly by construction. Other kinds of wrong picture (chest X-rays, photographs of documents) were not tried.
+
+## Whole screen captures
+
+An upload is often a capture of the scanner's whole screen, with the scan in only part of it. The app reads the
+picture whole first; if that is refused, it cuts out the largest bright area and reads that. Measured on the 360 test
+pictures put on a made-up screen (settings text, a grey bar, a ruler; the scan about half of it):
+
+| | Whole screen only | With the second look |
+|---|---:|---:|
+| Refused | 41% | 0% |
+| Answered "not sure" | 18% | 32% |
+| Right when it answers | 94% | 92% |
+| Cancers called benign | 2.6% | 2.6% |
+
+The same 360 pictures as published get the same answers as before, and none of 100 each of brain MRI, colon tissue
+and mammogram pictures is accepted, with or without the second look. The screen is a drawing: captures from real
+scanners have not been measured. Reproduce with
+`python -m earlylight_ml.screens --data data/raw --work data/work --models artifacts`.

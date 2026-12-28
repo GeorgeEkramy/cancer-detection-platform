@@ -8,6 +8,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- The breast check no longer refuses captures of a whole scanner screen: a refused picture gets a second look
+  with the scan cut out of it. On made-up screens, refusals went from 41% to none.
 - Under load the API stays well inside its memory limit, and quick requests no longer wait behind pictures: idle model
   threads do not spin, and each process works on two pictures at a time
   ([#127](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/127)).

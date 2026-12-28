@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import ceil
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 def letterbox(image: Image.Image, size: int, resample: Image.Resampling) -> Image.Image:
@@ -153,6 +154,43 @@ def largest_region(mask: np.ndarray) -> np.ndarray:
             best = np.zeros_like(mask)
             best[tuple(np.array(patch).T)] = True
     return best
+
+
+# A scanner's screen puts menus, a grey bar and a ruler around the scan. Below SCREEN_DARK is background; a
+# picture whose scan already covers SCREEN_SHARE of it is left alone.
+SCREEN_DARK, SCREEN_SHARE = 20, 0.75
+
+
+def scan_box(picture: Image.Image) -> tuple[int, int, int, int] | None:
+    """(left, top, right, bottom) of the scan on a whole screen; None if there is nothing to cut."""
+    small = picture.convert("L")
+    small.thumbnail((192, 192))
+    bright = small.point(lambda value: 255 if value > SCREEN_DARK else 0)
+    opened = bright.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))  # no more text
+    rows, columns = np.nonzero(largest_region(np.asarray(opened) > 0))
+    if not rows.size:
+        return None
+    across, down = picture.width / small.width, picture.height / small.height
+    left, top = int(columns.min() * across), int(rows.min() * down)
+    right = min(picture.width, ceil((columns.max() + 1) * across))
+    bottom = min(picture.height, ceil((rows.max() + 1) * down))
+    if (right - left) * (bottom - top) >= SCREEN_SHARE * picture.width * picture.height:
+        return None
+    return left, top, right, bottom
+
+
+def placed(found: dict, box: tuple[int, int, int, int], size: tuple[int, int]) -> dict:
+    """A check's answer about the part of a picture inside `box`, drawn back onto the whole picture."""
+    found = dict(found)
+    for name in ("outline", "heat"):
+        if found[name] is not None:
+            whole = Image.new(found[name].mode, size)
+            whole.paste(found[name], box[:2])
+            found[name] = whole
+    if found["lesion"]:
+        ends = [[x + box[0], y + box[1]] for x, y in found["lesion"]["ends"]]
+        found["lesion"] = found["lesion"] | {"ends": ends}
+    return found
 
 
 def diameters(region: np.ndarray) -> dict:

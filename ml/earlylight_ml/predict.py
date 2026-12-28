@@ -24,6 +24,8 @@ from earlylight_ml.picture import (
     erase_marks,
     largest_region,
     letterbox,
+    placed,
+    scan_box,
     softmax,
 )
 
@@ -32,6 +34,7 @@ SMALLEST = 0.001  # an outlined region under this share of the picture is noise,
 # Chroma (largest channel minus smallest) that even the most colourful 1% of a scan's pixels stay under. The
 # least colourful skin photograph in training reaches 13; scans and X-rays saved as colour files read 0.
 GREY = 6
+ON_SCREENS = ("breast",)  # ultrasound: often uploaded as a capture of the scanner's whole screen
 REFUSED = {
     "answer": "other_kind",
     "probability": None,
@@ -158,3 +161,27 @@ class Model:
             "outline": Image.fromarray(np.uint8(region) * 255) if found else None,
             "heat": frame.back(warmth.resize((frame.size, frame.size), Image.Resampling.BILINEAR)),
         }
+
+
+def read(
+    model: Model,
+    picture: Image.Image,
+    given: dict | None = None,
+    kinds: Kinds | None = None,
+    task: str = "",
+) -> tuple[dict, str | None]:
+    """The check's answer, and which check the picture looks to be for. With `kinds`, another kind of picture
+    never reaches the check. A refused screen capture gets a second look with the scan cut out of it."""
+
+    def ask(shown: Image.Image) -> tuple[dict, str | None]:
+        refused, other = kinds.judge(task, shown) if kinds else (False, None)
+        if refused:
+            return dict(REFUSED), other
+        return (model.answer(shown) if given is None else model.answer(shown, given)), other
+
+    found, other = ask(picture)
+    if found["answer"] == "other_kind" and task in ON_SCREENS and (box := scan_box(picture)):
+        again = ask(picture.crop(box))[0]
+        if again["answer"] != "other_kind":
+            found = placed(again, box, picture.size)
+    return found, other

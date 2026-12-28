@@ -7,7 +7,7 @@ import io
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from earlylight_ml.predict import REFUSED, Kinds, Model
+from earlylight_ml.predict import Kinds, Model, read
 
 from ..core.errors import InvalidInputError
 
@@ -55,13 +55,10 @@ def analyse(
     task: str = "",
 ) -> dict:
     """The check's answer. With `kinds`, a picture of another kind never reaches the check, and a
-    refused picture comes with the check it looks to be for."""
+    refused picture comes with the check it looks to be for. A refused screen capture gets a second
+    look with the scan cut out of it."""
     picture = read_picture(body, content_type)
-    refused, other = kinds.judge(task, picture) if kinds else (False, None)
-    if refused:
-        result = dict(REFUSED)
-    else:
-        result = model.answer(picture) if given is None else model.answer(picture, given)
+    result, other = read(model, picture, given, kinds, task)
     if result["answer"] == "other_kind" and other != task:
         result["looks_like"] = other
     return result | {
