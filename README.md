@@ -160,6 +160,11 @@ One H&E-stained tile about 0.07 mm across: tumour or not. [Model card](docs/mode
 assembled by the same research group with its colours evened out, so it is **not another laboratory**, and even there
 18% of tiles were refused as the wrong kind of picture. [Why](docs/model-card-colon.md#the-second-set-is-not-another-laboratory).
 
+### Thyroid ultrasound: trained, not released
+
+AUC 0.958 on its publisher's test pictures, 0.755 on a second collection, where it called 38% of cancers benign. A
+check like that is not offered. [Model card](docs/model-card-thyroid.md).
+
 ### Would a larger model do better?
 
 Two large models trained on other pictures were tried as they are: a logistic regression on their frozen features,
@@ -226,7 +231,7 @@ data exists for only some. The app says which is which for every type.
 | Male reproductive and urinary | 10 | Later: kidney | Prostate, testis, bladder, kidney |
 | Blood, bone marrow and lymph | 16 | Later: leukaemia cells | AML, DLBCL |
 | Head and neck | 10 | Later: mouth | Head and neck squamous cell |
-| Endocrine | 7 | None | Thyroid, adrenal |
+| Endocrine | 7 | None ([thyroid ultrasound held back](docs/model-card-thyroid.md)) | Thyroid, adrenal |
 | Bone, soft tissue and eye | 9 | None | Sarcoma, uveal melanoma |
 
 ## How it is built

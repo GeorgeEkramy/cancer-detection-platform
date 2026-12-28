@@ -211,3 +211,11 @@ def test_mammograms_take_their_answer_from_the_published_sheet(tmp_path):
     with Folder(tmp_path / "cdd-cesm") as folder:
         found = list(READERS["cdd-cesm"](folder))
     assert [(s.patient, s.label) for s in found] == [("cdd-cesm:1", "malignant"), ("cdd-cesm:1", "benign")]
+
+
+def test_a_second_thyroid_collection_is_labelled_by_its_folder(tmp_path):
+    for folder in ("benign thyroid lesions", "papillary thyroid carcinoma"):
+        (tmp_path / folder).mkdir()
+        Image.new("L", (8, 8)).save(tmp_path / folder / "1.jpg")
+    with Folder(tmp_path) as archive:
+        assert [sample.label for sample in READERS["thyroid-ptc-us"](archive)] == ["benign", "malignant"]
