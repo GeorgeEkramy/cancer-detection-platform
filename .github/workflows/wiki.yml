@@ -1,0 +1,45 @@
+name: Wiki
+
+# The wiki's pages live in wiki/ so that they are reviewed like code. This copies them to the wiki tab.
+
+on:
+  push:
+    branches: [main]
+    paths: [wiki/**, .github/workflows/wiki.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write # the wiki is a repository of its own, written with the same permission
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish wiki/
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Copy the pages to the wiki
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth##* }"
+          wiki="https://github.com/${GITHUB_REPOSITORY}.wiki.git"
+          if ! git -c "http.extraheader=$auth" clone --quiet "$wiki" published; then
+            echo "::notice::The wiki has no first page yet. In the Wiki tab press 'Create the first page' and save, then run this workflow again."
+            exit 0
+          fi
+          rsync --archive --delete --exclude .git wiki/ published/
+          # links are written Page.md so that they work in the repository; the wiki wants them without .md
+          sed -i -E 's/\]\(([A-Za-z0-9_-]+)\.md(#[^)]*)?\)/](\1\2)/g' published/*.md
+          cd published
+          git add --all
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Publish wiki/ from ${GITHUB_SHA}"
+          git -c "http.extraheader=$auth" push --quiet
