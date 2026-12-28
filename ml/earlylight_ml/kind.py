@@ -199,25 +199,32 @@ def build(data: Path, work: Path, out: Path, setup: dict, count: int, pretrained
     return meta
 
 
-def together(data: Path, work: Path, out: Path, artifacts: Path, setup: dict, count: int) -> dict:
-    """What matters in use: the share of each set each installed check answers, without and with this."""
+def together(
+    data: Path, work: Path, out: Path, artifacts: Path, setup: dict, count: int, only: set[str] | None = None
+) -> dict:
+    """What matters in use: the share of each set each installed check answers, without and with this.
+
+    `only` names collections, to score the model on them without going through all the others."""
     router = Kinds.load(out)
     models = {p.parent.name: Model.load(p.parent) for p in sorted(artifacts.glob("*/model.onnx"))}
     said = {}
     for kind, spec in setup["kinds"].items():
         sources = [(s, "held-out") for s in spec["learn"]] + [(s, "outside") for s in spec.get("outside", [])]
         for source, split in sources:
+            if only and source not in only:
+                continue
             # as they are: the checks must see what a person would upload, not this model's small copy
             found = list(pictures(data, work, source, split, count, size=None))
             row = {}
+            named = [max(c := router.chances(p), key=c.__getitem__) for p in found]
+            right = float(np.mean([router.meta["groups"][name] == spec["group"] for name in named]))
             for task, model in models.items():
                 answered = [model.answer(p, {})["answer"] != "other_kind" for p in found]
                 kept = [a and not router.judge(task, p)[0] for a, p in zip(answered, found, strict=True)]
                 row[task] = {"alone": float(np.mean(answered)), "with": float(np.mean(kept))}
             said[f"{kind}/{'held-out' if split == 'held-out' else source.removeprefix('skin:')}"] = row
-            print(
-                source, split, {t: f"{v['alone']:.0%} -> {v['with']:.0%}" for t, v in row.items()}, flush=True
-            )
+            shares = {t: f"{v['alone']:.0%} -> {v['with']:.0%}" for t, v in row.items()}
+            print(source, split, f"n={len(found)} group {right:.1%}", shares, flush=True)
     return said
 
 
@@ -228,8 +235,16 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--models", type=Path, help="installed checks, to measure both refusals together")
     parser.add_argument("--count", type=int, default=400, help="pictures taken from each collection")
+    parser.add_argument(
+        "--only", nargs="+", help="score the model already in --out on these collections; learn nothing"
+    )
     args = parser.parse_args()
     setup = json.loads((HERE / "kinds.json").read_text(encoding="utf-8"))
+    if args.only:
+        if not args.models:
+            parser.error("--only needs --models")
+        together(args.data, args.work, args.out, args.models, setup, args.count, set(args.only))
+        return
     meta = build(args.data, args.work, args.out, setup, args.count)
     for name, row in meta["measured"].items():
         let = " ".join(f"{task}={share:.0%}" for task, share in row["let_through"].items())

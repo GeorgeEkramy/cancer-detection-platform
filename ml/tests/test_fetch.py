@@ -1,9 +1,12 @@
 import json
 
+import numpy as np
 import pytest
+from PIL import Image
+from scipy.io import savemat
 
 from earlylight_ml import fetch
-from earlylight_ml.fetch import ALLOWED, HOSTS, REGISTRY, File, download, licence_code
+from earlylight_ml.fetch import ALLOWED, HOSTS, REGISTRY, File, download, from_matlab, licence_code
 
 
 @pytest.mark.parametrize(
@@ -75,3 +78,13 @@ def test_figshare_names_its_licence_without_a_version(monkeypatch, address, code
     assert licence_code(label) == code
     assert credit["authors"] == ["A. Author"]
     assert files == [File("set.zip", "https://example.invalid/f", "md5:ab")]
+
+
+def test_scans_in_a_matlab_file_become_pictures(tmp_path):
+    patient = np.zeros(1, dtype=[("id", "O"), ("images", "O")])
+    patient[0] = (3, np.stack([np.full((4, 6), shade, np.uint8) for shade in (10, 200)]))
+    savemat(tmp_path / "scans.mat", {"data": patient})
+    from_matlab(tmp_path / "scans.mat")
+    with Image.open(tmp_path / "p03-1.png") as second:
+        assert second.size == (6, 4) and second.getpixel((0, 0)) == 200
+    assert (tmp_path / "p03-0.png").is_file()
