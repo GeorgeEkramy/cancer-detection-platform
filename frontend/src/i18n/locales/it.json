@@ -450,7 +450,6 @@
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "Le immagini vengono lette e dimenticate. Si conservano solo le risposte che salvi, con le tue etichette.",
  "A second opinion that says when it is unsure": "Un secondo parere che dice quando non è sicuro",
  "Lab results and scan sizes from each visit, side by side. Read on this device: nothing is sent or kept.": "Esami e misure di ogni visita, affiancati. Letti su questo dispositivo: nulla viene inviato o conservato.",
- "Show an example": "Mostra un esempio",
  "Visit {number}": "Visita {number}",
  "Remove this visit": "Togli questa visita",
  "Scan report or lab slip": "Referto radiologico o foglio di esami",
@@ -700,5 +699,18 @@
  "Thymus": "Timo",
  "Lung lining (pleura)": "Rivestimento del polmone (pleura)",
  "Bone": "Osso",
- "Soft tissue": "Tessuti molli"
+ "Soft tissue": "Tessuti molli",
+ "Try a made-up patient": "Provi un paziente inventato",
+ "One click fills the file with papers written for this page.": "Un clic riempie la cartella con documenti scritti per questa pagina.",
+ "This is a made-up patient, written to try the page. Nothing here is about a real person.": "Questo è un paziente inventato per provare la pagina. Nulla qui riguarda una persona reale.",
+ "Start an empty file": "Inizia una cartella vuota",
+ "Visits with no sizes in their papers are left out of the table.": "Le visite senza misure nei documenti non compaiono nella tabella.",
+ "Lung cancer on chemotherapy": "Tumore del polmone in chemioterapia",
+ "Shrinking on treatment: response, a tumour marker and a dose change.": "Riduzione con la terapia: risposta, un marcatore tumorale e un cambio di dose.",
+ "Breast cancer treated before surgery": "Tumore al seno trattato prima dell’intervento",
+ "Receptor markers, a tumour that shrinks, falling white cells.": "Marcatori recettoriali, un tumore che si riduce, globuli bianchi in calo.",
+ "Colon cancer that has spread to the liver": "Tumore del colon diffuso al fegato",
+ "A response, then progression with a new lesion and a rising marker.": "Una risposta, poi progressione con una nuova lesione e un marcatore in aumento.",
+ "Two separate cancers": "Due tumori distinti",
+ "A breast cancer, and a year later a colon cancer, in one patient.": "Un tumore al seno e, un anno dopo, uno al colon nella stessa paziente."
 }
