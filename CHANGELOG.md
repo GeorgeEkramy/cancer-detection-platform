@@ -41,16 +41,28 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
   ([#50](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/50)).
 - Audit of every page in a real browser in CI: WCAG 2.2 rules up to AAA, reflow, target size, focus and reading a
   picture of a report ([#47](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/47)).
-- Code of conduct, support guide, changelog, issue forms for unsafe answers and clinician feedback.
+- Container images and a compose stack with a proxy and three API replicas, a one-container image for hosting,
+  Terraform for AWS, Azure and Google Cloud (never applied to a real account), a load test and a release workflow
+  ([#51](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/51)).
+- Code of conduct, support guide, changelog, issue forms for unsafe answers and clinician feedback
+  ([#53](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/53)).
+- Documents on intended use, data flow, clinical fields, validation, risks, regulation and security, under `docs/`.
 
 ### Changed
 
 - Two brain MRI sets meant as outside tests are excluded: they largely repeat the training set
   ([#36](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/36)).
 - Contributing guide, security policy, pull request template and citation file rewritten for this project.
+- Training reads pictures from disk as it needs them, so large sets train on a laptop with little memory
+  ([#57](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/57)).
+- Training can vary what differs between scanners (stretch, grain, depth gain, shadows, stains), switched on per
+  check. The released models are unchanged
+  ([#67](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/67)).
 
 ### Fixed
 
+- The one-page brief could put one tumour's grade beside another's type when a patient had two cancers; it now has
+  a section for each tumour ([#69](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/69)).
 - Photos and scanned pages could not be read on the hosted pages, because the content security policy forbade
   WebAssembly ([#49](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/49)).
 - Sentences quoted from a report as evidence were cut in the middle of words, and one code box was 43 pixels high
@@ -65,6 +77,8 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 - Model files are loaded only when their SHA-256 matches
   ([#35](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/35),
   [#46](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/46)).
+- Image and Terraform scans and a ZAP baseline on every change
+  ([#51](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/51)).
 
 ## Model files: models-1, 2026-12-28
 

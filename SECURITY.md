@@ -31,6 +31,9 @@ This is a project with one maintainer, so these are aims rather than a contract.
 
 ## In scope
 
+What the app defends against, and which test covers each defence, is in the
+[threat model](docs/security/threat-model.md).
+
 - Reading or changing another account's cases, keys or audit entries.
 - Getting around sign-in, two-step sign-in, rate limits, API-key restrictions or the shared demo's restrictions.
 - A picture, document, DICOM file or request that runs code, reads server files or takes the service down cheaply.
