@@ -179,7 +179,10 @@ def user_limit(setting: str):
     """Limit per authenticated user with the rule named by a ``Settings`` field."""
 
     def dependency(request: Request, user: User) -> None:
-        enforce_limit(request, f"{setting}:{user.id}", getattr(request.app.state.settings, setting))
+        # The demo is one account that every visitor shares: count each visitor's address apart, or a few busy
+        # ones would shut everyone else out.
+        who = f"{user.id}:{client_ip(request)}" if user.username == DEMO_USERNAME else str(user.id)
+        enforce_limit(request, f"{setting}:{who}", getattr(request.app.state.settings, setting))
 
     return Depends(dependency)
 
