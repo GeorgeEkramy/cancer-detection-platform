@@ -1,6 +1,7 @@
 """Measures that match clinical risk, and the rule for when to say "not sure".
 
-Everything is for one question with yes (1, malignant) or no (0): probabilities of yes against the truth.
+Classes are numbered as the task lists them, the harmless one first (benign, no tumour). Two classes get the
+measures of one yes-or-no question; more get per-class ones too.
 """
 
 from __future__ import annotations
@@ -8,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
-from earlylight_ml.picture import answers
+from earlylight_ml.picture import answers, softmax
 
 
 def sensitivity_at_specificity(truth: np.ndarray, p: np.ndarray, specificity: float = 0.95) -> float:
@@ -28,25 +29,25 @@ def calibration_error(truth: np.ndarray, p: np.ndarray, bins: int = 10) -> float
     )
 
 
-def temperature(truth: np.ndarray, logit: np.ndarray) -> float:
+def temperature(labels: np.ndarray, scores: np.ndarray) -> float:
     """The one number to divide scores by so that probabilities mean what they say (fitted on validation)."""
 
     def loss(t: float) -> float:
-        z = logit / t
-        return float(np.mean(np.logaddexp(0, z) - truth * z))
+        true = softmax(scores / t)[np.arange(len(labels)), labels]
+        return float(-np.mean(np.log(np.maximum(true, 1e-300))))
 
     return float(min(np.linspace(0.25, 8, 156), key=loss))
 
 
-def thresholds(truth: np.ndarray, p: np.ndarray, miss: float = 0.05) -> dict[str, float]:
+def thresholds(labels: np.ndarray, probabilities: np.ndarray, classes: list[str], miss: float = 0.05) -> dict:
     """Split conformal prediction, one quantile per class.
 
     A class is "possible" for a case unless the case looks less like it than 1 - `miss` of that class's
-    validation cases did. On cases like those, a real cancer is then left out about `miss` of the time.
+    validation cases did. On cases like those, the true class is then left out about `miss` of the time.
     """
     out = {}
-    for name, label, score in (("malignant", 1, 1 - p), ("benign", 0, p)):
-        own = np.sort(score[truth == label])
+    for number, name in enumerate(classes):
+        own = np.sort(1 - probabilities[labels == number, number])
         rank = int(np.ceil((len(own) + 1) * (1 - miss)))
         out[name] = float(own[rank - 1]) if rank <= len(own) else 1.0
     return out
@@ -67,23 +68,41 @@ def dice(truth: np.ndarray, found: np.ndarray) -> float:
     return 1.0 if both == 0 else float(2 * (truth & found).sum() / both)
 
 
-def report(truth: np.ndarray, p: np.ndarray, q: dict[str, float]) -> dict:
-    said = answers(p, q)
-    cancers, others = truth == 1, truth == 0
+def report(labels: np.ndarray, probabilities: np.ndarray, classes: list[str], q: dict) -> dict:
+    """Every measure for one set of cases. `labels` number the classes; class 0 is the harmless one."""
+    said = answers(probabilities, classes, q)
+    truth, worry = (labels != 0).astype(int), 1 - probabilities[:, 0]
     decided = said != "unsure"
-    return {
-        "cases": len(truth),
-        "malignant": int(cancers.sum()),
-        "auc": float(roc_auc_score(truth, p)),
-        "average_precision": float(average_precision_score(truth, p)),
-        "sensitivity_at_95_specificity": sensitivity_at_specificity(truth, p),
-        "brier": float(np.mean((p - truth) ** 2)),
-        "calibration_error": calibration_error(truth, p),
+    names = np.array(classes)[labels]
+    out = {
+        "cases": len(labels),
+        "malignant": int(truth.sum()),  # cases that are not the harmless class
+        "auc": float(roc_auc_score(truth, worry)),
+        "average_precision": float(average_precision_score(truth, worry)),
+        "sensitivity_at_95_specificity": sensitivity_at_specificity(truth, worry),
+        "brier": float(np.mean((worry - truth) ** 2)),
+        "calibration_error": calibration_error(truth, worry),
         "unsure": float(np.mean(~decided)),
-        "cancers_called_benign": float(np.mean(said[cancers] == "benign")),
-        "benign_called_malignant": float(np.mean(said[others] == "malignant")),
-        "accuracy_when_decided": float(np.mean((said[decided] == "malignant") == cancers[decided]))
-        if decided.any()
-        else 0.0,
-        "decision_curve": [net_benefit(truth, p, at) for at in (0.05, 0.1, 0.2, 0.3, 0.5)],
+        "cancers_called_benign": float(np.mean(said[truth == 1] == classes[0])),
+        "benign_called_malignant": float(np.mean(~np.isin(said[truth == 0], (classes[0], "unsure")))),
+        "accuracy_when_decided": float(np.mean(said[decided] == names[decided])) if decided.any() else 0.0,
+        "decision_curve": [net_benefit(truth, worry, at) for at in (0.05, 0.1, 0.2, 0.3, 0.5)],
     }
+    if len(classes) > 2:
+        best = probabilities.argmax(axis=1)
+        out["accuracy"] = float(np.mean(best == labels))
+        out["per_class"] = {
+            name: {
+                "cases": int((labels == k).sum()),
+                "found": float(np.mean(best[labels == k] == k)),
+                "auc": float(roc_auc_score(labels == k, probabilities[:, k])),
+            }
+            for k, name in enumerate(classes)
+            if (labels == k).any()  # an outside set may lack a class
+        }
+        out["balanced_accuracy"] = float(np.mean([one["found"] for one in out["per_class"].values()]))
+        out["confusion"] = [
+            [int(((labels == a) & (best == b)).sum()) for b in range(len(classes))]
+            for a in range(len(classes))
+        ]
+    return out

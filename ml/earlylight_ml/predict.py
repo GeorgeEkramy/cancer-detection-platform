@@ -1,5 +1,5 @@
-"""One picture and an exported model in; a probability, "not sure" or "not this kind of picture", with the
-outline and a heat map.
+"""One picture and an exported model in; probabilities, the answer or "not sure" or "not this kind of
+picture", with the outline and a heat map.
 
 Needs only numpy, Pillow and onnxruntime, so that a small server can run it.
 """
@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 
 from earlylight_ml.gate import distance
-from earlylight_ml.picture import Frame, answers, diameters, largest_region
+from earlylight_ml.picture import Frame, answers, diameters, largest_region, softmax
 
 OUTLINE_SURE = 0.5  # a pixel belongs to the lesion above this probability
 SMALLEST = 0.001  # an outlined region under this share of the picture is noise, not a lesion
@@ -52,17 +52,19 @@ class Model:
         if self.gate is not None and distance(self.gate, features)[0] > self.meta["gate"]["limit"]:
             return {
                 "answer": "other_kind",
-                "probability_malignant": None,
+                "probability": None,
+                "probabilities": None,
                 "lesion": None,
                 "outline": None,
                 "heat": None,
             }
-        margin = float(scores[0, 1] - scores[0, 0]) / self.meta["temperature"]
-        probability = float(1 / (1 + np.exp(-margin)))
-        said = str(answers(np.array([probability]), self.meta["thresholds"])[0])
+        classes = self.meta["classes"]  # the harmless one first
+        chances = softmax(scores[0] / self.meta["temperature"])
+        said = str(answers(chances[None], classes, self.meta["thresholds"])[0])
 
-        likely = int(probability >= 0.5)
-        pushed = np.clip(heat[0, likely] - heat[0, 1 - likely], 0, None)
+        likely = int(chances.argmax())
+        others = np.delete(heat[0], likely, axis=0).mean(axis=0)
+        pushed = np.clip(heat[0, likely] - others, 0, None)
         if pushed.max() > 0:
             pushed = pushed / pushed.max()
         warmth = Image.fromarray(np.uint8(pushed * 255))
@@ -70,7 +72,8 @@ class Model:
         region = largest_region(frame.restore(outline[0, 0]) > np.log(OUTLINE_SURE / (1 - OUTLINE_SURE)))
         found = region.sum() >= SMALLEST * region.size
         return {
-            "probability_malignant": probability,
+            "probability": float(1 - chances[0]),  # of anything but the harmless class
+            "probabilities": {name: float(chance) for name, chance in zip(classes, chances, strict=True)},
             "answer": said,
             "lesion": diameters(region) if found else None,
             "outline": Image.fromarray(np.uint8(region) * 255) if found else None,

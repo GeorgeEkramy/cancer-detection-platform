@@ -6,6 +6,7 @@ import pytest
 from PIL import Image
 
 from earlylight_ml.prepare import disputed, fingerprint, groups_of, letterbox, prepare, split
+from earlylight_ml.readers import READERS
 
 
 def picture(seed: int, size=(120, 90)) -> Image.Image:
@@ -104,3 +105,26 @@ def test_prepare_reads_an_archive_without_unpacking_it(tmp_path, monkeypatch):
     with pytest.raises(FileNotFoundError, match="not downloaded"):
         (data / "busi" / "source.json").unlink()
         prepare("breast", data, tmp_path / "work")
+
+
+def test_brisc_outlines_tumours_and_knows_that_no_tumour_has_none(tmp_path):
+    with zipfile.ZipFile(tmp_path / "brisc.zip", "w") as archive:
+        base = "brisc2025/classification_task/train"
+        archive.writestr(f"{base}/glioma/brisc2025_train_00001_gl_ax_t1.jpg", b"")
+        archive.writestr(f"{base}/no_tumor/brisc2025_train_00002_nt_co_t1.jpg", b"")
+        archive.writestr(f"{base}/pituitary/brisc2025_train_00003_pi_sa_t1.jpg", b"")
+        archive.writestr("brisc2025/segmentation_task/train/masks/brisc2025_train_00001_gl_ax_t1.png", b"")
+    with zipfile.ZipFile(tmp_path / "brisc.zip") as archive:
+        glioma, none, unknown = READERS["brisc"](archive)
+    assert (len(glioma.masks), none.masks, unknown.masks) == (1, (), None)
+    assert (none.label, none.extra["plane"]) == ("no_tumor", "co")
+
+
+def test_pmram_reads_classes_and_knows_only_healthy_outlines(tmp_path):
+    with zipfile.ZipFile(tmp_path / "raw.zip", "w") as archive:
+        archive.writestr("Raw/512Glioma/glioma (1).jpg", b"")
+        archive.writestr("Raw/512Normal/normal (1).jpg", b"")
+    with zipfile.ZipFile(tmp_path / "raw.zip") as archive:
+        glioma, healthy = READERS["pmram"](archive)
+    assert (glioma.label, glioma.masks) == ("glioma", None)
+    assert (healthy.label, healthy.masks) == ("no_tumor", ())

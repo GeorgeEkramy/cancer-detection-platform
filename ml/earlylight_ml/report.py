@@ -17,29 +17,98 @@ from earlylight_ml.metrics import net_benefit
 
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 SETS = {"test": ("#257de0", "Unseen patients"), "outside": ("#f47230", "Unseen hospital")}
-ROWS = [
-    ("Cases (malignant)", lambda r: f"{r['cases']} ({r['malignant']})"),
-    ("AUC", lambda r: f"{r['auc']:.3f}"),
-    ("Average precision", lambda r: f"{r['average_precision']:.3f}"),
-    ("Cancers found at 95% specificity", lambda r: f"{r['sensitivity_at_95_specificity']:.0%}"),
-    ('Answered "not sure"', lambda r: f"{r['unsure']:.0%}"),
-    ("Cancers called benign", lambda r: f"{r['cancers_called_benign']:.1%}"),
-    ("Benign called malignant", lambda r: f"{r['benign_called_malignant']:.1%}"),
-    ("Accuracy when it does answer", lambda r: f"{r['accuracy_when_decided']:.1%}"),
-    ("Brier score (lower is better)", lambda r: f"{r['brier']:.3f}"),
-    ("Calibration error (lower is better)", lambda r: f"{r['calibration_error']:.3f}"),
-    ("Outline overlap (Dice)", lambda r: f"{r['dice']:.3f}"),
-]
+# How each task words what counts as a finding.
+WORDS = {
+    "breast": {
+        "positive": "malignant",
+        "found": "Cancers found",
+        "missed": "Cancers called benign",
+        "alarm": "Benign called malignant",
+        "share": "Share malignant",
+        "act": "Biopsy",
+        "outside": "Unseen hospital",
+    },
+    "brain": {
+        "positive": "with a tumour",
+        "found": "Tumours found",
+        "missed": "Tumours called no tumour",
+        "alarm": "No tumour called a tumour",
+        "share": "Share with a tumour",
+        "act": "Refer",
+        "outside": "Other collection, copies removed",
+    },
+    "skin": {
+        "positive": "needing action",
+        "found": "Spots needing action found",
+        "missed": "Cancer or precancer called benign",
+        "alarm": "Benign called cancer or precancer",
+        "share": "Share needing action",
+        "act": "Refer",
+        "outside": "Another camera (3D body scanner crops)",
+    },
+}
 
 
-def table(results: dict) -> str:
-    sides = [s for s in SETS if s in results]
-    lines = ["| | " + " | ".join(SETS[s][1] for s in sides) + " |", "|---|" + "---|" * len(sides)]
-    lines += [f"| {name} | " + " | ".join(show(results[s]) for s in sides) + " |" for name, show in ROWS]
+def table(task: str, results: dict, classes: list[str]) -> str:
+    words = WORDS[task]
+    rows = [
+        (f"Cases ({words['positive']})", lambda r: f"{r['cases']} ({r['malignant']})"),
+        ("AUC", lambda r: f"{r['auc']:.3f}"),
+        ("Average precision", lambda r: f"{r['average_precision']:.3f}"),
+        (f"{words['found']} at 95% specificity", lambda r: f"{r['sensitivity_at_95_specificity']:.0%}"),
+        ('Answered "not sure"', lambda r: f"{r['unsure']:.0%}"),
+        (words["missed"], lambda r: f"{r['cancers_called_benign']:.1%}"),
+        (words["alarm"], lambda r: f"{r['benign_called_malignant']:.1%}"),
+        ("Accuracy when it does answer", lambda r: f"{r['accuracy_when_decided']:.1%}"),
+        ("Brier score (lower is better)", lambda r: f"{r['brier']:.3f}"),
+        ("Calibration error (lower is better)", lambda r: f"{r['calibration_error']:.3f}"),
+        ("Outline overlap (Dice)", lambda r: "n/a" if r["dice"] is None else f"{r['dice']:.3f}"),
+    ]
+    if len(classes) > 2:
+        rows.append(("Right class of all, never unsure", lambda r: f"{r['accuracy']:.1%}"))
+        rows += [
+            (
+                f"{name.capitalize()} found",
+                lambda r, k=name: f"{r['per_class'][k]['found']:.1%}" if k in r["per_class"] else "n/a",
+            )
+            for name in classes[1:]
+        ]
+    columns = [(SETS["test"][1], results["test"])] if "test" in results else []
+    if "without_answers" in results.get("test", {}):  # what the photograph is worth on its own
+        columns.append(("Unseen patients, photo only", results["test"]["without_answers"] | {"dice": None}))
+    if "outside" in results:
+        columns.append((words["outside"], results["outside"]))
+    lines = ["| | " + " | ".join(name for name, _ in columns) + " |", "|---|" + "---|" * len(columns)]
+    lines += [f"| {name} | " + " | ".join(show(r) for _, r in columns) + " |" for name, show in rows]
+    for name, r in columns:
+        if "by_diagnosis" in r:
+            kinds = ", ".join(
+                f"{kind} {one['called_harmless']} of {one['cases']}"
+                for kind, one in r["by_diagnosis"].items()
+            )
+            lines.append(f"\nCalled benign, by diagnosis ({name.lower()}): {kinds}.")
     return "\n".join(lines)
 
 
-def chart(predictions: list[dict], history: list[dict], title: str, path: Path) -> None:
+def confusion(axes, rows: list[dict], classes: list[str], where: str) -> None:
+    """Which class each case was taken for, as shares of the cases that truly are that class."""
+    counts = np.array(
+        [[sum(r["label"] == a and r["best"] == b for r in rows) for b in classes] for a in classes]
+    )
+    shares = counts / np.maximum(counts.sum(axis=1, keepdims=True), 1)
+    axes.imshow(shares, cmap="Blues", vmin=0, vmax=1)
+    for (i, j), share in np.ndenumerate(shares):
+        colour = "white" if share > 0.55 else INK
+        said = f"{share:.0%}" if counts[i].sum() else "n/a"  # no such case in this set
+        axes.text(j, i, said, ha="center", va="center", color=colour, fontsize=9)
+    names = [name.replace("_", " ") for name in classes]
+    axes.set_xticks(range(len(classes)), names, fontsize=8.5)
+    axes.set_yticks(range(len(classes)), names, fontsize=8.5)
+    axes.grid(False)
+    axes.set(title=f"What it was taken for\n{where.lower()}", xlabel="Model's best guess", ylabel="Truth")
+
+
+def chart(task: str, predictions: list[dict], history: list[dict], classes: list[str], path: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -65,8 +134,10 @@ def chart(predictions: list[dict], history: list[dict], title: str, path: Path) 
         }
     )
     figure, ((roc, calibration), (benefit, learning)) = plt.subplots(2, 2, figsize=(10, 8), dpi=150)
+    words, several = WORDS[task], len(classes) > 2
     thresholds = np.linspace(0.02, 0.6, 59)
     for side, (colour, name) in SETS.items():
+        name = words["outside"] if side == "outside" else name
         rows = [r for r in predictions if r["side"] == side]
         if not rows:
             continue
@@ -84,6 +155,8 @@ def chart(predictions: list[dict], history: list[dict], title: str, path: Path) 
             markersize=6,
             label=name,
         )
+        if several:
+            continue
         curve = [net_benefit(truth, p, at) for at in thresholds]
         benefit.plot(thresholds, [c["model"] for c in curve], color=colour, label=f"Model, {name.lower()}")
         benefit.plot(
@@ -91,23 +164,31 @@ def chart(predictions: list[dict], history: list[dict], title: str, path: Path) 
             [c["everyone"] for c in curve],
             color=colour,
             linestyle=":",
-            label=f"Biopsy all, {name.lower()}",
+            label=f"{words['act']} all, {name.lower()}",
         )
     for axes in (roc, calibration):
         axes.plot([0, 1], [0, 1], color=MUTED, linewidth=1, linestyle="--")
         axes.set(xlim=(0, 1), ylim=(0, 1.02))
-    roc.set(title="Finding cancers against false alarms", xlabel="False alarm rate", ylabel="Cancers found")
-    calibration.set(title="Does 70% mean 70%?", xlabel="Model's probability", ylabel="Share malignant")
-    benefit.axhline(0, color=MUTED, linewidth=1)
-    benefit.set(
-        title="Net benefit (decision curve)",
-        xlabel="Probability at which to biopsy",
-        ylabel="Net benefit",
-        ylim=(-0.1, None),
-    )
+    found = words["found"]
+    roc.set(title=f"{found} against false alarms", xlabel="False alarm rate", ylabel=found)
+    calibration.set(title="Does 70% mean 70%?", xlabel="Model's probability", ylabel=words["share"])
+    if several:
+        side = "outside" if any(r["side"] == "outside" for r in predictions) else "test"
+        where = words["outside"] if side == "outside" else SETS[side][1]
+        confusion(benefit, [r for r in predictions if r["side"] == side], classes, where)
+    else:
+        benefit.axhline(0, color=MUTED, linewidth=1)
+        benefit.set(
+            title="Net benefit (decision curve)",
+            xlabel=f"Probability at which to {words['act'].lower()}",
+            ylabel="Net benefit",
+            ylim=(-0.1, None),
+        )
     epochs = [h["epoch"] for h in history]
     learning.plot(epochs, [h["val_auc"] for h in history], color="#00b894", label="AUC")
-    learning.plot(epochs, [h["val_dice"] for h in history], color="#6a4ce2", label="Outline overlap (Dice)")
+    if all(h["val_dice"] is not None for h in history):
+        drawn = [h["val_dice"] for h in history]
+        learning.plot(epochs, drawn, color="#6a4ce2", label="Outline overlap (Dice)")
     learning.set(title="Learning (first of three members), validation", xlabel="Epoch", ylim=(0, 1))
     for axes, place in (
         (roc, "lower right"),
@@ -115,8 +196,9 @@ def chart(predictions: list[dict], history: list[dict], title: str, path: Path) 
         (benefit, "upper right"),
         (learning, "lower right"),
     ):
-        axes.legend(loc=place, fontsize=8.5)
-    figure.suptitle(title, x=0.012, ha="left", fontsize=13, fontweight="bold")
+        if axes.get_legend_handles_labels()[0]:
+            axes.legend(loc=place, fontsize=8.5)
+    figure.suptitle(f"{task.capitalize()} model", x=0.012, ha="left", fontsize=13, fontweight="bold")
     figure.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path, facecolor="white", metadata={"Software": None})
@@ -134,8 +216,8 @@ def main() -> None:
     with (folder / "predictions.csv").open(encoding="utf-8") as handle:
         predictions = list(csv.DictReader(handle))
     history = json.loads((folder / "history.json").read_text(encoding="utf-8"))
-    chart(predictions, history, f"{args.task.capitalize()} model", args.docs / f"{args.task}-results.png")
-    print(table(meta["results"]))
+    chart(args.task, predictions, history, meta["classes"], args.docs / f"{args.task}-results.png")
+    print(table(args.task, meta["results"], meta["classes"]))
 
 
 if __name__ == "__main__":

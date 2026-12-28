@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from earlylight_ml.prepare import SAME, fingerprint
+from earlylight_ml.prepare import SAME, copied, fingerprint
 from earlylight_ml.readers import open_set
 
 
@@ -32,13 +32,7 @@ def pictures(data: Path, dataset: str) -> tuple[list[str], np.ndarray]:
 
 def shared(known: np.ndarray, new: np.ndarray, limit: int = SAME) -> float:
     """The share of `new` pictures that have a near copy among the `known` ones."""
-    found = np.concatenate(
-        [
-            (np.bitwise_count(new[start : start + 200, None] ^ known[None]).sum(axis=2) <= limit).any(axis=1)
-            for start in range(0, len(new), 200)
-        ]
-    )
-    return float(found.mean())
+    return float(copied(known, new, limit).mean())
 
 
 def main() -> None:
