@@ -661,7 +661,7 @@
  "Centre": "Centre",
  "Files": "Fichiers",
  "Sorted copies": "Copies triées",
- "A zip with folders by date, type and body part. The files are renamed, and the pictures inside are untouched.": "Un zip avec des dossiers par date, type et partie du corps. Les fichiers sont renommés et les images restent intactes.",
+ "A zip with folders by date, type and body part. The files are renamed. The pictures inside are changed only if you black out part of them below.": "Un zip avec des dossiers par date, type et partie du corps. Les fichiers sont renommés. Les images ne changent que si vous en noircissez une partie ci-dessous.",
  "Remove the patient’s details from the copies": "Retirer les données du patient des copies",
  "This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.": "Les noms, numéros, dates de naissance et champs privés des fabricants sont écrasés. Un nom gravé dans l’image ou tapé dans une description n’est pas détecté. Vérifiez avant de partager.",
  "More than 1 GB at once is too much for a browser. Start again with fewer folders.": "Plus de 1 Go à la fois, c’est trop pour un navigateur. Recommencez avec moins de dossiers.",
@@ -756,5 +756,11 @@
  "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Séries pouvant montrer le nom du patient dans l’image même : {count}. Elles sont signalées ci-dessus. Ouvrez-les avant de les partager.",
  "It looks like a picture for another check: {check}.": "Cela ressemble à une image pour une autre vérification : {check}.",
  "Use that check": "Utiliser cette vérification",
- "Turn away every wrong picture: choose the check that matches the picture you have.": "Écarter toutes les mauvaises images : choisissez la vérification qui correspond à votre image."
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Écarter toutes les mauvaises images : choisissez la vérification qui correspond à votre image.",
+ "The first marked picture, as it will be copied": "La première image signalée, telle qu’elle sera copiée",
+ "This picture is stored compressed, so it cannot be shown or blacked out here.": "Cette image est enregistrée compressée : elle ne peut être ni affichée ni masquée ici.",
+ "Black out the top of the marked pictures": "Noircir le haut des images signalées",
+ "No, leave the pictures as they are": "Non, laisser les images telles quelles",
+ "The top {share}": "Les {share} du haut",
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Fichiers qui n’ont pas pu être masqués parce que leurs images sont compressées : {count}. Ouvrez-les avant de les partager."
 }

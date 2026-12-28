@@ -661,7 +661,7 @@
  "Centre": "Учреждение",
  "Files": "Файлы",
  "Sorted copies": "Отсортированные копии",
- "A zip with folders by date, type and body part. The files are renamed, and the pictures inside are untouched.": "ZIP с папками по дате, типу и области тела. Файлы переименовываются, сами изображения не изменяются.",
+ "A zip with folders by date, type and body part. The files are renamed. The pictures inside are changed only if you black out part of them below.": "Архив с папками по дате, типу и части тела. Файлы переименовываются. Сами снимки меняются, только если ниже закрасить их часть.",
  "Remove the patient’s details from the copies": "Удалить данные пациента из копий",
  "This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.": "Имена, номера, даты рождения и частные поля производителей затираются. Имя, впечатанное в изображение или набранное в описании, не обнаруживается. Проверьте, прежде чем передавать.",
  "More than 1 GB at once is too much for a browser. Start again with fewer folders.": "Больше 1 ГБ за раз — слишком много для браузера. Начните заново с меньшим числом папок.",
@@ -756,5 +756,11 @@
  "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Серии, где имя пациента может быть на самом изображении: {count}. Они отмечены выше. Откройте их перед передачей.",
  "It looks like a picture for another check: {check}.": "Похоже на снимок для другой проверки: {check}.",
  "Use that check": "Использовать эту проверку",
- "Turn away every wrong picture: choose the check that matches the picture you have.": "Отсеять каждый неподходящий снимок: выберите проверку, соответствующую вашему снимку."
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Отсеять каждый неподходящий снимок: выберите проверку, соответствующую вашему снимку.",
+ "The first marked picture, as it will be copied": "Первый отмеченный снимок в том виде, как он будет скопирован",
+ "This picture is stored compressed, so it cannot be shown or blacked out here.": "Этот снимок сохранён в сжатом виде, поэтому здесь его нельзя ни показать, ни закрасить.",
+ "Black out the top of the marked pictures": "Закрасить верх отмеченных снимков",
+ "No, leave the pictures as they are": "Нет, оставить снимки как есть",
+ "The top {share}": "Верхние {share}",
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Файлы, которые не удалось закрасить, потому что их изображения сжаты: {count}. Откройте их перед передачей."
 }

@@ -104,11 +104,58 @@ function blank(data: dicomParser.DataSet, everything: boolean) {
   }
 }
 
-/** A copy with the identifying fields written over, each at its own length so that nothing else moves. */
-export async function withoutDetails(file: Blob): Promise<Blob> {
+/** How the pixels lie in the file. Null when they are compressed, or are not a picture this can rewrite. */
+function frames(data: dicomParser.DataSet) {
+  const pixels = data.elements[PIXELS];
+  const rows = data.uint16("x00280010");
+  const columns = data.uint16("x00280011");
+  const bits = data.uint16("x00280100");
+  const samples = data.uint16("x00280002") ?? 1;
+  if (!pixels || pixels.encapsulatedPixelData || !rows || !columns || (bits !== 8 && bits !== 16)) return null;
+  // Colour may be stored one plane after another: a plane, not a whole frame, is then what repeats.
+  const planar = samples > 1 && data.uint16("x00280006") === 1;
+  const row = columns * (bits / 8) * (planar ? 1 : samples);
+  return { pixels, rows, columns, bits, samples, planar, row, plane: rows * row };
+}
+
+/** Blacks out the top `share` of every frame, where burnt-in names usually sit. False when it cannot. */
+function coverTop(data: dicomParser.DataSet, share: number): boolean {
+  const lies = frames(data);
+  if (!lies) return false;
+  const { pixels, rows, row, plane } = lies;
+  const covered = Math.ceil(rows * share) * row;
+  for (let at = 0; at + plane <= pixels.length; at += plane) data.byteArray.fill(0, pixels.dataOffset + at, pixels.dataOffset + at + covered);
+  return true;
+}
+
+/**
+ * A copy with the identifying fields written over, each at its own length so that nothing else moves. With
+ * `cover`, that share of the top of the picture is blacked out too; `covered` is false when it could not be.
+ */
+export async function withoutDetails(file: Blob, cover = 0): Promise<{ copy: Blob; covered: boolean }> {
   const data = dicomParser.parseDicom(await bytesOf(file));
   blank(data, false);
-  return new Blob([data.byteArray as Uint8Array<ArrayBuffer>], { type: "application/dicom" });
+  const covered = cover === 0 || coverTop(data, cover);
+  return { copy: new Blob([data.byteArray as Uint8Array<ArrayBuffer>], { type: "application/dicom" }), covered };
+}
+
+/** The first frame as it would be copied, as RGBA, to see what a cover hides. Null when it cannot be read. */
+export async function preview(file: Blob, cover: number) {
+  const data = dicomParser.parseDicom(await bytesOf(file));
+  const lies = frames(data);
+  if (!lies || !coverTop(data, cover)) return null;
+  const { pixels, rows, columns, bits, samples, planar } = lies;
+  const view = new DataView(data.byteArray.buffer, data.byteArray.byteOffset + pixels.dataOffset, pixels.length);
+  const value = (i: number, s: number) => {
+    const at = planar ? s * rows * columns + i : i * samples + s;
+    return bits === 8 ? view.getUint8(at) : view.getUint16(at * 2, true);
+  };
+  let most = 1;
+  for (let i = 0; i < rows * columns; i++) most = Math.max(most, value(i, 0));
+  const rgba = new Uint8ClampedArray(rows * columns * 4).fill(255);
+  for (let i = 0; i < rows * columns; i++)
+    for (let c = 0; c < 3; c++) rgba[i * 4 + c] = (value(i, Math.min(c, samples - 1)) * 255) / most;
+  return { rgba, width: columns, height: rows };
 }
 
 const CRC = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -157,6 +204,7 @@ export const sortedPaths = (groups: Group[]) =>
   groups.flatMap((row, series) =>
     row.files.map((file, i) => ({
       file,
+      burned: row.burned,
       path: `${row.date || "no-date"}/${safe(row.modality)}/${safe(row.region)}/series-${series + 1}/${String(i + 1).padStart(4, "0")}.dcm`,
     })),
   );

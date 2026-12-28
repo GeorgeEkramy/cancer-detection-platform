@@ -661,7 +661,7 @@
  "Centre": "Centro",
  "Files": "Ficheiros",
  "Sorted copies": "Cópias organizadas",
- "A zip with folders by date, type and body part. The files are renamed, and the pictures inside are untouched.": "Um zip com pastas por data, tipo e parte do corpo. Os ficheiros são renomeados e as imagens não são tocadas.",
+ "A zip with folders by date, type and body part. The files are renamed. The pictures inside are changed only if you black out part of them below.": "Um zip com pastas por data, tipo e parte do corpo. Os ficheiros mudam de nome. As imagens só mudam se tapar uma parte abaixo.",
  "Remove the patient’s details from the copies": "Remover os dados do doente das cópias",
  "This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.": "São escritos por cima nomes, números, datas de nascimento e os campos privados dos fabricantes. Não vê um nome gravado na imagem ou escrito numa descrição. Verifique antes de partilhar.",
  "More than 1 GB at once is too much for a browser. Start again with fewer folders.": "Mais de 1 GB de uma vez é demais para um navegador. Comece de novo com menos pastas.",
@@ -756,5 +756,11 @@
  "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Séries que podem mostrar o nome do doente na própria imagem: {count}. Estão assinaladas acima. Abra-as antes de partilhar.",
  "It looks like a picture for another check: {check}.": "Parece uma imagem para outra verificação: {check}.",
  "Use that check": "Usar essa verificação",
- "Turn away every wrong picture: choose the check that matches the picture you have.": "Recusar todas as imagens erradas: escolha a verificação que corresponde à sua imagem."
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Recusar todas as imagens erradas: escolha a verificação que corresponde à sua imagem.",
+ "The first marked picture, as it will be copied": "A primeira imagem assinalada, como será copiada",
+ "This picture is stored compressed, so it cannot be shown or blacked out here.": "Esta imagem está guardada comprimida, por isso não pode ser mostrada nem tapada aqui.",
+ "Black out the top of the marked pictures": "Tapar o topo das imagens assinaladas",
+ "No, leave the pictures as they are": "Não, deixar as imagens como estão",
+ "The top {share}": "Os {share} de cima",
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Ficheiros que não puderam ser tapados porque as imagens estão comprimidas: {count}. Abra-os antes de partilhar."
 }

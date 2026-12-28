@@ -661,7 +661,7 @@
  "Centre": "机构",
  "Files": "文件数",
  "Sorted copies": "整理后的副本",
- "A zip with folders by date, type and body part. The files are renamed, and the pictures inside are untouched.": "按日期、类型和部位分文件夹的压缩包。文件会重新命名，其中的图像保持原样。",
+ "A zip with folders by date, type and body part. The files are renamed. The pictures inside are changed only if you black out part of them below.": "按日期、类型和身体部位分文件夹的压缩包。文件会重命名。仅当您在下方涂黑部分区域时，内部图片才会改变。",
  "Remove the patient’s details from the copies": "从副本中删除患者信息",
  "This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.": "将覆盖姓名、编号、出生日期和厂商私有字段。它无法识别烧录在图像中或写在描述里的姓名。分享前请检查。",
  "More than 1 GB at once is too much for a browser. Start again with fewer folders.": "一次超过 1 GB 对浏览器来说太大。请减少文件夹后重新开始。",
@@ -756,5 +756,11 @@
  "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "图像本身可能显示患者姓名的序列：{count}。已在上方标出。分享前请打开查看。",
  "It looks like a picture for another check: {check}.": "这看起来是另一项检查的图片：{check}。",
  "Use that check": "改用该检查",
- "Turn away every wrong picture: choose the check that matches the picture you have.": "拒绝所有不合适的图片：请选择与您的图片相符的检查。"
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "拒绝所有不合适的图片：请选择与您的图片相符的检查。",
+ "The first marked picture, as it will be copied": "第一张被标记的图片（复制后的样子）",
+ "This picture is stored compressed, so it cannot be shown or blacked out here.": "该图片以压缩格式存储，无法在此显示或涂黑。",
+ "Black out the top of the marked pictures": "涂黑已标记图片的顶部",
+ "No, leave the pictures as they are": "否，保持图片原样",
+ "The top {share}": "顶部 {share}",
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "因图片为压缩存储而无法涂黑的文件：{count}。分享前请打开检查。"
 }
