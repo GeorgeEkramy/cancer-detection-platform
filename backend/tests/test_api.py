@@ -1,5 +1,8 @@
 import base64
 import io
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 import pytest
@@ -43,6 +46,26 @@ def test_a_picture_of_another_kind_never_reaches_the_check(client, admin, refuse
     assert result["answer"] == ("other_kind" if refuses else "malignant")
     assert (result["receipt"] is None) is refuses
     assert result["looks_like"] == offered
+
+
+def test_pictures_take_turns_at_the_models(client, admin, settings):
+    running, most, lock = 0, 0, threading.Lock()
+
+    class Slow(FakeModel):
+        def answer(self, picture):
+            nonlocal running, most
+            with lock:
+                running += 1
+                most = max(most, running)
+            time.sleep(0.1)
+            with lock:
+                running -= 1
+            return super().answer(picture)
+
+    client.app.state.models = {"breast": Slow()}
+    with ThreadPoolExecutor(6) as pool:
+        answers = list(pool.map(lambda _: send(client, admin).status_code, range(6)))
+    assert answers == [200] * 6 and most == settings.inference_slots
 
 
 def test_a_picture_gets_an_answer_in_its_own_pixels(client, admin):
