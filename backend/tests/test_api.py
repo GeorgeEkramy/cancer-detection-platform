@@ -48,6 +48,25 @@ def test_a_picture_of_another_kind_never_reaches_the_check(client, admin, refuse
     assert result["looks_like"] == offered
 
 
+def test_a_refused_screen_capture_gets_a_second_look_at_the_scan_alone(client, admin):
+    class Kind:
+        def judge(self, task, picture):
+            return picture.size == (400, 300), None  # refused as a whole screen, not once cut
+
+    screen = Image.new("L", (400, 300))
+    screen.paste(120, (80, 40, 280, 240))  # the scan
+    body = io.BytesIO()
+    screen.save(body, "PNG")
+    client.app.state.models = {"breast": FakeModel()}
+    client.app.state.kinds = Kind()
+    result = send(client, admin, body.getvalue()).json()
+    assert result["answer"] == "malignant" and (result["width"], result["height"]) == (400, 300)
+    drawn = Image.open(io.BytesIO(base64.b64decode(result["outline"].split(",")[1])))
+    left, top = drawn.getchannel("A").getbbox()[:2]
+    assert drawn.size == (400, 300) and (left, top) == pytest.approx((90, 50), abs=6)
+    assert result["lesion"]["ends"][0] == pytest.approx([90, 50], abs=6)
+
+
 def test_pictures_take_turns_at_the_models(client, admin, settings):
     running, most, lock = 0, 0, threading.Lock()
 
