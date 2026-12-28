@@ -1,0 +1,8 @@
+{
+ "breast": {
+  "datasets": ["bus-bra", "busi"],
+  "classes": ["benign", "malignant"],
+  "colour": false,
+  "size": 256
+ }
+}

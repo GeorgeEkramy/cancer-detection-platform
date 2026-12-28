@@ -1,0 +1,96 @@
+import io
+import zipfile
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from earlylight_ml.prepare import disputed, fingerprint, groups_of, letterbox, prepare, split
+
+
+def picture(seed: int, size=(120, 90)) -> Image.Image:
+    blocks = np.random.default_rng(seed).integers(0, 255, (9, 12), dtype=np.uint8)
+    return Image.fromarray(blocks).resize(size, Image.Resampling.NEAREST)
+
+
+def test_a_resized_copy_is_grouped_with_its_original_and_patients_stay_together():
+    prints = np.stack(
+        [
+            fingerprint(picture(1)),
+            fingerprint(picture(2)),
+            fingerprint(picture(1, (240, 180))),
+            fingerprint(picture(3)),
+        ]
+    )
+    groups = groups_of(["a", "b", "c", "b"], prints)
+    assert groups[0] == groups[2]  # same picture, two patient names
+    assert groups[1] == groups[3]  # same patient, two pictures
+    assert len(set(groups)) == 2
+
+
+def test_copies_with_different_labels_are_set_aside():
+    prints = np.stack([fingerprint(picture(1)), fingerprint(picture(1)), fingerprint(picture(2))])
+    groups = groups_of(["a", "b", "c"], prints)
+    assert list(disputed(groups, ["benign", "malignant", "benign"], prints)) == [True, True, False]
+
+
+def test_no_group_is_on_two_sides_and_outside_sets_stay_outside():
+    labels = ["benign", "malignant"] * 70
+    groups = np.repeat(np.arange(70), 2)
+    outside = np.zeros(140, dtype=bool)
+    outside[-20:] = True
+    groups[0] = groups[-1]  # an inside image that also appears in the outside set
+    sides = split(labels, groups, outside)
+    assert sides[0] == "leaked"
+    assert set(sides[-20:]) == {"outside"}
+    for group in np.unique(groups):
+        assert len({sides[i] for i in np.flatnonzero(groups == group) if sides[i] != "leaked"}) <= 1
+    assert {"train", "val", "test"} <= set(sides)
+
+
+def test_letterbox_keeps_the_shape():
+    boxed = np.asarray(letterbox(Image.new("L", (100, 50), 255), 64, Image.Resampling.NEAREST))
+    assert boxed.shape == (64, 64)
+    assert boxed[:16].max() == 0 and boxed[16:48].min() == 255
+
+
+def test_prepare_reads_an_archive_without_unpacking_it(tmp_path, monkeypatch):
+    monkeypatch.setattr("earlylight_ml.prepare.FREE_DISK_GB", 0)
+    data = tmp_path / "raw"
+
+    def add(archive, name, image):
+        buffer = io.BytesIO()
+        image.save(buffer, "PNG")
+        archive.writestr(name, buffer.getvalue())
+
+    (data / "busi").mkdir(parents=True)
+    (data / "bus-bra").mkdir(parents=True)
+    for folder in ("busi", "bus-bra"):
+        (data / folder / "source.json").write_text("{}")
+    with zipfile.ZipFile(data / "busi" / "busi.zip", "w") as archive:
+        for i in range(1, 13):
+            label = "benign" if i % 2 else "malignant"
+            add(archive, f"Dataset_BUSI_with_GT/{label}/{label} ({i}).png", picture(i))
+            add(
+                archive,
+                f"Dataset_BUSI_with_GT/{label}/{label} ({i})_mask.png",
+                Image.new("L", (120, 90), 255),
+            )
+    with zipfile.ZipFile(data / "bus-bra" / "BUSBRA.zip", "w") as archive:
+        lines = ["ID,Case,Histology,Pathology,BIRADS,Device"]
+        for i in range(12):
+            lines.append(f"bus_{i},{i // 2},x,{'benign' if (i // 2) % 2 else 'malignant'},4,d")
+            add(archive, f"BUSBRA/Images/bus_{i}.png", picture(100 + i))
+            add(archive, f"BUSBRA/Masks/mask_{i}.png", Image.new("L", (120, 90), 0))
+        archive.writestr("BUSBRA/bus_data.csv", "\n".join(lines))
+
+    summary = prepare("breast", data, tmp_path / "work")
+
+    assert summary["images"] == 24 and summary["groups"] == 18
+    images = np.load(tmp_path / "work" / "breast" / "images.npy")
+    masks = np.unpackbits(np.load(tmp_path / "work" / "breast" / "masks.npy"), axis=-1)
+    assert images.shape == (24, 256, 256) and masks.shape == (24, 256, 256)
+    assert not (data / "busi" / "Dataset_BUSI_with_GT").exists()
+    with pytest.raises(FileNotFoundError, match="not downloaded"):
+        (data / "busi" / "source.json").unlink()
+        prepare("breast", data, tmp_path / "work")

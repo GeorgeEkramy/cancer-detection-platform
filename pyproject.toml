@@ -12,13 +12,12 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
+data = ["numpy>=2.3", "pillow>=11", "scikit-learn>=1.7"]
 train = [
-    "numpy>=2.3",
+    "cancer-detection-platform[data]",
     "onnx>=1.20",
     "onnxruntime>=1.24",
     "pandas>=2.3",
-    "pillow>=11",
-    "scikit-learn>=1.7",
     "torch>=2.9",
     "torchvision>=0.24",
 ]

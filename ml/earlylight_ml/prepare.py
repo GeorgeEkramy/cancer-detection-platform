@@ -1,0 +1,177 @@
+"""Turn downloaded archives into one table and two arrays per task, split so that no patient is on two sides.
+
+Images that are nearly the same picture are kept together too, because publishers repeat them, sometimes under
+another patient or another label. Sets marked "outside test" in the registry are never used for training.
+
+    python -m earlylight_ml.prepare breast --data DIR --out DIR
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import shutil
+import zipfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from sklearn.model_selection import StratifiedGroupKFold
+
+from earlylight_ml.readers import READERS, Sample, archive_of
+
+HERE = Path(__file__).parent
+# Differing bits of 256: up to ALIKE, two pictures stay on the same side of the split; up to SAME they are one
+# picture, so different labels on them cannot both be right. Calibrated on BUS-BRA, where no pair of its
+# 1,064 different patients comes within 24 bits.
+ALIKE = 24
+SAME = 10
+FREE_DISK_GB = 5
+
+
+def fingerprint(image: Image.Image) -> np.ndarray:
+    """A difference hash: which of two neighbouring patches is brighter, on a 16 by 16 grid."""
+    small = np.asarray(image.convert("L").resize((17, 16), Image.Resampling.BILINEAR), dtype=np.int16)
+    return np.packbits(small[:, 1:] > small[:, :-1])
+
+
+def letterbox(image: Image.Image, size: int, resample: Image.Resampling) -> Image.Image:
+    """Fit into a square without stretching: a lesion's shape is part of what tells benign from malignant."""
+    scale = size / max(image.size)
+    resized = image.resize(
+        (max(1, round(image.width * scale)), max(1, round(image.height * scale))), resample
+    )
+    canvas = Image.new(image.mode, (size, size))
+    canvas.paste(resized, ((size - resized.width) // 2, (size - resized.height) // 2))
+    return canvas
+
+
+def groups_of(patients: list[str], prints: np.ndarray) -> np.ndarray:
+    """One number per image, shared by everything that must stay on the same side of a split."""
+    parent = list(range(len(patients)))
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first: dict[str, int] = {}
+    for i, patient in enumerate(patients):
+        parent[root(i)] = root(first.setdefault(patient, i))
+    for i in range(1, len(patients)):
+        differing = np.bitwise_count(prints[:i] ^ prints[i]).sum(axis=1)
+        for j in np.flatnonzero(differing <= ALIKE):
+            parent[root(int(j))] = root(i)
+    return np.unique([root(i) for i in range(len(patients))], return_inverse=True)[1]
+
+
+def disputed(groups: np.ndarray, labels: list[str], prints: np.ndarray) -> np.ndarray:
+    """Images whose near-copy carries another label: one of the two is wrong and nobody can say which."""
+    bad = np.zeros(len(labels), dtype=bool)
+    for group in np.unique(groups):
+        members = np.flatnonzero(groups == group)
+        for i in members:
+            close = members[np.bitwise_count(prints[members] ^ prints[i]).sum(axis=1) <= SAME]
+            bad[i] = len({labels[j] for j in close}) > 1
+    return bad
+
+
+def split(labels: list[str], groups: np.ndarray, outside: np.ndarray, seed: int = 0) -> list[str]:
+    """About 70% train, 15% validation, 15% test, by group, with the same label mix. Outside sets stay out."""
+    sides = np.where(outside, "outside", "train").astype(object)
+    inside = np.flatnonzero(~outside)
+    folds = StratifiedGroupKFold(n_splits=7, shuffle=True, random_state=seed)
+    chosen = folds.split(inside, [labels[i] for i in inside], groups[inside])
+    for side, (_, members) in zip(("test", "val"), chosen, strict=False):
+        sides[inside[members]] = side
+    # A picture that also sits in an outside set would let the model see the outside test.
+    sides[~outside & np.isin(groups, groups[outside])] = "leaked"
+    return list(sides)
+
+
+def read(archive: zipfile.ZipFile, name: str, mode: str) -> Image.Image:
+    with Image.open(io.BytesIO(archive.read(name))) as image:
+        return image.convert(mode)
+
+
+def outline(archive: zipfile.ZipFile, sample: Sample, size: tuple[int, int]) -> Image.Image:
+    joined = np.zeros(size[::-1], dtype=bool)
+    for name in sample.masks:
+        joined |= np.asarray(read(archive, name, "L").resize(size, Image.Resampling.NEAREST)) > 127
+    return Image.fromarray(joined.astype(np.uint8) * 255)
+
+
+def prepare(task: str, data: Path, out: Path) -> dict:
+    config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
+    registry = {e["id"]: e for e in json.loads((HERE / "datasets.json").read_text(encoding="utf-8"))}
+    size, mode = config["size"], "RGB" if config["colour"] else "L"
+    out = out / task
+    out.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(out).free < FREE_DISK_GB * 1e9:
+        raise OSError(f"less than {FREE_DISK_GB} GB free at {out}: free some space first")
+
+    table, images, masks, prints = [], [], [], []
+    for dataset in config["datasets"]:
+        with zipfile.ZipFile(archive_of(data, dataset)) as archive:
+            for sample in READERS[dataset](archive):
+                image = read(archive, sample.image, mode)
+                prints.append(fingerprint(image))
+                images.append(np.asarray(letterbox(image, size, Image.Resampling.BILINEAR)))
+                masks.append(
+                    np.asarray(
+                        letterbox(outline(archive, sample, image.size), size, Image.Resampling.NEAREST)
+                    )
+                    > 127
+                )
+                table.append(
+                    {
+                        "dataset": dataset,
+                        "patient": sample.patient,
+                        "label": sample.label,
+                        "outlined": bool(sample.masks),
+                        "image": sample.image,
+                        **sample.extra,
+                    }
+                )
+        print(f"{dataset}: {sum(r['dataset'] == dataset for r in table)} images", flush=True)
+
+    hashes = np.stack(prints)
+    groups = groups_of([r["patient"] for r in table], hashes)
+    labels = [r["label"] for r in table]
+    outside = np.array([registry[r["dataset"]]["role"] == "outside test" for r in table])
+    bad = disputed(groups, labels, hashes)
+    sides = split(labels, groups, outside)
+    for row, group, side, is_bad in zip(table, groups, sides, bad, strict=True):
+        row["group"], row["side"] = int(group), "disputed" if is_bad else side
+
+    np.save(out / "images.npy", np.stack(images))
+    np.save(out / "masks.npy", np.packbits(np.stack(masks), axis=-1))
+    columns = list(dict.fromkeys(key for row in table for key in row))
+    with (out / "table.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, columns)
+        writer.writeheader()
+        writer.writerows(table)
+
+    counts: dict[str, dict[str, int]] = {}
+    for row in table:
+        side = counts.setdefault(row["side"], {})
+        side[row["label"]] = side.get(row["label"], 0) + 1
+    summary = {"images": len(table), "groups": int(groups.max()) + 1, "size": size, "counts": counts}
+    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("task")
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    print(json.dumps(prepare(args.task, args.data, args.out), indent=1))
+
+
+if __name__ == "__main__":
+    main()
