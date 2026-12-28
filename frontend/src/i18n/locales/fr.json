@@ -747,5 +747,9 @@
  "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "Appris sur sept lames et testé sur deux, toutes des archives d’un seul hôpital : une base restreinte.",
  "Not found in these papers": "Introuvable dans ces documents",
  "Reports differ": "Les comptes rendus divergent",
- "Also written: {values}": "Également indiqué : {values}"
+ "Also written: {values}": "Également indiqué : {values}",
+ "Mammogram": "Mammographie",
+ "Mammogram: one view of one breast, CC or MLO.": "Mammographie : une incidence d’un sein, CC ou MLO.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Une réponse bénigne n’exclut pas un cancer : des seins denses masquent des tumeurs, et une lecture de dépistage demande les deux incidences des deux seins.",
+ "This does not look like a mammogram, so no answer is given.": "Cela ne ressemble pas à une mammographie, aucune réponse n’est donc donnée."
 }

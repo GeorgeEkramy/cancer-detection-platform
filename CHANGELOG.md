@@ -10,6 +10,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 - The patient brief says which facts no paper states and when two reports give different values
   ([#113](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/113)).
+- Code to train a mammography check from a Cairo collection (CDD-CESM); no model of it has been released
+  ([#108](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/108)).
 
 ## [1.0.0] - 2026-12-28
 

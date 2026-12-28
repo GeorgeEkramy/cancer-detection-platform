@@ -747,5 +747,9 @@
  "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "An sieben Schnitten gelernt und an zwei getestet, alle aus dem Archiv eines Krankenhauses: eine schmale Grundlage.",
  "Not found in these papers": "In diesen Unterlagen nicht gefunden",
  "Reports differ": "Befunde weichen ab",
- "Also written: {values}": "Außerdem angegeben: {values}"
+ "Also written: {values}": "Außerdem angegeben: {values}",
+ "Mammogram": "Mammogramm",
+ "Mammogram: one view of one breast, CC or MLO.": "Mammogramm: eine Aufnahme einer Brust, CC oder MLO.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Ein gutartiges Ergebnis schließt Krebs nicht aus: dichtes Gewebe verdeckt Tumoren, und eine Vorsorgebefundung braucht beide Aufnahmen beider Brüste.",
+ "This does not look like a mammogram, so no answer is given.": "Das sieht nicht nach einem Mammogramm aus, daher gibt es keine Antwort."
 }

@@ -15,6 +15,13 @@
   "erase_marks": true,
   "train": {"epochs": 20, "batch": 8, "lr": 2e-4, "patience": 6, "members": 3}
  },
+ "mammogram": {
+  "datasets": ["cdd-cesm"],
+  "classes": ["benign", "malignant"],
+  "colour": false,
+  "size": 320,
+  "train": {"epochs": 30, "batch": 8, "lr": 2e-4, "patience": 8, "members": 3}
+ },
  "brain": {
   "datasets": ["brisc", "pmram"],
   "classes": ["no_tumor", "glioma", "meningioma", "pituitary"],

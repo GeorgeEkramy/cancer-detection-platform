@@ -747,5 +747,9 @@
  "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "Aprendió con siete láminas y se probó con dos, todas del archivo de un solo hospital: una base limitada.",
  "Not found in these papers": "No aparece en estos documentos",
  "Reports differ": "Los informes difieren",
- "Also written: {values}": "También consta: {values}"
+ "Also written: {values}": "También consta: {values}",
+ "Mammogram": "Mamografía",
+ "Mammogram: one view of one breast, CC or MLO.": "Mamografía: una proyección de una mama, CC u OML.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Un resultado benigno no descarta el cáncer: las mamas densas ocultan tumores, y la lectura de cribado necesita las dos proyecciones de ambas mamas.",
+ "This does not look like a mammogram, so no answer is given.": "No parece una mamografía, por lo que no se da ninguna respuesta."
 }

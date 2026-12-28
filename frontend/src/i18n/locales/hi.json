@@ -747,5 +747,9 @@
  "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "सात स्लाइडों से सीखा और दो पर परखा गया, सब एक ही अस्पताल के संग्रह से: आधार सीमित है।",
  "Not found in these papers": "इन कागज़ों में नहीं मिला",
  "Reports differ": "रिपोर्टों में अंतर है",
- "Also written: {values}": "यह भी लिखा है: {values}"
+ "Also written: {values}": "यह भी लिखा है: {values}",
+ "Mammogram": "मैमोग्राम",
+ "Mammogram: one view of one breast, CC or MLO.": "मैमोग्राम: एक स्तन का एक व्यू, CC या MLO।",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "सौम्य उत्तर से कैंसर खारिज नहीं होता: घने स्तन में ट्यूमर छिप जाते हैं, और स्क्रीनिंग पढ़ने के लिए दोनों स्तनों के दोनों व्यू चाहिए।",
+ "This does not look like a mammogram, so no answer is given.": "यह मैमोग्राम जैसा नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।"
 }

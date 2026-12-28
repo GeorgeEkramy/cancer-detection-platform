@@ -27,6 +27,13 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
     limit: msg("A benign answer is no reason to skip a biopsy that the nodule's size or features call for."),
     wrong: msg("This does not look like a thyroid ultrasound picture, so no answer is given."),
   },
+  mammogram: {
+    name: msg("Mammogram"),
+    picture: msg("Mammogram: one view of one breast, CC or MLO."),
+    of: msg("Probability of malignancy: {chance}"),
+    limit: msg("A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts."),
+    wrong: msg("This does not look like a mammogram, so no answer is given."),
+  },
   brain: {
     name: msg("Brain MRI"),
     picture: msg("MRI: one slice."),

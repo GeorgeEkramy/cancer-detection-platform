@@ -747,5 +747,9 @@
  "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "从七张切片学习、在两张上测试，全部来自一家医院的档案，基础很窄。",
  "Not found in these papers": "这些资料中未找到",
  "Reports differ": "各报告不一致",
- "Also written: {values}": "另有记录：{values}"
+ "Also written: {values}": "另有记录：{values}",
+ "Mammogram": "乳腺X线摄影",
+ "Mammogram: one view of one breast, CC or MLO.": "乳腺X线：单侧乳房的一个体位（CC 或 MLO）。",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "良性结果不能排除癌症：致密型乳腺会掩盖肿瘤，筛查阅片需要双侧乳房的两个体位。",
+ "This does not look like a mammogram, so no answer is given.": "这看起来不像乳腺X线图像，因此不给出结果。"
 }
