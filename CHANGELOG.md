@@ -6,6 +6,10 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+The release to cite in research: every released figure now has an interval, a source and a way to reproduce it.
+
 ### Added
 
 - 95% intervals, ROC and calibration points for every released picture check, computed from the released files, with
@@ -182,6 +186,7 @@ Released as [models-1](https://github.com/GeorgeEkramy/cancer-detection-platform
 ultrasound and brain MRI models with their metadata and input checks, and the survival coefficients. Read the
 [model cards](docs/model-card-breast.md) before using one.
 
-[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.1.0...main
+[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.2.0...main
+[1.2.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/v1.0.0

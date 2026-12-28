@@ -37,13 +37,13 @@ variable "domain" {
 
 variable "api_image" {
   type        = string
-  default     = "ghcr.io/georgeekramy/cancer-detection-platform-api:1.1.0"
+  default     = "ghcr.io/georgeekramy/cancer-detection-platform-api:1.2.0"
   description = "API image. Pin a version or a @sha256 digest, never latest."
 }
 
 variable "web_image" {
   type        = string
-  default     = "ghcr.io/georgeekramy/cancer-detection-platform-web:1.1.0"
+  default     = "ghcr.io/georgeekramy/cancer-detection-platform-web:1.2.0"
   description = "Web image, same version as the API."
 }
 
