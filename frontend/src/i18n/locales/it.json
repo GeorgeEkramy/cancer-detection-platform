@@ -728,5 +728,8 @@
  "A tile without tumour says nothing about the rest of the slide.": "Un riquadro senza tumore non dice nulla sul resto del vetrino.",
  "A normal answer does not replace reading the whole slide.": "Una risposta normale non sostituisce la lettura dell’intero vetrino.",
  "This does not look like a stained tissue tile, so no answer is given.": "Non sembra un riquadro di tessuto colorato, quindi non viene data risposta.",
- "This does not look like a cervix smear, so no answer is given.": "Non sembra uno striscio cervicale, quindi non viene data risposta."
+ "This does not look like a cervix smear, so no answer is given.": "Non sembra uno striscio cervicale, quindi non viene data risposta.",
+ "This result can no longer be saved. Check the picture again.": "Questo risultato non si può più salvare. Controlli di nuovo l’immagine.",
+ "Your reading is not one of the answers of this check.": "La sua lettura non è tra le risposte di questo controllo.",
+ "Result": "Risultato"
 }

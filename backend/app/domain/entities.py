@@ -74,6 +74,7 @@ class Case:
     outcome: str | None = None  # what pathology or follow-up showed, added later
     id: int | None = None
     created_at: datetime | None = None
+    model: str | None = None  # which released model file answered, as the start of its SHA-256
 
 
 @dataclass(frozen=True)

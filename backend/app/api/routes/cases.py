@@ -1,10 +1,12 @@
 """The signed-in person's worklist."""
 
+from dataclasses import replace
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 
-from ...domain.entities import Case
+from ...core.errors import InvalidInputError
+from ...domain.entities import CLASSES, UNSURE, Case
 from ...services.fhir import report
 from ..deps import Cases, OwnAccount, User, user_limit
 from ..schemas import CaseIn, CasePage, CaseView, OutcomeIn
@@ -13,9 +15,12 @@ router = APIRouter(prefix="/cases", tags=["cases"], dependencies=[user_limit("li
 
 
 @router.post("", status_code=201, dependencies=[OwnAccount])
-def keep(body: CaseIn, cases: Cases, user: User) -> CaseView:
-    case = Case(body.task, body.title, body.answer, body.probability, user.username, body.reading)
-    return CaseView.model_validate(cases.keep(case))
+def keep(body: CaseIn, cases: Cases, user: User, request: Request) -> CaseView:
+    said = request.app.state.tokens.open_reading(body.receipt, user.id)
+    if body.reading and body.reading not in (*CLASSES[said["task"]], UNSURE):
+        raise InvalidInputError("Your reading is not one of the answers of this check.")
+    case = Case(said["task"], body.title, said["answer"], said["probability"], user.username, body.reading)
+    return CaseView.model_validate(cases.keep(replace(case, model=said["model"])))
 
 
 @router.get("")

@@ -69,6 +69,10 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 
 ### Fixed
 
+- The worklist kept whatever answer the browser sent. The server now signs each result and keeps only its own, and
+  records which model file answered ([#91](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/91)).
+- Colon and cervix cases broke the FHIR export before those checks had words
+  ([#90](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/90)).
 - A skin check could answer about a grey scan; colour checks now refuse grey pictures
   ([#85](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/85)).
 - All visitors to the public demo shared one analysis limit

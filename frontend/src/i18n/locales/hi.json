@@ -728,5 +728,8 @@
  "A tile without tumour says nothing about the rest of the slide.": "बिना ट्यूमर वाला टुकड़ा बाकी स्लाइड के बारे में कुछ नहीं बताता।",
  "A normal answer does not replace reading the whole slide.": "“सामान्य” उत्तर पूरी स्लाइड पढ़ने की जगह नहीं लेता।",
  "This does not look like a stained tissue tile, so no answer is given.": "यह रंगे हुए ऊतक का टुकड़ा नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।",
- "This does not look like a cervix smear, so no answer is given.": "यह गर्भाशय ग्रीवा स्मीयर नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।"
+ "This does not look like a cervix smear, so no answer is given.": "यह गर्भाशय ग्रीवा स्मीयर नहीं लगता, इसलिए कोई उत्तर नहीं दिया गया।",
+ "This result can no longer be saved. Check the picture again.": "यह नतीजा अब सहेजा नहीं जा सकता। तस्वीर को फिर से जाँचें।",
+ "Your reading is not one of the answers of this check.": "आपका आकलन इस जाँच के उत्तरों में से नहीं है।",
+ "Result": "नतीजा"
 }

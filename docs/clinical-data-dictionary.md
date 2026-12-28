@@ -26,6 +26,7 @@ Every clinical field the app takes or gives. The sources of truth are `backend/a
 | `lesion.ends` | The end points of those two lines |
 | `outline`, `heat` | PNG pictures whose transparency is the shape, and what pushed the answer |
 | `width`, `height` | Size of the picture as read |
+| `receipt` | This result signed by the server, good for a day, to keep it on your worklist. Absent for a refused picture |
 
 | Check | Classes, harmless first |
 |---|---|
@@ -66,6 +67,9 @@ For `OS` (alive) and `PFI` (no progression):
 
 ## Worklist case
 
+Sent to keep a result: `title`, `receipt` and, optionally, `reading`. `task`, `answer`, `probability` and `model` are
+read from the receipt.
+
 | Field | Rules |
 |---|---|
 | `task` | The check |
@@ -74,12 +78,11 @@ For `OS` (alive) and `PFI` (no progression):
 | `probability` | 0 to 1 |
 | `reading` | The clinician's own answer, given before seeing the model's. Optional |
 | `outcome` | What pathology or follow-up showed, a class of the check. Added later |
+| `model` | The start of the SHA-256 of the model file that answered |
 | `created_at` | Set by the server |
 
-`answer` and `probability` are sent by the browser with the label; the server checks their form, not that a model
-produced them ([issue #60](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/60)). The model's
-version is not recorded. An account holds at most 500 cases, listed with those still without an outcome first, then
-by probability.
+The server keeps only a result it signed for that account in the last day. An account holds at most 500 cases, listed
+with those still without an outcome first, then by probability.
 
 ### Agreement
 

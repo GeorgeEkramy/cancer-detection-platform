@@ -43,8 +43,8 @@ remaining harm is limited.
 
 | ID | Hazard | Cause | What stands against it | Left over |
 |---|---|---|---|---|
-| S1 | A saved case or its FHIR report holds an answer no model gave | The browser sends the answer and probability when saving | Own account only; values checked against the check's classes | Medium. [#60](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/60) |
-| S2 | Outcomes cannot be tied to the model that answered | Model version not stored with a case | Released models are versioned and checksummed | Medium. [#60](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/60) |
+| S1 | A saved case or its FHIR report holds an answer no model gave | A changed or made-up request | Only a result the server signed for that account in the last day is kept | Low |
+| S2 | Outcomes cannot be tied to the model that answered | A model is replaced | Each case records the model file; releases are versioned and checksummed | Low |
 | S3 | A model file is changed | Tampering or a broken download | SHA-256 checked on download (`deploy/get_models.py`) and on load (`ml/earlylight_ml/predict.py`) | Low |
 | S4 | Changing the server secret blanks case labels and stops authenticator codes and API keys | Their protection is derived from `EARLYLIGHT_JWT_SECRET` | Unreadable labels show blank rather than wrong | Medium: keep the secret safe; there is no rotation procedure |
 | S5 | All visitors share one address limit | A host's proxy in front of the single container may hide visitors' addresses | Checked on the public demo: the audit log holds the visitor's address and a forged header is ignored | Low there; check again on any other host |

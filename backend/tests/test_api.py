@@ -1,11 +1,12 @@
 import base64
 import io
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from conftest import ANALYST_PASSWORD, CSRF, login
 from PIL import Image
 
+from app.core import security
 from app.domain.entities import CLASSES, Case
 from app.examples import EXAMPLES
 from app.services import fhir
@@ -68,20 +69,20 @@ def test_an_api_key_can_analyse_but_not_read_the_worklist(client, analyst):
     assert client.get(CASES, headers=headers).status_code == 403
 
 
-def case(title="Study 7", probability=0.9, answer="malignant", reading="benign", task="breast"):
-    return {
-        "task": task,
-        "title": title,
-        "answer": answer,
-        "probability": probability,
-        "reading": reading,
-    }
+def case(
+    client, headers, title="Study 7", probability=0.9, answer="malignant", reading="benign", task="breast"
+):
+    """What the web app sends: the result it was given, signed, a label and the clinician's own reading."""
+    tokens = client.app.state.tokens
+    person = tokens.verify(headers["Authorization"].removeprefix("Bearer "))
+    said = {"task": task, "answer": answer, "probability": probability, "model": "0"}
+    return {"title": title, "receipt": tokens.sign_reading(person.id, said), "reading": reading}
 
 
 def test_the_worklist_puts_the_most_suspicious_open_case_first(client, analyst):
-    low = client.post(CASES, json=case("low", 0.1, "benign"), headers=analyst).json()
-    client.post(CASES, json=case("high", 0.95), headers=analyst)
-    client.post(CASES, json=case("middle", 0.5, "unsure"), headers=analyst)
+    low = client.post(CASES, json=case(client, analyst, "low", 0.1, "benign"), headers=analyst).json()
+    client.post(CASES, json=case(client, analyst, "high", 0.95), headers=analyst)
+    client.post(CASES, json=case(client, analyst, "middle", 0.5, "unsure"), headers=analyst)
     titles = [c["title"] for c in client.get(CASES, headers=analyst).json()["items"]]
     assert titles == ["high", "middle", "low"]
     client.patch(f"{CASES}/{low['id']}", json={"outcome": "malignant"}, headers=analyst)
@@ -93,7 +94,7 @@ def test_the_worklist_puts_the_most_suspicious_open_case_first(client, analyst):
 
 
 def test_a_case_leaves_as_a_preliminary_fhir_report(client, admin, analyst):
-    saved = client.post(CASES, json=case("Study 9", 0.93), headers=analyst).json()["id"]
+    saved = client.post(CASES, json=case(client, analyst, "Study 9", 0.93), headers=analyst).json()["id"]
     report = client.get(f"{CASES}/{saved}/fhir", headers=analyst).json()
     assert report["resourceType"] == "DiagnosticReport" and report["status"] == "preliminary"
     assert "93%" in report["conclusion"] and "not a diagnosis" in report["conclusion"]
@@ -102,16 +103,17 @@ def test_a_case_leaves_as_a_preliminary_fhir_report(client, admin, analyst):
 
 
 def test_one_account_cannot_touch_anothers_case(client, admin, analyst):
-    mine = client.post(CASES, json=case(), headers=analyst).json()["id"]
+    mine = client.post(CASES, json=case(client, analyst), headers=analyst).json()["id"]
     assert client.get(CASES, headers=admin).json()["total"] == 0
     assert client.patch(f"{CASES}/{mine}", json={"outcome": "benign"}, headers=admin).status_code == 404
     assert client.delete(f"{CASES}/{mine}", headers=admin).status_code == 404
 
 
 def test_each_check_takes_its_own_answers(client, analyst):
-    scan = case("Scan 1", 0.97, "glioma", "meningioma", "brain")
+    scan = case(client, analyst, "Scan 1", 0.97, "glioma", "meningioma", "brain")
     saved = client.post(CASES, json=scan, headers=analyst).json()["id"]
-    assert client.post(CASES, json=scan | {"answer": "malignant"}, headers=analyst).status_code == 422
+    wrong = client.post(CASES, json=scan | {"reading": "malignant"}, headers=analyst)
+    assert wrong.status_code == 422 and "Your reading is not" in wrong.json()["detail"]
     refused = client.patch(f"{CASES}/{saved}", json={"outcome": "benign"}, headers=analyst)
     assert refused.status_code == 422 and "Outcome is not one of" in refused.json()["detail"]
     assert client.patch(f"{CASES}/{saved}", json={"outcome": "no_tumor"}, headers=analyst).status_code == 200
@@ -121,10 +123,44 @@ def test_each_check_takes_its_own_answers(client, analyst):
 
 @pytest.mark.parametrize(
     "change",
-    [{"probability": 2}, {"answer": "cancer"}, {"title": "<script>"}, {"task": "../x"}, {"extra": 1}],
+    [
+        {"probability": 0.01},
+        {"answer": "benign"},
+        {"title": "<script>"},
+        {"receipt": "made-up"},
+        {"extra": 1},
+    ],
 )
 def test_a_bad_case_is_refused(client, analyst, change):
-    assert client.post(CASES, json=case() | change, headers=analyst).status_code == 422
+    assert client.post(CASES, json=case(client, analyst) | change, headers=analyst).status_code == 422
+
+
+def test_what_is_kept_is_what_the_model_said(client, analyst):
+    said = send(client, analyst).json()
+    kept = client.post(CASES, json={"title": "bed 2", "receipt": said["receipt"]}, headers=analyst).json()
+    assert (kept["task"], kept["answer"], kept["probability"]) == ("breast", "malignant", 0.9)
+    assert kept["model"] == "0"
+    report = client.get(f"{CASES}/{kept['id']}/fhir", headers=analyst).json()
+    assert "Model file 0." in report["conclusion"]
+
+
+def test_a_result_cannot_be_borrowed_forged_or_kept_for_ever(client, admin, analyst, monkeypatch):
+    def keep(receipt, headers=analyst):
+        return client.post(CASES, json={"title": "bed 3", "receipt": receipt}, headers=headers)
+
+    hers = send(client, analyst).json()["receipt"]
+    assert keep(hers, admin).status_code == 422  # another person's result
+    head, body, signature = hers.split(".")
+    assert keep(f"{head}.{body}.{signature[::-1]}").status_code == 422  # the signature does not fit
+    session = analyst["Authorization"].removeprefix("Bearer ")
+    assert keep(session).status_code == 422  # a sign-in token is not a result
+    assert keep(hers).status_code == 201
+    signed_in_with_a_result = client.get(CASES, headers={"Authorization": f"Bearer {hers}"})
+    assert signed_in_with_a_result.status_code == 401  # nor is a result a sign-in token
+    monkeypatch.setattr(security, "_READING_LIFETIME", timedelta(seconds=-60))
+    old = send(client, analyst).json()["receipt"]
+    expired = keep(old)
+    assert expired.status_code == 422 and "Check the picture again" in expired.json()["detail"]
 
 
 def test_the_catalogue_and_model_results_are_public_without_file_checksums(client):
@@ -143,7 +179,7 @@ def test_the_demo_cannot_save(tmp_path, settings):
         token = demo.post("/api/v1/auth/demo", headers=CSRF).json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
         assert demo.get(CASES, headers=headers).json()["total"] == len(EXAMPLES)
-        assert demo.post(CASES, json=case(), headers=headers).status_code == 403
+        assert demo.post(CASES, json=case(demo, headers), headers=headers).status_code == 403
         assert login(demo)
 
 

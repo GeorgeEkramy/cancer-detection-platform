@@ -728,5 +728,8 @@
  "A tile without tumour says nothing about the rest of the slide.": "Um recorte sem tumor não diz nada sobre o resto da lâmina.",
  "A normal answer does not replace reading the whole slide.": "Um resultado normal não substitui a leitura da lâmina inteira.",
  "This does not look like a stained tissue tile, so no answer is given.": "Isto não parece um recorte de tecido corado, por isso não há resposta.",
- "This does not look like a cervix smear, so no answer is given.": "Isto não parece um esfregaço cervical, por isso não há resposta."
+ "This does not look like a cervix smear, so no answer is given.": "Isto não parece um esfregaço cervical, por isso não há resposta.",
+ "This result can no longer be saved. Check the picture again.": "Este resultado já não pode ser guardado. Verifique a imagem outra vez.",
+ "Your reading is not one of the answers of this check.": "A sua leitura não é uma das respostas desta verificação.",
+ "Result": "Resultado"
 }

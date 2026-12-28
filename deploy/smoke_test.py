@@ -135,8 +135,9 @@ status = request("POST", "/api/v1/analyse/breast", headers=machine | png, raw=pi
 check("and stops working", status == 401)
 
 title = f"Smoke {secrets.token_hex(4)}"
-answer = {"task": "breast", "title": title, "answer": found["answer"], "probability": found["probability"]}
-status, _, body = request("POST", "/api/v1/cases", answer, auth)
+forged = {"title": title, "receipt": "a-result-nobody-gave"}
+check("a made-up result is not kept", request("POST", "/api/v1/cases", forged, auth)[0] == 422)
+status, _, body = request("POST", "/api/v1/cases", {"title": title, "receipt": found["receipt"]}, auth)
 check("a case is kept", status == 201)
 kept = json.loads(body)["id"]
 for _ in range(10):  # spread requests over the replicas
