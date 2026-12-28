@@ -45,7 +45,8 @@ nobody can say which one is urgent.
 
 <img src="docs/app-check.png" width="72%" alt="A brain MRI checked: the answer, how likely, and the tumour outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
 
-The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. The
+The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. Four
+made-up patients fill it in one click, to see response, lab trends and the one-page brief without typing anything. The
 tests run axe on the pages, and [a job](.github/workflows/a11y.yml) audits every page in a real browser: WCAG 2.2 A, AA
 and AAA rules, 44px targets, visible focus and no sideways scrolling at 320px, in both themes and right to left. The
 same job reads a picture of a report on the built site. An automated audit does not replace trying it with a screen

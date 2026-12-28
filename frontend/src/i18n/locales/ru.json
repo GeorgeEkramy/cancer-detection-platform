@@ -450,7 +450,6 @@
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "Снимки читаются и забываются. Хранятся только ответы, которые вы сохраняете, под вашими метками.",
  "A second opinion that says when it is unsure": "Второе мнение, которое говорит, когда не уверено",
  "Lab results and scan sizes from each visit, side by side. Read on this device: nothing is sent or kept.": "Анализы и размеры каждого визита рядом. Читаются на этом устройстве: ничего не отправляется и не сохраняется.",
- "Show an example": "Показать пример",
  "Visit {number}": "Визит {number}",
  "Remove this visit": "Удалить этот визит",
  "Scan report or lab slip": "Заключение по снимкам или бланк анализов",
@@ -700,5 +699,18 @@
  "Thymus": "Тимус",
  "Lung lining (pleura)": "Плевра",
  "Bone": "Кость",
- "Soft tissue": "Мягкие ткани"
+ "Soft tissue": "Мягкие ткани",
+ "Try a made-up patient": "Попробовать на вымышленном пациенте",
+ "One click fills the file with papers written for this page.": "Один щелчок заполняет карту документами, написанными для этой страницы.",
+ "This is a made-up patient, written to try the page. Nothing here is about a real person.": "Это вымышленный пациент, созданный, чтобы опробовать страницу. Ничто здесь не относится к реальному человеку.",
+ "Start an empty file": "Начать пустую карту",
+ "Visits with no sizes in their papers are left out of the table.": "Визиты, в документах которых нет размеров, в таблицу не включаются.",
+ "Lung cancer on chemotherapy": "Рак лёгкого на химиотерапии",
+ "Shrinking on treatment: response, a tumour marker and a dose change.": "Уменьшение на лечении: ответ, онкомаркер и изменение дозы.",
+ "Breast cancer treated before surgery": "Рак молочной железы с лечением до операции",
+ "Receptor markers, a tumour that shrinks, falling white cells.": "Рецепторный статус, уменьшающаяся опухоль, падение лейкоцитов.",
+ "Colon cancer that has spread to the liver": "Рак толстой кишки с метастазами в печень",
+ "A response, then progression with a new lesion and a rising marker.": "Сначала ответ, затем прогрессирование с новым очагом и ростом маркера.",
+ "Two separate cancers": "Два отдельных рака",
+ "A breast cancer, and a year later a colon cancer, in one patient.": "Рак молочной железы, а год спустя рак толстой кишки у одной пациентки."
 }

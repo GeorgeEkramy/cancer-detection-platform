@@ -157,21 +157,19 @@ describe("the patient file", () => {
     const sent = server({}, "");
     renderApp("/patient-file");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Show an example" }));
+    await user.click(await screen.findByRole("button", { name: /^Lung cancer on chemotherapy/ }));
 
     const labs = screen.getByRole("region", { name: "Lab results by visit" });
     expect(within(labs).getByRole("rowheader", { name: /CEA/ }).parentElement).toHaveTextContent("24.6");
 
-    // The mass and the node at both visits.
-    for (const sentence of [/right lower lobe measuring/, /Enlarged subcarinal/]) {
-      await user.selectOptions(screen.getByLabelText(sentence), /right lower/.test(sentence.source) ? "1" : "2");
-    }
+    // A made-up patient arrives matched; a size taken away from its lesion stops the judging until it is given back.
+    expect(screen.getByRole("region", { name: "Response by visit" })).toHaveTextContent("Partial response");
+    await user.selectOptions(screen.getByLabelText(/mass now 2\.6/), "");
+    expect(screen.getByText("Every visit needs a size for every chosen lesion before a response can be judged.")).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/mass now 2\.6/), "1");
-    await user.selectOptions(screen.getByLabelText(/node short axis 1\.2/), "2");
-    await user.click(screen.getByRole("checkbox", { name: "Lesion 2 is a lymph node" }));
 
     const response = screen.getByRole("region", { name: "Response by visit" });
-    expect(response).toHaveTextContent("Partial response"); // 63 mm to 38 mm
+    expect(response).toHaveTextContent("Partial response"); // 81 mm to 47 mm
     expect(sent.filter((s) => s.method === "POST" && !s.url.includes("/auth/"))).toEqual([]);
     expect(await problems()).toEqual([]);
   });
@@ -181,7 +179,7 @@ describe("the one-page brief", () => {
   it("puts the tumour, the timeline and the values out of range on one page", async () => {
     server({});
     renderApp("/patient-file");
-    await userEvent.setup().click(await screen.findByRole("button", { name: "Show an example" }));
+    await userEvent.setup().click(await screen.findByRole("button", { name: /^Lung cancer on chemotherapy/ }));
     const brief = (await screen.findByRole("heading", { name: "One-page brief" })).closest("section, div.rounded-xl, article") as HTMLElement | null;
     const page = within(brief ?? document.body);
     expect(page.getByText("IIIA")).toBeInTheDocument();
