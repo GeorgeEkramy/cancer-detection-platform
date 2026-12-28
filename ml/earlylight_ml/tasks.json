@@ -24,5 +24,21 @@
    "symptoms": ["itch", "grew", "hurt", "changed", "bleed", "elevation"]
   },
   "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3, "turn": 360}
+ },
+ "colon": {
+  "datasets": ["kather-2016", "crc-val-7k"],
+  "classes": ["no_tumor", "tumor"],
+  "colour": true,
+  "size": 224,
+  "train": {"epochs": 15, "batch": 16, "lr": 2e-4, "patience": 5, "members": 3, "turn": 360,
+   "augment": {"tint": 0.4, "stretch": 0.1}}
+ },
+ "cervix": {
+  "datasets": ["lbc-cervix"],
+  "classes": ["normal", "precancer", "malignant"],
+  "colour": true,
+  "size": 320,
+  "train": {"epochs": 30, "batch": 8, "lr": 2e-4, "patience": 8, "members": 3, "turn": 360,
+   "augment": {"tint": 0.2}}
  }
 }

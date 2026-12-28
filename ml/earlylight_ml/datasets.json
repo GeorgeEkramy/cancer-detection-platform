@@ -62,5 +62,20 @@
  {"id": "lbc-cervix", "organ": "cervix", "modality": "pap smear", "country": "unstated", "role": "train",
   "source": "mendeley", "ref": "zddtpgzv63", "version": 4, "shrink": 768, "licence": "CC-BY-4.0"},
  {"id": "oral-histology", "organ": "mouth", "modality": "histology", "country": "unstated", "role": "train",
-  "source": "mendeley", "ref": "ftmp4cvtmb", "version": 2, "shrink": 768, "licence": "CC-BY-4.0"}
+  "source": "mendeley", "ref": "ftmp4cvtmb", "version": 2, "shrink": 768, "licence": "CC-BY-4.0"},
+ {"id": "tn5000", "organ": "thyroid", "modality": "ultrasound", "country": "China", "role": "train",
+  "source": "figshare", "ref": "28455641", "only": ["TN5000_forReview.zip"], "licence": "CC-BY-4.0",
+  "cite": "Zhang H. et al., TN5000: an ultrasound image dataset for thyroid nodule detection and classification, Scientific Data 12, 1437 (2025). https://doi.org/10.6084/m9.figshare.28455641"},
+ {"id": "liver-us", "organ": "liver", "modality": "ultrasound", "country": "unstated", "role": "train",
+  "source": "zenodo", "ref": "7272660", "licence": "CC-BY-4.0",
+  "cite": "Xu Y. et al., Annotated Ultrasound Liver images, Zenodo (2022). https://doi.org/10.5281/zenodo.7272660"},
+ {"id": "cdd-cesm", "organ": "breast", "modality": "mammography", "country": "Egypt", "role": "train",
+  "source": "kaggle", "ref": "hanaraafatt/cdd-cesm", "version": 1, "licence": "CC-BY-4.0",
+  "host_says": "Other (specified in description)",
+  "note": "A copy of the TCIA collection, as its description says. The labels are taken from TCIA itself (cdd-cesm-notes).",
+  "cite": "Khaled R. et al., CDD-CESM, The Cancer Imaging Archive (2021). https://doi.org/10.7937/29kw-ae92"},
+ {"id": "cdd-cesm-notes", "organ": "breast", "modality": "mammography labels", "country": "Egypt", "role": "train",
+  "source": "direct", "licence": "CC-BY-4.0", "page": "https://www.cancerimagingarchive.net/collection/cdd-cesm/",
+  "urls": ["https://www.cancerimagingarchive.net/wp-content/uploads/Radiology-manual-annotations.xlsx",
+   "https://www.cancerimagingarchive.net/wp-content/uploads/Radiology_hand_drawn_segmentations_v2.csv"]}
 ]

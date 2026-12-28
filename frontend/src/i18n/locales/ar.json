@@ -450,7 +450,6 @@
  "Pictures are read and forgotten. Only the answers you save are kept, under your own labels.": "تُقرأ الصور ثم تُنسى. لا يُحفظ إلا الإجابات التي تحفظها أنت، بأوسمتك الخاصة.",
  "A second opinion that says when it is unsure": "رأي ثانٍ يقول متى لا يكون متأكدًا",
  "Lab results and scan sizes from each visit, side by side. Read on this device: nothing is sent or kept.": "التحاليل وأحجام الفحوص لكل زيارة جنبًا إلى جنب. تُقرأ على هذا الجهاز: لا يُرسل شيء ولا يُحفظ.",
- "Show an example": "اعرض مثالًا",
  "Visit {number}": "الزيارة {number}",
  "Remove this visit": "إزالة هذه الزيارة",
  "Scan report or lab slip": "تقرير الفحص أو ورقة التحاليل",
@@ -700,5 +699,18 @@
  "Thymus": "الغدة الزعترية",
  "Lung lining (pleura)": "غشاء الرئة (الجنبة)",
  "Bone": "العظم",
- "Soft tissue": "الأنسجة الرخوة"
+ "Soft tissue": "الأنسجة الرخوة",
+ "Try a made-up patient": "جرّب مريضًا افتراضيًا",
+ "One click fills the file with papers written for this page.": "نقرة واحدة تملأ الملف بأوراق كُتبت لهذه الصفحة.",
+ "This is a made-up patient, written to try the page. Nothing here is about a real person.": "هذا مريض افتراضي كُتب لتجربة الصفحة. لا شيء هنا يخص شخصًا حقيقيًا.",
+ "Start an empty file": "ابدأ ملفًا فارغًا",
+ "Visits with no sizes in their papers are left out of the table.": "الزيارات التي لا تحتوي أوراقها على قياسات لا تظهر في الجدول.",
+ "Lung cancer on chemotherapy": "سرطان رئة تحت العلاج الكيماوي",
+ "Shrinking on treatment: response, a tumour marker and a dose change.": "انكماش مع العلاج: الاستجابة ودلالة ورم وتغيير في الجرعة.",
+ "Breast cancer treated before surgery": "سرطان ثدي عولج قبل الجراحة",
+ "Receptor markers, a tumour that shrinks, falling white cells.": "دلالات المستقبلات، وورم ينكمش، وانخفاض كرات الدم البيضاء.",
+ "Colon cancer that has spread to the liver": "سرطان قولون انتشر إلى الكبد",
+ "A response, then progression with a new lesion and a rising marker.": "استجابة، ثم تقدم مع آفة جديدة وارتفاع في دلالة الورم.",
+ "Two separate cancers": "سرطانان منفصلان",
+ "A breast cancer, and a year later a colon cancer, in one patient.": "سرطان ثدي، وبعد عام سرطان قولون، لدى مريضة واحدة."
 }

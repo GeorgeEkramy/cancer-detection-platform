@@ -17,21 +17,31 @@ const SAID: Record<string, string> = {
 };
 const TONES = { baseline: "neutral", complete: "ok", partial: "ok", stable: "warn", progression: "danger" } as const;
 
-export function Response({ visits }: { visits: Visit[] }) {
+/** Matching already made, for a made-up patient. */
+export interface Matching {
+  chosen: Record<string, string>;
+  nodes: Record<string, boolean>;
+  fresh: Record<string, boolean>;
+}
+
+export function Response({ visits, start }: { visits: Visit[]; start?: Matching }) {
   const found = visits.map((v) => findMeasurements(v.text));
   // Which lesion each size belongs to, keyed by visit and position. Only the clinician can tell.
-  const [chosen, setChosen] = useState<Record<string, string>>({});
-  const [nodes, setNodes] = useState<Record<string, boolean>>({});
-  const [fresh, setFresh] = useState<Record<number, boolean>>({});
+  const [chosen, setChosen] = useState<Record<string, string>>(start?.chosen ?? {});
+  const [nodes, setNodes] = useState<Record<string, boolean>>(start?.nodes ?? {});
+  const [fresh, setFresh] = useState<Record<string, boolean>>(start?.fresh ?? {});
   if (!found.some((list) => list.length)) return null;
 
-  const measured: Measured[] = visits.map((visit, i) => ({
+  // A visit with no sizes at all is not a scan (a lab slip, an operation note), so it is not judged; unless new
+  // lesions were ticked for it, which must not be dropped without a word.
+  const scans = visits.map((visit, i) => ({ visit, sizes: found[i]! })).filter(({ visit, sizes }) => sizes.length || fresh[visit.id]);
+  const measured: Measured[] = scans.map(({ visit, sizes }) => ({
     date: visit.date,
     newLesions: fresh[visit.id],
     lesions: LESIONS.flatMap((id) => {
-      const at = found[i]!.findIndex((_, j) => chosen[`${visit.id}:${j}`] === id);
+      const at = sizes.findIndex((_, j) => chosen[`${visit.id}:${j}`] === id);
       if (at < 0) return [];
-      const { sides } = found[i]![at]!;
+      const { sides } = sizes[at]!;
       // RECIST: the longest diameter, but the short axis for a lymph node.
       return [{ id, node: !!nodes[id], mm: nodes[id] ? sides.at(-1)! : sides[0]! }];
     }),
@@ -96,7 +106,7 @@ export function Response({ visits }: { visits: Visit[] }) {
       {results.length > 0 && (
         <Table caption={t("Response by visit")} head={[t("Date"), t("Sum of target lesions"), t("From the first visit"), t("From the smallest"), t("Response")]}>
           {results.map((r, i) => (
-            <tr key={visits[i]!.id}>
+            <tr key={scans[i]!.visit.id}>
               <td className="whitespace-nowrap">{dayOf(new Date(r.date))}</td>
               <td dir="ltr">{whole(r.sum)} mm</td>
               <td dir="ltr">{i ? percent(r.fromFirst) : "–"}</td>
@@ -108,6 +118,7 @@ export function Response({ visits }: { visits: Visit[] }) {
           ))}
         </Table>
       )}
+      {results.length > 0 && scans.length < visits.length && <p className="mt-2 text-sm text-ink-soft">{t("Visits with no sizes in their papers are left out of the table.")}</p>}
       <p className="mt-3 text-xs text-ink-soft">{t("A calculator, not a report: check each size against the images, and judge non-target disease yourself.")}</p>
     </Card>
   );

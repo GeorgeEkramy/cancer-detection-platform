@@ -173,9 +173,12 @@ def console(audit: Audit, page, base: str, label: str, say: Say, password: str) 
 
     go(page, base, "patient-file", say, "Patient file")
     audit.check(page, f"{label} patient file")
-    press(page, say, "Show an example")
-    audit.check(page, f"{label} patient file example")
-    audit.walk_focus(page, f"{label} patient file focus")
+    # Two made-up patients: one fills the response table, the other gives the brief two tumours.
+    for made_up in ("Colon cancer that has spread to the liver", "Two separate cancers"):
+        page.get_by_role("main").get_by_role("button", name=say(made_up)).click()  # the name holds more text
+        audit.check(page, f"{label} patient file {made_up}")
+        audit.walk_focus(page, f"{label} patient file focus")
+        press(page, say, "Start an empty file")
 
     go(page, base, "signs", say, "Warning signs")
     audit.check(page, f"{label} warning signs")

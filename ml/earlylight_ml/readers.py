@@ -21,6 +21,7 @@ class Sample:
     image: str  # name inside the archive
     masks: tuple[str, ...] | None = None  # the lesion's outline files, () for none there, None for unknown
     extra: dict = field(default_factory=dict)
+    crop: int | None = None  # keep a middle square this wide, so that two sets show the same field of view
 
 
 def rows(archive: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
@@ -125,7 +126,64 @@ def isic2024(archive: zipfile.ZipFile, harmless: int = 1500) -> Iterator[Sample]
             yield Sample(patient=f"isic:{name}", label=label, image=names[f"{name}.jpg"])
 
 
+# Colon tissue as two publishers name it. Complex stroma (a mix by definition) and empty glass (nothing
+# to see, and all alike) are left out. Kather's "stroma" includes smooth muscle and its "debris", mucus.
+COLON_TUMOUR = ("01_TUMOR", "TUM")
+COLON_OTHER = ("02_STROMA", "04_LYMPHO", "05_DEBRIS", "06_MUCOSA", "07_ADIPOSE")
+COLON_OTHER += ("STR", "MUS", "LYM", "DEB", "MUC", "NORM", "ADI")
+COLON = dict.fromkeys(COLON_TUMOUR, "tumor") | dict.fromkeys(COLON_OTHER, "no_tumor")
+
+
+def kather(archive: zipfile.ZipFile) -> Iterator[Sample]:
+    """150 px tiles at 0.5 micrometres a pixel, cut from ten slides: the slide is the patient."""
+    for name in sorted(archive.namelist()):
+        found = re.fullmatch(r"[^/]+/(\d\d_[A-Z]+)/[^/]*?(CRC-Prim-HE-\d+)[^/]*\.tif", name)
+        if found and found[1] in COLON:
+            tissue = found[1][3:].lower()
+            yield Sample(
+                patient=f"kather:{found[2]}", label=COLON[found[1]], image=name, extra={"tissue": tissue}
+            )
+
+
+def crc_val(archive: zipfile.ZipFile, each: int = 3) -> Iterator[Sample]:
+    """224 px tiles at the same scale from another laboratory: the middle 150 px matches Kather's field.
+    Every third tile is enough to measure on."""
+    tiles = [n for n in sorted(archive.namelist()) if re.fullmatch(r"CRC-VAL-HE-7K/[A-Z]+/[^/]+\.tif", n)]
+    for name in tiles[::each]:
+        tissue = name.split("/")[1]
+        if tissue in COLON:
+            yield Sample(
+                patient=f"crc-val:{name}",
+                label=COLON[tissue],
+                image=name,
+                extra={"tissue": tissue.lower()},
+                crop=150,
+            )
+
+
+# The Bethesda system's four answers for a Pap smear, as what happens next.
+SMEARS = {
+    "Negative for Intraepithelial malignancy": "normal",
+    "Low squamous intra-epithelial lesion": "precancer",
+    "High squamous intra-epithelial lesion": "precancer",
+    "Squamous cell carcinoma": "malignant",
+}
+
+
+def lbc_cervix(archive: zipfile.ZipFile) -> Iterator[Sample]:
+    """Liquid-based Pap smear fields in one folder per answer. The publisher gives no patient numbers."""
+    for name in sorted(archive.namelist()):
+        parts = name.split("/")
+        if len(parts) >= 2 and parts[-2] in SMEARS and name.lower().endswith((".jpg", ".jpeg", ".png")):
+            yield Sample(
+                patient=f"lbc:{name}", label=SMEARS[parts[-2]], image=name, extra={"diagnosis": parts[-2]}
+            )
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
+    "kather-2016": kather,
+    "crc-val-7k": crc_val,
+    "lbc-cervix": lbc_cervix,
     "pad-ufes-20": pad_ufes,
     "isic2024-permissive": isic2024,
     "bus-bra": bus_bra,
