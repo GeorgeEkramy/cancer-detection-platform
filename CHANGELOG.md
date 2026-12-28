@@ -6,51 +6,48 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
-### Fixed
-
-- The breast check no longer refuses captures of a whole scanner screen: a refused picture gets a second look
-  with the scan cut out of it. On made-up screens, refusals went from 41% to none.
-- Under load the API stays well inside its memory limit, and quick requests no longer wait behind pictures: idle model
-  threads do not spin, and each process works on two pictures at a time
-  ([#127](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/127)).
+## [1.1.0] - 2026-12-28
 
 ### Added
 
-- A cervical smear model was trained and is **not** released: perfect on its own test pictures, it calls 95% of
-  abnormal fields from another laboratory normal. [Model card](docs/model-card-cervix.md)
-  ([#141](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/141)).
-- `earlylight_ml.shortcut`: how far colour and brightness alone get on a training set, reported in every released
-  model card.
-- "Check a scan" opens DICOM files: the picture is taken out on the user's own device, so nothing else in the file
-  is sent, and the file's pixel spacing fills in millimetres per pixel.
-- A mammogram model was trained and is **not** released: it says "not sure" to 98.5% of pictures from a second
-  collection. [Model card](docs/model-card-mammogram.md)
-  ([#133](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/133)).
-- A thyroid ultrasound model was trained and is **not** released: on a second collection it calls 38% of cancers
-  benign. [Model card](docs/model-card-thyroid.md), and `earlylight_ml.elsewhere` to score a model on another
-  collection ([#131](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/131)).
-- The kind-of-picture model is scored on thyroid ultrasound, liver ultrasound and mammograms from places it never
-  learnt from; the strays it stopped before, it stops there too
-  ([#121](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/121)).
+- "Check a scan" opens DICOM files. The picture is taken out on the user's own device, so nothing else in the file is
+  sent, and the file's pixel spacing fills in millimetres per pixel ([#138](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/138)).
+- A small model names the kind of picture before a check reads it, and a refused picture comes with a button that
+  switches to the check it belongs to ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117), release `models-4`).
 - Scan folders marks the series that may show the patient's name in the picture itself, and can black out the top of
-  those pictures in the copies, with a preview (uncompressed pictures, and ordinary colour JPEG as most ultrasound
-  machines write; [#125](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/125)).
+  those pictures in the copies, with a preview: uncompressed pictures, and ordinary colour JPEG as most ultrasound
+  machines write ([#125](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/125)).
 - Pathology reports with Arabic or Spanish wording are read for type, grade, stage, lymph nodes, margins and
-  receptors. Not measured: no labelled set of such reports is at hand
-  ([#61](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/61)).
-- The patient brief says which facts no paper states and when two reports give different values
-  ([#113](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/113)).
+  receptors. Not measured: no labelled set of such reports is at hand ([#61](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/61)).
+- The patient brief says which facts no paper states and when two reports give different values ([#113](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/113)).
+- Two tools for judging a picture model: `earlylight_ml.elsewhere` scores it on a collection from somewhere else, and
+  `earlylight_ml.shortcut` shows how far colour and brightness alone get. The released model cards give both.
+
+- The kind-of-picture model is scored on thyroid ultrasound, liver ultrasound and mammograms from places it never
+  learnt from; the strays it stopped before, it stops there too ([#121](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/121)).
 - Code to train a mammography check from a Cairo collection (CDD-CESM); no model of it has been released
   ([#108](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/108)).
-- A small model names the kind of picture before a check reads it, and a refused picture comes with a button that
-  switches to the check it belongs to ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117),
-  release `models-4`).
 
 ### Fixed
 
+- The breast check no longer refuses captures of a whole scanner screen: a refused picture gets a second look with the
+  scan cut out of it. On made-up screens, refusals went from 41% to none.
 - The brain MRI check answered mammograms and liver ultrasound, and the breast ultrasound check answered thyroid
-  ultrasound ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)). The first two are stopped;
-  a thyroid ultrasound still reaches the breast check about one time in three.
+  ultrasound ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)). The first two are stopped; a thyroid ultrasound still reaches the breast check about one
+  time in three.
+- Under load the API stays well inside its memory limit, and quick requests no longer wait behind pictures: idle model
+  threads do not spin, and each process works on two pictures at a time ([#127](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/127)).
+
+### Trained and not released
+
+Each of these failed on pictures from elsewhere, and its model card says how.
+
+- Cervical smear: perfect on its own test pictures, it calls 95% of abnormal fields from another laboratory normal
+  ([card](docs/model-card-cervix.md), [#141](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/141)).
+- Thyroid ultrasound: on a second collection it calls 38% of cancers benign
+  ([card](docs/model-card-thyroid.md), [#131](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/131)).
+- Mammogram: "not sure" to 98.5% of pictures from a second collection
+  ([card](docs/model-card-mammogram.md), [#133](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/133)).
 
 ## [1.0.0] - 2026-12-28
 
@@ -175,5 +172,6 @@ Released as [models-1](https://github.com/GeorgeEkramy/cancer-detection-platform
 ultrasound and brain MRI models with their metadata and input checks, and the survival coefficients. Read the
 [model cards](docs/model-card-breast.md) before using one.
 
-[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.0.0...main
+[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.1.0...main
+[1.1.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/v1.0.0

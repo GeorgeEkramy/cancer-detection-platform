@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/GeorgeEkramy/cancer-detection-platform"
 url: "https://github.com/GeorgeEkramy/cancer-detection-platform"
 license: MIT
-version: 1.0.0
+version: 1.1.0
 abstract: >-
   A web application for cancer decision support: breast ultrasound and brain MRI picture checks with a lesion
   outline and a "not sure" answer, survival curves from registry data, RECIST 1.1 response, lab trends, pathology
