@@ -12,7 +12,7 @@
 
 ## Contents
 
-[The problem](#the-problem) · [What it does](#what-it-does) · [Results](#results) · [Which cancers](#which-cancers) ·
+[The problem](#the-problem) · [What it does](#what-it-does) · [The app](#the-app) · [Results](#results) · [Which cancers](#which-cancers) ·
 [How it is built](#how-it-is-built) · [Data](#data) · [Rules it keeps](#rules-it-keeps) · [Run it](#run-it) ·
 [Train a model](#train-a-model) · [Roadmap](#roadmap)
 
@@ -39,7 +39,7 @@ nobody can say which one is urgent.
 | **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
 | **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | [Ready](#the-app) |
 | | Ten languages, Arabic right to left; accounts; API with FHIR reports | [Ready](#the-app) |
-| **Patients** | Symptom questions and when to see a doctor, in ten languages | Planned |
+| **Patients** | Warning signs to tick, when to see a doctor and when to call for help, printable, in ten languages | [Ready](#warning-signs) |
 
 ## The app
 
@@ -47,6 +47,15 @@ nobody can say which one is urgent.
 
 The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. The
 tests run axe on the pages; an audit of contrast, target size and reflow in a real browser is still to be done.
+
+## Warning signs
+
+For patients, with no account: tick what you have noticed and read what to do. It runs on the device, never says there is
+no cancer, and puts the emergencies first. The signs are adapted from the
+[National Cancer Institute](https://www.cancer.gov/about-cancer/diagnosis-staging/symptoms), and when a stroke or a fit
+needs an ambulance from the Centers for Disease Control and Prevention
+([stroke](https://www.cdc.gov/stroke/signs-symptoms/), [seizures](https://www.cdc.gov/epilepsy/first-aid-for-seizures/)).
+Neither endorses EarlyLight. The translations are ours; the NCI does not endorse them.
 
 ## Results
 

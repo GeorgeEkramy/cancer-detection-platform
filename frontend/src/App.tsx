@@ -13,6 +13,7 @@ const Worklist = lazy(() => import("./pages/Worklist"));
 const PatientFile = lazy(() => import("./pages/PatientFile"));
 const Survival = lazy(() => import("./pages/Survival"));
 const Cancers = lazy(() => import("./pages/Cancers"));
+const Signs = lazy(() => import("./pages/Signs"));
 const Api = lazy(() => import("./pages/Api"));
 const About = lazy(() => import("./pages/About"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="patient-file" element={<PatientFile />} />
           <Route path="survival" element={account(<Survival />)} />
           <Route path="cancers" element={<Cancers />} />
+          <Route path="signs" element={<Signs />} />
           <Route path="developers" element={<Api />} />
           <Route path="account" element={account(<Account />)} />
           {/* The server enforces the role; this only hides a page that would fail. */}

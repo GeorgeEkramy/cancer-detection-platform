@@ -192,6 +192,20 @@ describe("the one-page brief", () => {
 });
 
 describe("the other pages", () => {
+  it("tells a patient, without an account, when to see a doctor and when to call for help", async () => {
+    const user = userEvent.setup();
+    renderApp("/signs");
+
+    expect(await screen.findByText(/That does not mean there is no cancer/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Call your local emergency number now for:" })).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Blood in the urine"));
+    expect(screen.getByText("See a doctor about what you ticked.")).toBeInTheDocument();
+    expect(screen.queryByText(/it can be a stroke/)).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText("Drooping of one side of the face"));
+    expect(screen.getByText(/it can be a stroke/)).toBeInTheDocument();
+    expect(await problems()).toEqual([]);
+  });
+
   it("shows the worklist and takes an outcome", async () => {
     const item = { id: 3, task: "brain", title: "Scan 3", answer: "glioma", probability: 0.99, reading: null, outcome: null, created_at: "2026-12-28T10:00:00Z" };
     const sent = server({ "/cases": { items: [item], total: 1 }, "/cases/agreement": { with_outcome: 0 }, "/cases/3": item });

@@ -1,4 +1,4 @@
-import { ChartColumn, FolderOpen, HeartPulse, ListChecks, LogIn, LogOut, Menu, Plug, Ribbon, ScanSearch, Sunrise, Users } from "lucide-react";
+import { ChartColumn, FolderOpen, HeartPulse, ListChecks, LogIn, LogOut, Menu, Plug, Ribbon, ScanSearch, Stethoscope, Sunrise, Users } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { seesAdmin, useAuth } from "../lib/auth";
@@ -21,6 +21,7 @@ const PAGES = [
   { to: "/patient-file", label: msg("Patient file"), icon: FolderOpen },
   { to: "/survival", label: msg("Survival outlook"), icon: HeartPulse },
   { to: "/cancers", label: msg("Cancers covered"), icon: Ribbon },
+  { to: "/signs", label: msg("Warning signs"), icon: Stethoscope },
   { to: "/developers", label: msg("Hospital API"), icon: Plug }, // not /api: the server answers that itself
   { to: "/about", label: msg("How good is it"), icon: ChartColumn },
   { to: "/admin", label: msg("Admin"), icon: Users, adminOnly: true },
