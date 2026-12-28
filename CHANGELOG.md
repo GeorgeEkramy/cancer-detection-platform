@@ -14,6 +14,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A mammogram model was trained and is **not** released: it says "not sure" to 98.5% of pictures from a second
+  collection. [Model card](docs/model-card-mammogram.md)
+  ([#133](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/133)).
 - A thyroid ultrasound model was trained and is **not** released: on a second collection it calls 38% of cancers
   benign. [Model card](docs/model-card-thyroid.md), and `earlylight_ml.elsewhere` to score a model on another
   collection ([#131](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/131)).

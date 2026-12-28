@@ -219,3 +219,12 @@ def test_a_second_thyroid_collection_is_labelled_by_its_folder(tmp_path):
         Image.new("L", (8, 8)).save(tmp_path / folder / "1.jpg")
     with Folder(tmp_path) as archive:
         assert [sample.label for sample in READERS["thyroid-ptc-us"](archive)] == ["benign", "malignant"]
+
+
+def test_mastery_mammograms_are_cancer_or_not_by_their_folder(tmp_path):
+    for folder in ("Cancer", "Non-Cancer"):
+        (tmp_path / "Original Dataset" / folder).mkdir(parents=True)
+        Image.new("L", (8, 8)).save(tmp_path / "Original Dataset" / folder / "1.jpg")
+    with Folder(tmp_path) as archive:
+        assert [sample.label for sample in READERS["mammogram-mastery"](archive)] == ["malignant", "benign"]
+

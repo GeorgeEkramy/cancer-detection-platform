@@ -165,6 +165,11 @@ assembled by the same research group with its colours evened out, so it is **not
 AUC 0.958 on its publisher's test pictures, 0.755 on a second collection, where it called 38% of cancers benign. A
 check like that is not offered. [Model card](docs/model-card-thyroid.md).
 
+### Mammogram: trained, not released
+
+AUC 0.914 on its own test pictures, where it still says "not sure" to half. On a second collection it says "not sure"
+to 98.5%. [Model card](docs/model-card-mammogram.md).
+
 ### Would a larger model do better?
 
 Two large models trained on other pictures were tried as they are: a logistic regression on their frozen features,

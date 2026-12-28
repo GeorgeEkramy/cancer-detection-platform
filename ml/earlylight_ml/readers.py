@@ -236,6 +236,13 @@ def thyroid_ptc(archive: Folder) -> Iterator[Sample]:
         yield Sample(patient=f"thyroid-ptc-us:{name}", label=label, image=name)
 
 
+def mammogram_mastery(archive: Folder) -> Iterator[Sample]:
+    """Mammograms from Iraq, cancer or not, told apart by folder."""
+    for name in sorted(n for n in archive.namelist() if n.lower().endswith(".jpg")):
+        label = "malignant" if name.split("/")[-2] == "Cancer" else "benign"
+        yield Sample(patient=f"mammogram-mastery:{name}", label=label, image=name)
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "kather-2016": kather,
     "crc-val-7k": crc_val,
@@ -249,6 +256,7 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "tn5000": tn5000,
     "cdd-cesm": cdd_cesm,
     "thyroid-ptc-us": thyroid_ptc,
+    "mammogram-mastery": mammogram_mastery,
     "pmram": pmram,
 }
 
