@@ -13,7 +13,7 @@ import { ANSWERS, CHECKS, classesOf } from "../lib/labels";
 import type { Models } from "../lib/types";
 
 const KINDS = ["image/png", "image/jpeg"];
-const MOST_BYTES = 6_000_000; // the same as the server takes
+const MOST_BYTES = 20_000_000; // large ones are made smaller before they are sent
 // One open picture of each kind, to try the page with. Credit is shown beside it.
 const EXAMPLES: Record<string, { file: string; credit: string }> = {
   breast: { file: "/examples/breast.png", credit: "BUSI (Al-Dhabyani et al., 2020), CC BY 4.0" },
