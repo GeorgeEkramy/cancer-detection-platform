@@ -1,5 +1,7 @@
 # Operations
 
+**On this page:** [From a change to production](Operations.md#from-a-change-to-production) · [Where it runs](Operations.md#where-it-runs) · [Under load](Operations.md#under-load) · [Watching it](Operations.md#watching-it)
+
 ## From a change to production
 
 ```mermaid
@@ -45,3 +47,7 @@ job queue yet: heavy load shows up as slower answers, then rate limits.
 
 Structured request logs, Prometheus metrics at `/metrics` (not public), health and readiness probes, and an audit log
 of sign-ins, account changes and case changes.
+
+---
+
+Next: [Best practices](Best-practices.md)

@@ -46,3 +46,7 @@ Report a vulnerability privately, as
 
 **Not done:** an independent penetration test, certification or a data protection assessment. All three come before
 any real patient data.
+
+---
+
+Next: [Operations](Operations.md)
