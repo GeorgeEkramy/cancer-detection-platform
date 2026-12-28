@@ -31,13 +31,22 @@ nobody can say which one is urgent.
 | | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
 | | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Model ready](#brain-mri) |
 | | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures) and [brain](docs/model-card-brain.md#wrong-pictures) ready |
-| **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | In progress |
-| | Lab slips and tumour markers in one unit per test, with trends | In progress |
-| | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | Planned |
+| **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | [Ready](#the-app) |
+| | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
+| | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | [Ready](#the-app) |
+| | Pathology reports read into histology, grade, stage and markers, each with its sentence | [Ready](#pathology-reports) |
 | | DICOM folders from several centres merged by date, scan type and body region, patient details removed | Planned |
 | **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
-| **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | Planned |
+| **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | [Ready](#the-app) |
+| | Ten languages, Arabic right to left; accounts; API with FHIR reports | [Ready](#the-app) |
 | **Patients** | Symptom questions and when to see a doctor, in ten languages | Planned |
+
+## The app
+
+<img src="docs/app-check.png" width="72%" alt="A brain MRI checked: the answer, how likely, and the tumour outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
+
+The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. The
+tests run axe on the pages; an audit of contrast, target size and reflow in a real browser is still to be done.
 
 ## Results
 
@@ -113,6 +122,22 @@ From the kind of cancer, age, sex, stage and grade: the share of patients like t
 The score is how often, of two patients with the same cancer, the one who did worse was given the higher risk: 0.5 is
 chance, so **0.66 is modest**. It knows nothing of treatment or molecular markers, and these patients were mostly
 diagnosed before today's drugs.
+
+### Pathology reports
+
+The report reader is a set of rules, not a language model, so it runs on the doctor's device and shows the sentence
+each answer came from. Scored on 7,115 [TCGA reports](https://doi.org/10.1016/j.patter.2024.100933) it was not written
+against, beside what the registry records:
+
+| Field | Found in | Agrees with the registry when found |
+|---|---|---|
+| T category | 66% | 94.9% |
+| N category | 57% | 96.8% |
+| Grade | 81% | 91.0% |
+| Overall stage | 6% | 79.4% |
+
+A pathology report rarely states the overall stage, which is why it is seldom found. The reader is for English reports,
+and the doctor confirms every field.
 
 ## Which cancers
 
@@ -213,6 +238,7 @@ pip install -e ".[data]"
 python -m earlylight_ml.prepare breast --data data/raw --out data/work
 pytest
 uvicorn app.main:create_app --factory --app-dir backend   # the API, on http://127.0.0.1:8000/docs
+cd frontend && npm ci && npm run dev                      # the app, on http://127.0.0.1:5173
 ```
 
 The API reads trained models from `artifacts/` (see below) and says plainly when one is not there. Settings are

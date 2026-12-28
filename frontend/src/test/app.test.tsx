@@ -1,0 +1,223 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { MemoryRouter } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../App";
+import { Toaster } from "../components/feedback";
+import { CANCER_WORDS, GROUPS } from "../lib/cancer-words";
+import { AuthProvider } from "../lib/auth";
+import groups from "../../../ml/earlylight_ml/cancers.json";
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+type Sent = { url: string; method: string; body: unknown; headers: Headers };
+
+/** A server that knows the given answers, keyed by the end of the address; everything sent is kept. */
+function server(answers: Record<string, unknown>, username = "mona") {
+  const sent: Sent[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : init?.body;
+    sent.push({ url, method: init?.method ?? "GET", body, headers: new Headers(init?.headers) });
+    if (url.endsWith("/auth/refresh")) return username ? json({ access_token: "t", username, role: "member" }) : json({}, 401);
+    if (url.endsWith("/auth/options")) return json({ demo: true, signup: true });
+    const found = Object.entries(answers).find(([end]) => url.split("?")[0]!.endsWith(end));
+    return found ? json(found[1]) : json({ message: "That could not be found. It may have been removed." }, 404);
+  }));
+  return sent;
+}
+
+function renderApp(path: string) {
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <App />
+          <Toaster />
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+/** Rules a browser without layout can judge; contrast and size are fixed by the styles. */
+async function problems() {
+  const found = await axe.run(document.body, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+  return found.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+const measures = { cases: 360, malignant: 117, auc: 0.926, sensitivity_at_95_specificity: 0.6, unsure: 0.25, cancers_called_benign: 0.043, accuracy_when_decided: 0.903, dice: 0.861 };
+const MODELS = { breast: { task: "breast", trained: "2026-12-28", classes: ["benign", "malignant"], results: { test: measures, outside: measures } } };
+const ANSWER = {
+  answer: "malignant",
+  probability: 0.94,
+  probabilities: { benign: 0.06, malignant: 0.94 },
+  lesion: { long: 120, short: 80, ends: [[10, 10], [110, 76]] },
+  outline: "data:image/png;base64,AA==",
+  heat: "data:image/png;base64,AA==",
+  width: 200,
+  height: 100,
+};
+
+beforeEach(() => {
+  URL.createObjectURL = vi.fn(() => "blob:picture");
+  URL.revokeObjectURL = vi.fn();
+});
+
+describe("checking a scan", () => {
+  it("asks for the clinician's reading first, shows the answer and saves it", async () => {
+    const sent = server({ "/models": MODELS, "/analyse/breast": ANSWER, "/cases": { id: 1 } });
+    renderApp("/");
+    const user = userEvent.setup();
+    await user.upload(await screen.findByLabelText("Choose a picture", { selector: "input" }), new File(["x"], "scan.png", { type: "image/png" }));
+    await user.selectOptions(screen.getByLabelText("Your reading first (optional)"), "benign");
+    await user.click(screen.getByRole("button", { name: "Check the picture" }));
+
+    expect(await screen.findByText("Probability of malignancy: 94%")).toBeInTheDocument();
+    expect(screen.getByText("You said “Benign”; the model says “Malignant”.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Your reading first (optional)")).toBeDisabled(); // cannot be changed after seeing
+    await user.type(screen.getByLabelText("Millimetres per pixel"), "0.1");
+    expect(screen.getByText(/About 12\.0 × 8\.0 mm/)).toBeInTheDocument();
+    expect(await problems()).toEqual([]);
+
+    await user.type(screen.getByLabelText("Your label"), "Study 7");
+    await user.click(screen.getByRole("button", { name: "Save to worklist" }));
+    expect(await screen.findByText("Saved to your worklist.")).toBeInTheDocument();
+    expect(sent.find((s) => s.url.endsWith("/cases"))!.body).toEqual({ task: "breast", title: "Study 7", answer: "malignant", probability: 0.94, reading: "benign" });
+  });
+
+  it("gives no answer for the wrong kind of picture, and says why", async () => {
+    server({ "/models": MODELS, "/analyse/breast": { ...ANSWER, answer: "other_kind", probability: null, probabilities: null, lesion: null, outline: null, heat: null } });
+    renderApp("/");
+    const user = userEvent.setup();
+    await user.upload(await screen.findByLabelText("Choose a picture", { selector: "input" }), new File(["x"], "skin.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: "Check the picture" }));
+    expect(await screen.findByText(/does not look like a breast ultrasound picture/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save to worklist" })).not.toBeInTheDocument();
+  });
+
+  it("refuses a file it cannot send before sending it", async () => {
+    const sent = server({ "/models": MODELS });
+    renderApp("/");
+    const user = userEvent.setup({ applyAccept: false });
+    await user.upload(await screen.findByLabelText("Choose a picture", { selector: "input" }), new File(["x"], "scan.dcm", { type: "application/dicom" }));
+    expect(await screen.findByText("Send a PNG or JPEG picture.")).toBeInTheDocument();
+    expect(sent.some((s) => s.url.includes("/analyse"))).toBe(false);
+  });
+});
+
+describe("a skin spot", () => {
+  const SKIN = { skin: { task: "skin", trained: "2026-12-28", classes: ["benign", "precancer", "malignant"], answers: { regions: ["ARM", "FACE"], symptoms: ["itch", "bleed"] }, results: { test: measures } } };
+
+  it("asks about the patient and sends what was answered beside the picture, not in the address", async () => {
+    const sent = server({ "/models": SKIN, "/analyse/skin": { ...ANSWER, answer: "precancer", probabilities: { benign: 0.06, precancer: 0.8, malignant: 0.14 }, lesion: null, outline: null } });
+    renderApp("/");
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText("Age in years"), "61");
+    await user.selectOptions(screen.getByLabelText("Where is the spot?"), "Face");
+    await user.click(screen.getByRole("checkbox", { name: "It bleeds" }));
+    const photo = () => new File(["x"], "spot.png", { type: "image/png" });
+    await user.upload(screen.getByLabelText("Choose a picture", { selector: "input" }), photo());
+    expect(screen.getByLabelText("Age in years")).toHaveValue(61); // answers typed before the picture are kept
+    await user.click(screen.getByRole("button", { name: "Check the picture" }));
+
+    expect(await screen.findByText("Probability of cancer or precancer: 94%")).toBeInTheDocument();
+    const call = sent.find((s) => s.url.includes("/analyse/skin"))!;
+    expect(call.url).toBe("/api/v1/analyse/skin");
+    expect(JSON.parse(call.headers.get("X-Answers")!)).toEqual({ age: 61, region: "FACE", bleed: true });
+    expect(await problems()).toEqual([]);
+    await user.upload(screen.getByLabelText("Choose a picture", { selector: "input" }), photo());
+    expect(screen.getByLabelText("Age in years")).toHaveValue(null); // another picture may be another patient
+  });
+});
+
+describe("survival outlook", () => {
+  const outlook = { years: [1, 3, 5], survival: [0.9, 0.7, 0.55], low: [0.85, 0.62, 0.45], high: [0.93, 0.76, 0.63], curve: Array.from({ length: 121 }, (_, m) => 1 - m / 200), inputs: { age: 1.2, stage: 2.1 }, patients: 809, events: 112, concordance: 0.71 };
+
+  it("shows what happened to patients like this one, and how much to trust it", async () => {
+    const sent = server({ "/outlook": { types: { BRCA: "Breast cancer (invasive)" }, trained: "2026-12-28", results: {}, OS: outlook, PFI: null } });
+    renderApp("/survival");
+    const user = userEvent.setup();
+    await user.selectOptions(await screen.findByLabelText("Cancer"), "BRCA");
+    await user.type(screen.getByLabelText("Age at diagnosis"), "58");
+    await user.selectOptions(screen.getByLabelText("Stage"), "III");
+    await user.click(screen.getByRole("button", { name: "Show the outlook" }));
+
+    expect(await screen.findByText("range 45% to 63%")).toBeInTheDocument();
+    expect(screen.getByText("Stage: risk of death × 2.10")).toBeInTheDocument();
+    expect(screen.getByText("Based on 809 patients with this cancer, 112 of whom died.")).toBeInTheDocument();
+    expect(sent.find((s) => s.method === "POST" && s.url.endsWith("/outlook"))!.body).toEqual({ type: "BRCA", age: 58, stage: "III" });
+    expect(await problems()).toEqual([]);
+  });
+});
+
+describe("the patient file", () => {
+  it("lines up lab values and judges response, without an account and without sending anything", async () => {
+    const sent = server({}, "");
+    renderApp("/patient-file");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Show an example" }));
+
+    const labs = screen.getByRole("region", { name: "Lab results by visit" });
+    expect(within(labs).getByRole("rowheader", { name: /CEA/ }).parentElement).toHaveTextContent("24.6");
+
+    // The mass and the node at both visits.
+    for (const sentence of [/right lower lobe measuring/, /Enlarged subcarinal/]) {
+      await user.selectOptions(screen.getByLabelText(sentence), /right lower/.test(sentence.source) ? "1" : "2");
+    }
+    await user.selectOptions(screen.getByLabelText(/mass now 2\.6/), "1");
+    await user.selectOptions(screen.getByLabelText(/node short axis 1\.2/), "2");
+    await user.click(screen.getByRole("checkbox", { name: "Lesion 2 is a lymph node" }));
+
+    const response = screen.getByRole("region", { name: "Response by visit" });
+    expect(response).toHaveTextContent("Partial response"); // 63 mm to 38 mm
+    expect(sent.filter((s) => s.method === "POST" && !s.url.includes("/auth/"))).toEqual([]);
+    expect(await problems()).toEqual([]);
+  });
+});
+
+describe("the one-page brief", () => {
+  it("puts the tumour, the timeline and the values out of range on one page", async () => {
+    server({});
+    renderApp("/patient-file");
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Show an example" }));
+    const brief = (await screen.findByRole("heading", { name: "One-page brief" })).closest("section, div.rounded-xl, article") as HTMLElement | null;
+    const page = within(brief ?? document.body);
+    expect(page.getByText("IIIA")).toBeInTheDocument();
+    expect(page.getByText("T2a N2 M0")).toBeInTheDocument();
+    expect(page.getAllByText("Drug treatment").length).toBeGreaterThan(1);
+    expect(page.getByText("Dose change")).toBeInTheDocument();
+    expect(await problems()).toEqual([]);
+  });
+});
+
+describe("the other pages", () => {
+  it("shows the worklist and takes an outcome", async () => {
+    const item = { id: 3, task: "brain", title: "Scan 3", answer: "glioma", probability: 0.99, reading: null, outcome: null, created_at: "2026-12-28T10:00:00Z" };
+    const sent = server({ "/cases": { items: [item], total: 1 }, "/cases/agreement": { with_outcome: 0 }, "/cases/3": item });
+    renderApp("/worklist");
+    const user = userEvent.setup();
+    await user.selectOptions(await screen.findByLabelText("What Scan 3 turned out to be"), "meningioma");
+    expect(sent.find((s) => s.method === "PATCH")!.body).toEqual({ outcome: "meningioma" });
+    expect(await problems()).toEqual([]);
+  });
+
+  it("searches the catalogue and shows the measured results", async () => {
+    const cancers = [{ name: "Glioblastoma", group: "nervous", note: "" }, { name: "Colon cancer", group: "digestive", note: "" }];
+    server({ "/cancers": cancers, "/models": MODELS }, "");
+    renderApp("/cancers");
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText("Find a cancer"), "glio");
+    expect(screen.getByRole("link", { name: "Image check" })).toBeInTheDocument();
+    expect(screen.queryByText("Colon cancer")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "How good is it" }));
+    expect(await screen.findAllByRole("cell", { name: "0.926" })).toHaveLength(2); // unseen patients and unseen hospital
+    expect(await problems()).toEqual([]);
+  });
+
+  it("lists every cancer of the catalogue for translation", () => {
+    const names = groups.flatMap((g) => g.cancers.flatMap((c) => (typeof c === "string" ? [c] : [c.name, c.note])));
+    expect([...CANCER_WORDS].sort()).toEqual([...names].sort());
+    expect(Object.keys(GROUPS)).toEqual(groups.map((g) => g.group));
+  });
+});
