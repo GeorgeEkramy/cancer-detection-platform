@@ -6,6 +6,7 @@
 [![CI](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/ci.yml)
 [![Security](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/security.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/security.yml)
 [![Accessibility](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/a11y.yml/badge.svg)](https://github.com/GeorgeEkramy/cancer-detection-platform/actions/workflows/a11y.yml)
+[![Release](https://img.shields.io/github/v/release/GeorgeEkramy/cancer-detection-platform?filter=v*&color=0f766e)](https://github.com/GeorgeEkramy/cancer-detection-platform/releases)
 ![License](https://img.shields.io/badge/licence-MIT-blue)
 ![Data](https://img.shields.io/badge/data-open%20licences%20only-15803d)
 
@@ -37,7 +38,8 @@ nobody can say which one is urgent.
 | **Images** | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
 | | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Model ready](#brain-mri) |
 | | Skin spot photograph: benign, precancer or malignant, using the patient's answers too (itch, growth, bleeding) | [Model ready](#skin-spot-photograph) |
-| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures), [brain](docs/model-card-brain.md#wrong-pictures) and [skin](docs/model-card-skin.md#wrong-pictures) ready |
+| | Colon tissue tile (H&E): tumour or not | [Model ready](#colon-tissue-tile) |
+| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures), [brain](docs/model-card-brain.md#wrong-pictures), [skin](docs/model-card-skin.md#wrong-pictures) and [colon](docs/model-card-colon.md#wrong-pictures) ready |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | [Ready](#the-app) |
 | | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief, one section for each tumour when a patient has more than one, saying when a fact is missing or reports disagree, each with a link to recruiting trials | [Ready](#the-app) |
@@ -139,6 +141,22 @@ it mostly measures telling apart what a dermatologist would and would not cut ou
 answers "not sure" 57% of the time. It is for phone photographs only, and darker skin is essentially untested.
 [Why](docs/model-card-skin.md#read-the-headline-number-with-care).
 
+### Colon tissue tile
+
+One H&E-stained tile about 0.07 mm across: tumour or not. [Model card](docs/model-card-colon.md).
+
+| | Unseen slides | Second tile set (50 other patients) |
+|---|---|---|
+| Tiles (with tumour) | 876 (137) | 2,111 (411) |
+| AUC | 0.998 | 0.983 |
+| Accuracy when it does answer | 92.9% | 97.4% |
+| Answered "not sure" | 18% | 17% |
+| Tumour tiles called tumour-free | 0.0% | 1.7% |
+
+**A small base.** It learnt from seven slides and was tested on two, from one hospital's archive. The second set was
+assembled by the same research group with its colours evened out, so it is **not another laboratory**, and even there
+18% of tiles were refused as the wrong kind of picture. [Why](docs/model-card-colon.md#the-second-set-is-not-another-laboratory).
+
 ### Would a larger model do better?
 
 Two large models trained on other pictures were tried as they are: a logistic regression on their frozen features,
@@ -199,7 +217,7 @@ data exists for only some. The app says which is which for every type.
 | Skin | 7 | Basal cell, squamous cell, melanoma | Melanoma |
 | Breast and female reproductive | 11 | Breast (ultrasound) | Breast, ovary, womb, cervix |
 | Brain, spinal cord and nerves | 10 | Glioma, meningioma, pituitary tumour (MRI) | Glioma, glioblastoma |
-| Digestive | 14 | Later: colon, stomach, gullet | Colon, rectum, stomach, liver, pancreas and more |
+| Digestive | 14 | Colon (tissue tile); later: stomach, gullet | Colon, rectum, stomach, liver, pancreas and more |
 | Respiratory and chest | 6 | Later: lung | Lung, mesothelioma, thymoma |
 | Male reproductive and urinary | 10 | Later: kidney | Prostate, testis, bladder, kidney |
 | Blood, bone marrow and lymph | 16 | Later: leukaemia cells | AML, DLBCL |
@@ -215,6 +233,7 @@ flowchart LR
     skin["Skin photos"]
     breast["Breast ultrasound"]
     brain["Brain MRI"]
+    tissue["Stained tissue"]
     records["Clinical records"]
   end
   sources --> prepare["Prepare<br/>split by patient, drop duplicates"]
@@ -247,6 +266,8 @@ popular copy of a skin dataset is marked "public domain" although its source for
 | [PMRAM](https://data.mendeley.com/datasets/m7w55sw88b) | Brain MRI images, 938 used after removing copies | Bangladesh | CC BY 4.0 | Outside test |
 | [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
 | [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
+| [Kather 2016](https://zenodo.org/records/53169) | 4,121 of 5,000 colon tissue tiles from 10 slides | Germany | CC BY 4.0 | Training |
+| [CRC-VAL-HE-7K](https://zenodo.org/records/1214456) | Colon tissue tiles from 50 patients, every third one used | Germany | CC BY 4.0 | Second test |
 | [TCGA-CDR](https://doi.org/10.1016/j.cell.2018.02.052) | Curated outcomes of TCGA patients, 33 cancer types | United States mostly | NIH open access | Survival |
 | [CPTAC](https://proteomics.cancer.gov/programs/cptac) through the GDC | Clinical records of 2,208 patients | Several | NIH open access | Outside test |
 
@@ -330,8 +351,15 @@ model in memory, is what gets measured.
 
 ## Roadmap
 
-Work is tracked in [milestones](../../milestones) and [issues](../../issues): foundations, then skin, breast and brain
-models, the patient file, prognosis, the doctor's and patient's app, and a live release.
+Work is tracked in [milestones](../../milestones), [issues](../../issues) and the
+[roadmap board](https://github.com/users/GeorgeEkramy/projects/1).
+
+| Milestone | What it holds | State |
+|---|---|---|
+| v1.0.0 | Live app with the first picture checks, patient file, survival outlook | Released |
+| v1.1 | More cancer checks: cervix, thyroid, mammogram | In progress |
+| v1.2 | Clinical workflow: tumour-board pages, more report languages | In progress |
+| v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
 
 ## Contributing and security
 

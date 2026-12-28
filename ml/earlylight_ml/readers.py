@@ -147,7 +147,8 @@ def kather(archive: zipfile.ZipFile) -> Iterator[Sample]:
 
 
 def crc_val(archive: zipfile.ZipFile, each: int = 3) -> Iterator[Sample]:
-    """224 px tiles at the same scale from another laboratory: the middle 150 px matches Kather's field.
+    """224 px tiles at the same scale from fifty other patients (the same group's biobank), colour-normalised:
+    the middle 150 px matches Kather's field.
     Every third tile is enough to measure on."""
     tiles = [n for n in sorted(archive.namelist()) if re.fullmatch(r"CRC-VAL-HE-7K/[A-Z]+/[^/]+\.tif", n)]
     for name in tiles[::each]:

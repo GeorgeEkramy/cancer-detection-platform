@@ -7,8 +7,8 @@ import { decimal, percent, whole } from "../lib/format";
 import { ANSWERS, CHECKS } from "../lib/labels";
 import type { Measures, ModelInfo, Models, OutlookAbout } from "../lib/types";
 
-/** What differs from check to check: its data, what a missed case is called, what its second column is, its limits. */
-const WORDS: Record<string, { data: string; missed: string; outside: string; shortfalls: string[] }> = {
+/** What differs from check to check: its data, what a missed case is called, what its columns are, its limits. */
+const WORDS: Record<string, { data: string; missed: string; unseen?: string; outside: string; shortfalls: string[] }> = {
   breast: {
     data: "BUS-BRA · BUSI · BUS-UCLM (CC BY 4.0)",
     missed: msg("Cancers called benign"),
@@ -37,6 +37,17 @@ const WORDS: Record<string, { data: string; missed: string; outside: string; sho
       msg("Nearly all the harmless spots it was tested on were judged by eye, not biopsy. On biopsied spots it answered “not sure” more often than not."),
       msg("On small pictures from a body scanner, another kind of camera, it called 27% of cancers benign."),
       msg("Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it."),
+    ],
+  },
+  colon: {
+    data: "Kather 2016 · CRC-VAL-HE-7K (CC BY 4.0)",
+    missed: msg("Tumour tiles called tumour-free"),
+    unseen: msg("Unseen slides"),
+    outside: msg("Second tile set"),
+    shortfalls: [
+      msg("Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base."),
+      msg("The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ."),
+      msg("On that second set it refused nearly one tile in five as the wrong kind of picture."),
     ],
   },
 };
@@ -122,7 +133,7 @@ function Model({ model }: { model: ModelInfo }) {
       rows.push([t("{kind} found", { kind: t(ANSWERS[name]!) }), (m) => (m.per_class?.[name] ? share(m.per_class[name].found) : "–")]);
     }
   }
-  const head = [t("Measure"), t("Unseen patients"), ...(model.results.outside ? [t(words?.outside ?? "Other collection")] : [])];
+  const head = [t("Measure"), words?.unseen ? t(words.unseen) : t("Unseen patients"), ...(model.results.outside ? [t(words?.outside ?? "Other collection")] : [])];
 
   return (
     <Card title={t(CHECKS[model.task] ?? model.task)} hint={words?.data}>
