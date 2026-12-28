@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold
 
-from earlylight_ml.picture import letterbox
+from earlylight_ml.picture import erase_marks, letterbox
 from earlylight_ml.readers import READERS, Sample, open_set
 
 HERE = Path(__file__).parent
@@ -125,6 +125,10 @@ def prepare(task: str, data: Path, out: Path) -> dict:
                 if sample.crop:
                     left, top = (image.width - sample.crop) // 2, (image.height - sample.crop) // 2
                     image = image.crop((left, top, left + sample.crop, top + sample.crop))
+                seen = {}
+                if config.get("erase_marks"):
+                    image, count = erase_marks(image)
+                    seen["marks"] = "yes" if count >= 2 else "no"  # a measurement takes two
                 prints.append(fingerprint(image))
                 images.append(np.asarray(letterbox(image, size, Image.Resampling.BILINEAR)))
                 masks.append(
@@ -141,6 +145,7 @@ def prepare(task: str, data: Path, out: Path) -> dict:
                         "outlined": sample.masks is not None or sample.box is not None,
                         "image": sample.image,
                         **sample.extra,
+                        **seen,
                     }
                 )
         print(f"{dataset}: {sum(r['dataset'] == dataset for r in table)} images", flush=True)

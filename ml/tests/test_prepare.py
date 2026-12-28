@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from earlylight_ml.picture import erase_marks
 from earlylight_ml.prepare import disputed, fingerprint, groups_of, letterbox, outline, prepare, split
 from earlylight_ml.readers import READERS
 
@@ -175,3 +176,18 @@ def test_a_thyroid_box_becomes_the_answer_and_a_rough_outline(tmp_path):
         drawn = np.asarray(outline(archive, first, (8, 8))) > 0
     assert (first.label, second.label, second.image) == ("benign", "malignant", "TN/JPEGImages/000002.jpg")
     assert drawn.sum() == 8 and drawn[3:5, 2:6].all()
+
+
+def test_measurement_marks_are_erased_and_lines_are_left():
+    grey = np.full((120, 160), 60, dtype=np.uint8)
+    for row, column in ((40, 40), (80, 100)):
+        grey[row - 5 : row + 6, column - 1 : column + 1] = 230
+        grey[row - 1 : row + 1, column - 5 : column + 6] = 230
+    grey[30:41, 30:33] = 230  # the number beside a mark
+    grey[:, 140:142] = 230  # a screen line, which has no ends
+    grey[100:102, :] = 230
+    cleared, count = erase_marks(Image.fromarray(grey))
+    after = np.asarray(cleared)
+    assert count == 2
+    assert after[25:100, 25:120].max() == 60
+    assert after[:, 140].min() == 230 and after[100].min() == 230

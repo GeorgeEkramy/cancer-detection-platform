@@ -4,8 +4,10 @@ The texture of a picture, as an early stage of the model sees it, is compared wi
 pictures (principal components plus what they leave over). The model's final summary was tried first and let
 through 54% of brain scans: by then everything not needed for the answer has been thrown away.
 
-The limit is set so that about 1% of real validation pictures are refused, and the refusal rate is then
-measured on test pictures and on pictures of other kinds.
+The limit refuses at most about 1% of real validation pictures. Where every other kind of picture tried sits
+well beyond that point, the limit moves halfway to the nearest of them: pictures of the right kind from a new
+laboratory or camera fall in between, and a limit set on validation alone turns many of them away. The refusal
+rate is then measured on test pictures, outside pictures and the other kinds.
 
     python -m earlylight_ml.gate breast --work DIR --out DIR --data DIR --wrong brisc isic2024-permissive
 """
@@ -50,6 +52,15 @@ def distance(gate: dict, features: np.ndarray) -> np.ndarray:
     return (along**2 / gate["variance"]).mean(axis=1) + (over**2).sum(axis=1) / gate["rest"]
 
 
+def limit_between(real: np.ndarray, others: list[np.ndarray]) -> float:
+    """The distance past which a picture is refused: halfway, on a log scale, from where all but 1% of real
+    validation pictures lie to where the nearest other kind begins (its closest 1%). Never below the former.
+    """
+    floor = float(np.quantile(real, 1 - REFUSE_REAL))
+    nearest = min((float(np.quantile(d, REFUSE_REAL)) for d in others), default=floor)
+    return float(np.sqrt(floor * max(nearest, floor)))
+
+
 def features_of(session, images: np.ndarray) -> np.ndarray:
     """images: (N, size, size) or (N, size, size, 3) bytes, as the preparation step stores them.
 
@@ -88,15 +99,18 @@ def build(session, work: Path, meta: dict, wrong: dict[str, np.ndarray]) -> tupl
     with (work / "table.csv").open(encoding="utf-8") as handle:
         side = np.array([row["side"] for row in csv.DictReader(handle)])
     gate = fit(features_of(session, images[side == "train"]))
-    limit = float(np.quantile(distance(gate, features_of(session, images[side == "val"])), 1 - REFUSE_REAL))
-    refused = {}
-    for name, pictures in {**{s: images[side == s] for s in ("test", "outside")}, **wrong}.items():
-        if len(pictures):
-            refused[name] = {
-                "pictures": len(pictures),
-                "refused": float(np.mean(distance(gate, features_of(session, pictures)) > limit)),
-                "kind": "other" if name in wrong else "real",
-            }
+    others = {name: distance(gate, features_of(session, pictures)) for name, pictures in wrong.items()}
+    limit = limit_between(distance(gate, features_of(session, images[side == "val"])), list(others.values()))
+    real = {s: images[side == s] for s in ("test", "outside")}
+    measured = {name: distance(gate, features_of(session, p)) for name, p in real.items() if len(p)}
+    refused = {
+        name: {
+            "pictures": len(d),
+            "refused": float(np.mean(d > limit)),
+            "kind": "other" if name in wrong else "real",
+        }
+        for name, d in {**measured, **others}.items()
+    }
     return gate, {"limit": limit, "refused": refused}
 
 

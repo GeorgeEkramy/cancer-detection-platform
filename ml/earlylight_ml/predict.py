@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 
 from earlylight_ml.gate import distance
-from earlylight_ml.picture import Frame, answers, diameters, encode, largest_region, softmax
+from earlylight_ml.picture import Frame, answers, diameters, encode, erase_marks, largest_region, softmax
 
 OUTLINE_SURE = 0.5  # a pixel belongs to the lesion above this probability
 SMALLEST = 0.001  # an outlined region under this share of the picture is noise, not a lesion
@@ -70,6 +70,8 @@ class Model:
         colour = self.meta.get("colour", False)
         if colour and grey(picture):  # surer than texture: a grey picture is not what a colour check reads
             return dict(REFUSED)
+        if self.meta.get("erase_marks"):
+            picture = erase_marks(picture)[0]
         square = np.asarray(frame.fit(picture.convert("RGB" if colour else "L")), dtype=np.float32) / 255
         feed = {"images": square.transpose(2, 0, 1)[None] if colour else square[None, None]}
         if "answers" in self.meta:

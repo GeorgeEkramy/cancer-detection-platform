@@ -13,6 +13,61 @@ def letterbox(image: Image.Image, size: int, resample: Image.Resampling) -> Imag
     return Frame.of(image.size, size).fit(image, resample)
 
 
+# A sonographer's measurement mark: a bright "+", arms at least MARK_ARM pixels long that end before MARK_END.
+MARK_ARM, MARK_END, MARK_REACH = 4, 11, 18
+MARK_BRIGHT, MARK_STEP = 130, 40  # the arms' darkest pixel, and how far the corners between them lie below
+
+
+def marks(grey: np.ndarray) -> list[tuple[int, int]]:
+    """Where the measurement marks of an ultrasound picture are, as (row, column)."""
+    height, width = grey.shape
+    pad = np.pad(grey.astype(np.int16), MARK_END)
+
+    def moved(row: int, column: int) -> np.ndarray:
+        top, left = MARK_END + row, MARK_END + column
+        return pad[top : top + height, left : left + width]
+
+    arm = [(s * d, 0) for d in range(1, MARK_ARM + 1) for s in (1, -1)]
+    cross = [(0, 0), *arm, *((column, row) for row, column in arm)]
+    corners = [(a * d, b * d) for d in (2, 3) for a in (1, -1) for b in (1, -1)]
+    lowest = np.minimum.reduce([moved(*at) for at in cross])
+    between = np.mean([moved(*at) for at in corners], axis=0)
+    # A line has bright pixels far along it in two directions; a cross has ended in at least three.
+    far = ((MARK_END, 0), (-MARK_END, 0), (0, MARK_END), (0, -MARK_END))
+    ended = sum((moved(*at) < lowest - MARK_STEP / 2).astype(np.int8) for at in far)
+    hits = (lowest > MARK_BRIGHT) & (lowest - between > MARK_STEP) & (ended >= 3)
+
+    found: list[tuple[int, int]] = []
+    for row, column in zip(*np.nonzero(hits), strict=True):
+        if all(abs(row - r) > MARK_ARM or abs(column - c) > MARK_ARM for r, c in found):
+            found.append((int(row), int(column)))
+    return found
+
+
+def erase_marks(image: Image.Image) -> tuple[Image.Image, int]:
+    """The grey picture without its measurement marks and the numbers beside them, and how many there were.
+
+    Who gets measured goes partly with the diagnosis: a model must neither learn from the marks nor read them.
+    """
+    grey = np.array(image.convert("L"))
+    found = marks(grey)
+    for row, column in found:
+        window = (
+            slice(max(row - MARK_REACH, 0), row + MARK_REACH + 1),
+            slice(max(column - MARK_REACH, 0), column + MARK_REACH + 1),
+        )
+        patch = grey[window].astype(np.int16)
+        usual = np.median(patch)
+        bright = (patch > 150) & (patch > usual + 50)
+        grown = bright.copy()  # one pixel wider, for the soft edge around each stroke
+        grown[1:] |= bright[:-1]
+        grown[:-1] |= bright[1:]
+        grown[:, 1:] |= bright[:, :-1]
+        grown[:, :-1] |= bright[:, 1:]
+        grey[window][grown] = np.uint8(usual)
+    return Image.fromarray(grey), len(found)
+
+
 @dataclass(frozen=True)
 class Frame:
     """Where a picture sits inside the model's square, and the way back."""
