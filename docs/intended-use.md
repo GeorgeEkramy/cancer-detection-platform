@@ -22,7 +22,8 @@ This page states what it is designed for. It is not a permission to use it in ca
 | Warning signs | Patients and the public | Signs ticked on their own device | When to see a doctor and when to call for help | Finding out whether they have cancer. It never says there is none |
 | Cancer list | Anyone | Nothing | 100 cancer types, and what the app can do for each | Clinical reference |
 
-A skin photograph check is planned. No skin model is released, so the app does not offer that answer.
+A skin photograph check is planned, and code to train colon tissue and cervix smear checks exists. No model of those
+three is released, so the app does not offer their answers.
 
 ## Who the data came from
 

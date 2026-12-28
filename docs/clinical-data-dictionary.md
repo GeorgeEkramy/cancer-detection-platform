@@ -11,7 +11,7 @@ Every clinical field the app takes or gives. The sources of truth are `backend/a
 
 | Field | Type | Rules |
 |---|---|---|
-| `check` | `breast`, `brain` or `skin` | Only installed models answer. No skin model is released |
+| `check` | `breast`, `brain`, `skin`, `colon` or `cervix` | Only installed models answer. Breast and brain are the released ones |
 | picture | PNG or JPEG | At least 64 pixels on each side, at most 25 million pixels, 6 MB body. Turned upright from its EXIF data. The web page takes files up to 20 MB and sends one over 4 MB as JPEG with the same width and height |
 | `X-Answers` header (skin only) | JSON, at most 300 characters | All optional: `age` 0 to 120; `region` one of 14 body parts; `itch`, `grew`, `hurt`, `changed`, `bleed`, `elevation` true or false |
 
@@ -32,6 +32,8 @@ Every clinical field the app takes or gives. The sources of truth are `backend/a
 | `breast` | `benign`, `malignant` |
 | `brain` | `no_tumor`, `glioma`, `meningioma`, `pituitary` |
 | `skin` (no model) | `benign`, `precancer`, `malignant` |
+| `colon` (no model) | `no_tumor`, `tumor` |
+| `cervix` (no model) | `normal`, `precancer`, `malignant` |
 
 `unsure` means the set of classes that cannot be ruled out holds none, or more than one. Millimetres are never
 returned: the page multiplies pixels by a millimetres-per-pixel figure the clinician types (0.01 to 10).
@@ -144,7 +146,8 @@ Lines about urine, free PSA, ratios, ionised, direct or indirect values, HbA1c a
 ### RECIST 1.1
 
 The clinician assigns each size found to a target lesion and says whether it is a lymph node (short axis) and
-whether there are new lesions.
+whether there are new lesions. A visit whose papers hold no sizes is left out of the table, unless new lesions were
+ticked for it.
 
 | Response | Rule, on the sum of target lesions |
 |---|---|

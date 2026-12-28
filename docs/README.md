@@ -20,7 +20,7 @@ approved it. These documents say what it is for, where data goes, what has been 
 - [Brain MRI](model-card-brain.md)
 - [Survival estimates](model-card-survival.md)
 
-No skin model is released.
+No skin, colon or cervix model is released.
 
 ## Elsewhere in the repository
 
