@@ -9,3 +9,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      web:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: typescript # typescript-eslint does not support 7 yet
+        update-types: ["version-update:semver-major"]
