@@ -228,6 +228,17 @@ def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path
     return target
 
 
+def from_matlab(path: Path) -> None:
+    """One publisher gives its scans as a MATLAB file: write each frame as a picture, named by patient."""
+    from PIL import Image
+    from scipy.io import loadmat  # comes with scikit-learn
+
+    for patient in loadmat(path)["data"].ravel():
+        name = int(patient["id"].squeeze())
+        for number, frame in enumerate(patient["images"]):
+            Image.fromarray(frame).save(path.with_name(f"p{name:02d}-{number}.png"))
+
+
 def fetch(entry: dict, data: Path) -> None:
     label, credit, files = HOSTS[entry["source"]](entry)
     expected = entry.get("host_says", entry["licence"])
@@ -237,11 +248,16 @@ def fetch(entry: dict, data: Path) -> None:
         )
     if "only" in entry:  # the originals, not the publisher's augmented copies
         files = [file for file in files if file.path in entry["only"]]
+    if "under" in entry:  # the same, for a folder of originals
+        files = [file for file in files if file.path.startswith(tuple(entry["under"]))]
     folder = data / entry["id"]
     folder.mkdir(parents=True, exist_ok=True)
     total = 0
     for number, file in enumerate(files, 1):
-        total += download(file, folder, shrink=entry.get("shrink", 0)).stat().st_size
+        got = download(file, folder, shrink=entry.get("shrink", 0))
+        total += got.stat().st_size
+        if got.suffix == ".mat":
+            from_matlab(got)
         if number % 100 == 0:
             print(f"  {entry['id']}: {number}/{len(files)} files", flush=True)
     credit |= {"licence": entry["licence"], "cite": entry.get("cite"), "bytes": total, "files": len(files)}

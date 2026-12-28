@@ -5,10 +5,14 @@
     "breast-ultrasound": {
       "group": "ultrasound", "check": "breast", "learn": ["bus-bra", "busi"], "outside": ["bus-uclm", "rodrigues-us"]
     },
-    "thyroid-ultrasound": {"group": "ultrasound", "check": "thyroid", "learn": ["tn5000"]},
-    "liver-ultrasound": {"group": "ultrasound", "learn": ["liver-us"]},
+    "thyroid-ultrasound": {
+      "group": "ultrasound", "check": "thyroid", "learn": ["tn5000"], "outside": ["thyroid-ptc-us"]
+    },
+    "liver-ultrasound": {"group": "ultrasound", "learn": ["liver-us"], "outside": ["liver-byra"]},
     "brain-mri": {"group": "brain-mri", "check": "brain", "learn": ["brisc"], "outside": ["pmram"]},
-    "mammogram": {"group": "mammogram", "check": "mammogram", "learn": ["cdd-cesm"]},
+    "mammogram": {
+      "group": "mammogram", "check": "mammogram", "learn": ["cdd-cesm"], "outside": ["mammogram-mastery"]
+    },
     "colon-slide": {"group": "slide", "check": "colon", "learn": ["kather-2016"], "outside": ["crc-val-7k"]},
     "cervix-smear": {"group": "slide", "check": "cervix", "learn": ["lbc-cervix"]},
     "mouth-slide": {"group": "slide", "learn": ["oral-histology"]},
