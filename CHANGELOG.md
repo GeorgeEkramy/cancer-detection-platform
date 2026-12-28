@@ -6,6 +6,11 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- The patient brief says which facts no paper states and when two reports give different values
+  ([#113](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/113)).
+
 ## [1.0.0] - 2026-12-28
 
 The first release. Live at <https://earlylight-cancer.vercel.app> with four picture checks: breast ultrasound, brain

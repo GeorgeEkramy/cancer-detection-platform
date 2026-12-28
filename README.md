@@ -42,7 +42,7 @@ nobody can say which one is urgent.
 | | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures), [brain](docs/model-card-brain.md#wrong-pictures), [skin](docs/model-card-skin.md#wrong-pictures) and [colon](docs/model-card-colon.md#wrong-pictures) ready |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | [Ready](#the-app) |
 | | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
-| | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief, one section for each tumour when a patient has more than one, each with a link to recruiting trials | [Ready](#the-app) |
+| | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief, one section for each tumour when a patient has more than one, saying when a fact is missing or reports disagree, each with a link to recruiting trials | [Ready](#the-app) |
 | | Pathology reports read into histology, grade, stage and markers, each with its sentence | [Ready](#pathology-reports) |
 | | DICOM folders from several centres merged by date, scan type and body region, patient details removed | [Ready](#scan-folders) |
 | **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
