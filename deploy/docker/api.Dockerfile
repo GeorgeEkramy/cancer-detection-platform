@@ -1,4 +1,4 @@
-FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS build
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS build
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
 COPY ml ml
@@ -8,11 +8,11 @@ RUN python -m venv /venv \
     && /venv/bin/pip uninstall --yes pip
 
 # The released models, each checked against the checksum committed in deploy/models.json.
-FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS models
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS models
 COPY deploy/get_models.py deploy/models.json /deploy/
 RUN python /deploy/get_models.py --out /artifacts
 
-FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 # pip is removed: a running service installs nothing, and pip bundles its own copies of several libraries.
 RUN python -m pip uninstall --yes pip
 COPY --from=build /venv /venv
