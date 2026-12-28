@@ -8,6 +8,8 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 
 ### Added
 
+- Printing the patient file now gives the tumour-board pages: the brief, the lab trends and the RECIST 1.1 table
+  with the sentence each size was read from ([#62](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/62)).
 - A link from the one-page brief to recruiting trials on ClinicalTrials.gov for each tumour.
 - Dataset registry that asks each host for the licence and stops when it differs from the publisher's
   ([#29](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/29)).
