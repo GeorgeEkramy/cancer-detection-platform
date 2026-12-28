@@ -81,3 +81,6 @@ The sets do not record age or ethnicity, so fairness across them **could not be 
 A separate check compares the picture's texture with the training pictures and refuses what does not look like
 breast ultrasound. It refused 300 of 300 brain MRI slices and 300 of 300 skin close-ups, and also 1.1% of real test
 scans and 1.5% of the other hospital's.
+
+The stage was chosen by looking at those brain and skin pictures, so treat the 100% as optimistic. Other kinds
+of wrong picture (chest X-rays, photographs of documents) were not tried.
