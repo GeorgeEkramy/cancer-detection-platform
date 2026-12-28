@@ -171,7 +171,8 @@ It **does not** check the limit of two per organ, and it has no field for non-ta
 | Markers | ER, PR, HER2, EGFR, ALK, KRAS, BRAF, PD-L1, IDH1, MGMT, MSI/MMR, p53, p16, Ki-67, Gleason |
 | Brief | One section per tumour, grouped by the organ the report names; a report that calls a tumour metastatic is listed apart |
 
-The pathology reader works on English reports. Measured sizes are read from English and Arabic ones.
+The pathology reader is measured on English reports; it also reads common Arabic and Spanish wording, unmeasured.
+Measured sizes are read from English and Arabic ones.
 
 ## Audit events
 

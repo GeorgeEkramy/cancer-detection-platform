@@ -1,7 +1,8 @@
 /**
  * What a pathology report says about a tumour: type, grade, TNM, stage, lymph nodes, margins and markers.
  * Rules, not a model: every value can be traced to the words it came from, and a missing one stays missing.
- * Measured on TCGA's scanned reports by scripts/score-pathology.ts.
+ * English is measured on TCGA's scanned reports by scripts/score-pathology.ts. The Arabic and Spanish wording is
+ * not measured: no labelled set of such reports is at hand.
  */
 
 export interface Finding {
@@ -35,7 +36,7 @@ const found = (text: string, match: RegExpMatchArray, value: string): Finding =>
   return { value, from: text.slice(from, to).replace(/\s+/g, " ").trim(), at: start };
 };
 
-const ROMAN: Record<string, string> = { "1": "I", "2": "II", "3": "III", "4": "IV" };
+const ROMAN: Record<string, string> = { "1": "I", "2": "II", "3": "III", "4": "IV", الأولى: "I", الثانية: "II", الثالثة: "III", الرابعة: "IV" };
 const rank = (value: string) => ["0", "I", "II", "III", "IV"].indexOf(value.replace(/[ABC]\d?$/, ""));
 /** Scanners often read the zero in "pN0" as the letter O, and the one in "pT1" as an L or an I. */
 const digit = (text: string) => text.replace(/^o$/i, "0").replace(/^[li]$/i, "1").toLowerCase();
@@ -84,10 +85,10 @@ function highest(text: string, pattern: RegExp, prefix: string): Finding | null 
 }
 
 /** Livers are staged and graded too, for scarring and inflammation: none of that is about a tumour. */
-const NOT_A_TUMOUR = /\b(?:fibrosis|fibrotic|hepatitis|steato\w*|cirrhosis|trichrome|dysplasia|intraepithelial)\b[^.:]{0,40}$/i;
+const NOT_A_TUMOUR = /(?:\b(?:fibrosis|fibrotic|hepatitis|steato\w*|cirrhosis|trichrome|dysplasia|intraepithelial|cirrosis|esteatosis|displasia)\b|تليف|التهاب الكبد)[^.:]{0,40}$/i;
 
 function stage(text: string): Finding | null {
-  const pattern = /\bstage(?: group(?:ing)?)?\s*(?:is\b|of\b)?\s*[:-]?\s*(IV|III|II|I|[1-4])\s?([ABC])?([12])?(?![A-Za-z0-9.]\d|[A-Za-z0-9])/gi;
+  const pattern = /(?:\bstage(?: group(?:ing)?)?|\bestadio|المرحلة|مرحلة)\s*(?:is\b|of\b)?\s*[:-]?\s*(IV|III|II|I|[1-4]|الأولى|الثانية|الثالثة|الرابعة)\s?([ABC])?([12])?(?![A-Za-z0-9.]\d|[A-Za-z0-9])/gi;
   let best: Finding | null = null;
   for (const match of text.matchAll(pattern)) {
     const before = text.slice(Math.max(0, match.index - 60), match.index);
@@ -102,10 +103,10 @@ function stage(text: string): Finding | null {
 }
 
 const DIFFERENTIATED: [RegExp, string][] = [
-  [/\bun ?differentiated\b/i, "G4"],
-  [/\bpoorly[\s-]*differentiated\b|\bpoor differentiation\b|\bmoderately?[\s-]*(?:to|and|-|\/)[\s-]*poorly\b/i, "G3"],
-  [/\bmoderately?[\s-]*differentiated\b|\bmoderate differentiation\b|\bwell[\s-]*(?:to|and|-|\/)[\s-]*moderately\b/i, "G2"],
-  [/\bwell[\s-]*differentiated\b/i, "G1"],
+  [/\bun ?differentiated\b|\bindiferenciado\b|غير متمايز/i, "G4"],
+  [/\bpoorly[\s-]*differentiated\b|\bpoor differentiation\b|\bmoderately?[\s-]*(?:to|and|-|\/)[\s-]*poorly\b|\b(?:pobremente|poco) diferenciado\b|ضعيف(?:ة)? التمايز/i, "G3"],
+  [/\bmoderately?[\s-]*differentiated\b|\bmoderate differentiation\b|\bwell[\s-]*(?:to|and|-|\/)[\s-]*moderately\b|\bmoderadamente diferenciado\b|متوسط(?:ة)? التمايز/i, "G2"],
+  [/\bwell[\s-]*differentiated\b|\bbien diferenciado\b|(?:جيد|حسن)(?:ة)? التمايز/i, "G1"],
 ];
 const NUMBER: Record<string, string> = { "1": "G1", "2": "G2", "3": "G3", "4": "G4", i: "G1", ii: "G2", iii: "G3", iv: "G4" };
 
@@ -118,6 +119,7 @@ function grade(text: string): Finding | null {
     /\bG([1-4])\b(?=\s*[,;.]?\s*[ycr]{0,2}p ?[TN])/g,
     /(?:p ?[TNM] ?[0-4OX][a-d]?|carcinoma\w*|differentiated)\s*[,;.:]?\s*\bG([1-4])\b(?!\s*[-:,]?\s*\d)/gi,
     /(?<!nuclear )\bgrade\s*(?:is\b|of\b)?\s*[:-]?\s*([1-4]|IV|III|II|I)\b/gi,
+    /(?:\bgrado(?: histol[oó]gico)?|الدرجة(?: النسيجية)?|درجة الورم)\s*[:-]?\s*([1-4]|IV|III|II|I)\b/gi,
   ];
   for (const pattern of numbered) {
     for (const match of text.matchAll(pattern)) {
@@ -137,24 +139,24 @@ function grade(text: string): Finding | null {
 
 // Exact types first. A general one is used only when no exact type is named.
 const HISTOLOGY: [string, RegExp, general?: boolean][] = [
-  ["Invasive ductal carcinoma", /(?:invasive|infiltrating) duct(?:al)? (?:and lobular )?(?:adeno)?carcinoma|carcinoma ductale invasivum/gi],
-  ["Invasive lobular carcinoma", /(?:invasive|infiltrating) lobular carcinoma|carcinoma lobulare invasivum/gi],
-  ["Ductal carcinoma in situ", /ductal carcinoma in[\s-]situ|\bDCIS\b/g],
+  ["Invasive ductal carcinoma", /(?:invasive|infiltrating) duct(?:al)? (?:and lobular )?(?:adeno)?carcinoma|carcinoma ductale invasivum|carcinoma ductal (?:infiltrante|invasivo|invasor)|(?:سرطانة|سرطان|كارسينوما) (?:الأقنية|القنوات|قنوية|قنوي) (?:ال)?(?:غازية|غازي|مرتشحة|مرتشح|ارتشاحية|ارتشاحي)/gi],
+  ["Invasive lobular carcinoma", /(?:invasive|infiltrating) lobular carcinoma|carcinoma lobulare invasivum|carcinoma lobulillar (?:infiltrante|invasivo|invasor)|(?:سرطانة|سرطان|كارسينوما) (?:الفصيصات|فصيصية|فصيصي) (?:ال)?(?:غازية|غازي|مرتشحة|مرتشح)/gi],
+  ["Ductal carcinoma in situ", /ductal carcinoma in[\s-]situ|\bDCIS\b|[Cc]arcinoma [Dd]uctal in[\s-]situ|\bCDIS\b|(?:سرطانة|سرطان|كارسينوما) (?:الأقنية|القنوات|قنوية|قنوي) (?:ال)?موضعي(?:ة)?/g],
   ["Endometrioid adenocarcinoma", /endometrioid (?:type )?(?:adeno)?carcinoma/gi],
   ["Serous carcinoma", /serous (?:papillary )?(?:cyst)?(?:adeno)?carcinoma|papillary serous (?:adeno)?carcinoma/gi],
   ["Clear cell renal cell carcinoma", /clear[\s-]cell (?:type )?renal(?: cell)? carcinoma|renal cell carcinoma,? (?:of )?(?:the )?(?:conventional \()?clear[\s-]cell/gi],
   ["Papillary renal cell carcinoma", /papillary renal(?: cell)? carcinoma|renal cell carcinoma,? papillary/gi],
   ["Chromophobe renal cell carcinoma", /chromophobe (?:type )?(?:renal )?(?:cell )?carcinoma|renal cell carcinoma,? chromophobe/gi],
-  ["Papillary thyroid carcinoma", /papillary (?:thyroid )?(?:micro)?carcinoma(?=[^.]{0,80}thyroid)|papillary thyroid (?:micro)?carcinoma/gi],
-  ["Urothelial carcinoma", /(?:urothelial|transitional[\s-]cell) (?:cell )?carcinoma/gi],
-  ["Hepatocellular carcinoma", /hepatocellular carcinoma/gi],
+  ["Papillary thyroid carcinoma", /papillary (?:thyroid )?(?:micro)?carcinoma(?=[^.]{0,80}thyroid)|papillary thyroid (?:micro)?carcinoma|carcinoma papilar (?:de tiroides|tiroideo)|(?:سرطانة|سرطان) (?:الغدة )?الدرقية? الحليمي/gi],
+  ["Urothelial carcinoma", /(?:urothelial|transitional[\s-]cell) (?:cell )?carcinoma|carcinoma (?:urotelial|de c[eé]lulas transicionales)|(?:سرطانة|سرطان) (?:الخلايا )?(?:الانتقالية|الظهارية البولية)/gi],
+  ["Hepatocellular carcinoma", /hepatocellular carcinoma|hepatocarcinoma|carcinoma hepatocelular|(?:سرطانة|سرطان) الخلايا الكبدية/gi],
   ["Cholangiocarcinoma", /cholangiocarcinoma/gi],
-  ["Squamous cell carcinoma", /squamous(?:[\s-]cell)? carcinoma|carcinoma planoepitheliale/gi],
+  ["Squamous cell carcinoma", /squamous(?:[\s-]cell)? carcinoma|carcinoma planoepitheliale|carcinoma (?:escamoso|epidermoide|de c[eé]lulas escamosas)|(?:سرطانة|سرطان|كارسينوما) (?:الخلايا )?(?:ال)?(?:حرشفية|حرشفي)/gi],
   ["Mucinous adenocarcinoma", /mucinous (?:adeno)?carcinoma/gi],
   ["Acinar adenocarcinoma of the prostate", /(?:prostatic )?adenocarcinoma[^.]{0,40}gleason|acinar adenocarcinoma[^.]{0,30}prostat/gi],
   ["Neuroendocrine carcinoma", /neuroendocrine carcinoma|small[\s-]cell carcinoma/gi],
-  ["Melanoma", /melanoma/gi],
-  ["Glioblastoma", /glioblastoma/gi],
+  ["Melanoma", /melanoma|ميلانوما|(?:الورم|ورم) (?:ال)?ميلانيني/gi],
+  ["Glioblastoma", /glioblastoma|ورم (?:أرومي دبقي|الأرومة الدبقية)/gi],
   ["Oligodendroglioma", /oligodendroglioma/gi],
   ["Astrocytoma", /astrocytoma/gi],
   ["Mesothelioma", /mesothelioma/gi],
@@ -162,13 +164,13 @@ const HISTOLOGY: [string, RegExp, general?: boolean][] = [
   ["Seminoma", /\bseminoma/gi],
   ["Pheochromocytoma or paraganglioma", /pheochromocytoma|paraganglioma/gi],
   ["Adrenocortical carcinoma", /adreno[\s-]?cortical carcinoma/gi],
-  ["Lymphoma", /lymphoma(?!tous infiltrat)/gi],
-  ["Adenocarcinoma", /adenocarcinoma/gi, true],
-  ["Renal cell carcinoma", /renal[\s-]cell carcinoma/gi, true],
-  ["Sarcoma", /sarcoma/gi, true],
+  ["Lymphoma", /lymphoma(?!tous infiltrat)|linfoma|لمفوما|لمفومة|ليمفوما/gi],
+  ["Adenocarcinoma", /adenocarcinoma|(?:سرطانة|سرطان) (?:غدية|غدي|الغدي)|أدينوكارسينوما/gi, true],
+  ["Renal cell carcinoma", /renal[\s-]cell carcinoma|carcinoma (?:de c[eé]lulas )?renal(?:es)?\b|(?:سرطانة|سرطان) الخلايا الكلوية/gi, true],
+  ["Sarcoma", /sarcoma|ساركوما/gi, true],
 ];
 /** "No evidence of lymphoma" names what was looked for, not what was found. */
-const DENIED = /\b(?:no|not|negative for|free of|without|rule out|exclude[ds]?|history of)\b[^.:;]{0,30}$/i;
+const DENIED = /(?:\b(?:no|not|negative for|free of|without|rule out|exclude[ds]?|history of|sin|negativo para|descartar|antecedentes? de)\b|لا يوجد|لا توجد|لا دليل|بدون|عدم وجود|استبعاد|سلبي ل)[^.:;]{0,30}$/i;
 
 function histology(text: string): Finding | null {
   let best: { match: RegExpMatchArray; name: string; times: number; general: boolean } | null = null;
@@ -181,7 +183,9 @@ function histology(text: string): Finding | null {
 }
 
 function nodes(text: string): Finding | null {
-  const pattern = /lymph ?nodes?[^.;]{0,60}?\(?\b(\d{1,2}) ?(?:\/|of|out of) ?(\d{1,3})\b|\b(\d{1,2}) ?(?:\/|of|out of) ?(\d{1,3})\b[^.;]{0,30}?lymph ?nodes?/gi;
+  const node = "(?:lymph ?nodes?|\\bganglios?(?![a-z])(?: linf[aá]ticos?)?|العقد (?:اللمفاوية|الليمفاوية|اللمفية))";
+  const of = "(\\d{1,2}) ?(?:\\/|of|out of|de|من) ?(\\d{1,3})\\b";
+  const pattern = new RegExp(`${node}[^.;]{0,60}?\\(?\\b${of}|\\b${of}[^.;]{0,30}?${node}`, "gi");
   let positive = 0;
   let examined = 0;
   let first: RegExpMatchArray | null = null;
@@ -194,18 +198,20 @@ function nodes(text: string): Finding | null {
 }
 
 function margins(text: string): Finding | null {
-  const clear = /margins?[^.;]{0,60}?\b(?:negative|free|clear|uninvolved|not involved)\b|\b(?:negative|clear|uninvolved) (?:surgical |resection )?margins?/i;
-  const involved = /margins?[^.;]{0,40}?\b(?<!not )(?:positive|involved)\b|\bpositive (?:surgical |resection )?margins?/i;
+  const clear = /margins?[^.;]{0,60}?\b(?:negative|free|clear|uninvolved|not involved)\b|\b(?:negative|clear|uninvolved) (?:surgical |resection )?margins?|m[aá]rgen(?:es)?[^.;]{0,60}?\b(?:libres?|negativos?|no (?:afectados?|comprometidos?))\b|(?:الحواف|حواف (?:الاستئصال|القطع)|الهوامش)[^.;]{0,40}?(?:سليمة|خالية|سلبية|غير مصابة)/i;
+  const involved = /margins?[^.;]{0,40}?\b(?<!not )(?:positive|involved)\b|\bpositive (?:surgical |resection )?margins?|m[aá]rgen(?:es)?[^.;]{0,40}?\b(?<!no )(?:afectados?|comprometidos?|positivos?)\b|(?:الحواف|حواف (?:الاستئصال|القطع)|الهوامش)[^.;]{0,40}?(?<!غير )(?:مصابة|إيجابية|مرتشحة)/i;
   const bad = text.match(involved);
   if (bad && !/\b(?:not|no)\b[^.;]{0,20}$/i.test(text.slice(Math.max(0, bad.index! - 25), bad.index! + bad[0].length))) return found(text, bad, "involved");
   const good = text.match(clear);
   return good ? found(text, good, "clear") : null;
 }
 
-const RESULT = "(positive|negative|equivocal|not amplified|amplified|unmethylated|methylated|not detected|detected|mutated|mutation|wild[\\s-]?type|intact|loss|[0-3]\\+)";
+const RESULT = "(positive|negative|equivocal|not amplified|amplified|unmethylated|methylated|not detected|detected|mutated|mutation|wild[\\s-]?type|intact|loss|[0-3]\\+|positiv[oa]s?|negativ[oa]s?|إيجابية|إيجابي|موجبة|موجب|سلبية|سلبي|سالبة|سالب)";
+/** The same two answers, whichever language they were written in. */
+const inEnglish = (word: string) => (/^(?:positiv|إيجابي|موجب)/.test(word) ? "positive" : /^(?:negativ|سلبي|سالب)/.test(word) ? "negative" : word);
 const MARKERS: [string, string][] = [
-  ["ER", "(?:estrogen receptors?|oestrogen receptors?|\\bER\\b)"],
-  ["PR", "(?:progesterone receptors?|\\bPR\\b|\\bPgR\\b)"],
+  ["ER", "(?:estrogen receptors?|oestrogen receptors?|\\bER\\b|receptores? (?:de )?estr[oó]genos?|مستقبلات ال[إا]ستروجين)"],
+  ["PR", "(?:progesterone receptors?|\\bPR\\b|\\bPgR\\b|receptores? (?:de )?progesterona|مستقبلات البروجست(?:يرون|رون))"],
   ["HER2", "\\bHER[\\s-]?2(?:\\s?\\/\\s?neu)?"],
   ["EGFR", "\\bEGFR\\b"],
   ["ALK", "\\bALK\\b"],
@@ -225,7 +231,7 @@ function markers(text: string): Pathology["markers"] {
     // The result follows its marker closely: "ER: positive", "HER2 (3+)", "ER-positive". Another marker's
     // name in between would mean the result is that marker's.
     const match = text.match(new RegExp(`${words}(?:(?!\\b(?:ER|PR|HER|Ki)\\b)[^.;]){0,40}?${RESULT}`, "i"));
-    if (match) out.push({ name, ...found(text, match, match[1]!.toLowerCase()) });
+    if (match) out.push({ name, ...found(text, match, inEnglish(match[1]!.toLowerCase())) });
   }
   const signed = (name: string, pattern: RegExp) => {
     const match = text.match(pattern);
@@ -241,7 +247,8 @@ function markers(text: string): Pathology["markers"] {
 }
 
 export function readPathology(report: string): Pathology {
-  const text = report.replace(/\s+/g, " ");
+  // Arabic-Indic digits are read as 0-9, one for one.
+  const text = report.replace(/\s+/g, " ").replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
   return {
     histology: histology(text),
     grade: grade(text),
