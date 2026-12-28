@@ -129,12 +129,14 @@ def predict(model, images: np.ndarray, masks: np.ndarray, index: np.ndarray, dev
     return np.concatenate(margins), np.array(overlaps)
 
 
-def fit(task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True) -> Path:
+def fit(
+    task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True, seed: int = 0
+) -> Path:
     config, rows, images, masks, labels = load(task, work)
     hp = config["train"]
     epochs = epochs or hp["epochs"]
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    torch.manual_seed(0)
+    torch.manual_seed(seed)
     if device == "cuda":
         # Past the card's own memory Windows spills into ordinary memory and training crawls (16 times slower
         # here). An error is better: lower "batch" in tasks.json.
@@ -179,7 +181,7 @@ def fit(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
         if waited >= hp["patience"]:
             break
         model.train()
-        order = np.random.default_rng(epoch).permutation(train)
+        order = np.random.default_rng(1000 * seed + epoch).permutation(train)
         total = 0.0
         for step in range(steps):
             index = order[step * hp["batch"] : (step + 1) * hp["batch"]]
@@ -239,20 +241,36 @@ def fit(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
     return out / "best.pt"
 
 
-def export(weights: Path, out: Path, size: int, channels: int) -> Path:
-    model = Net(2, pretrained=False)
-    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
-    # One channel in for scans, three for photographs.
+class Ensemble(torch.nn.Module):
+    """The members' answers averaged, in one file. The picture summary is the first member's."""
+
+    def __init__(self, members: list[Net]):
+        super().__init__()
+        self.members = torch.nn.ModuleList(members)
+
+    def forward(self, images: torch.Tensor) -> tuple[torch.Tensor, ...]:
+        each = [member(images) for member in self.members]
+        scores, outline, heat = (torch.stack([one[i] for one in each]).mean(dim=0) for i in range(3))
+        return scores, outline, heat, each[0][3]
+
+
+def export(weights: list[Path], out: Path, size: int, channels: int) -> Path:
+    members = []
+    for path in weights:
+        member = Net(2, pretrained=False)
+        member.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+        members.append(member)
+    names = ["scores", "outline", "heat", "features"]
     target = out / "model.onnx"
     torch.onnx.export(
-        model.eval(),
+        Ensemble(members).eval(),
         (torch.zeros(1, channels, size, size),),
         str(target),
         dynamo=False,
         opset_version=17,
         input_names=["images"],
-        output_names=["scores", "outline", "heat", "features"],
-        dynamic_axes={name: {0: "batch"} for name in ("images", "scores", "outline", "heat", "features")},
+        output_names=names,
+        dynamic_axes={name: {0: "batch"} for name in ["images", *names]},
     )
     return target
 
@@ -282,44 +300,61 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
     heat = metrics.temperature(labels[val], margin)
     q = metrics.thresholds(labels[val], 1 / (1 + np.exp(-margin / heat)))
     result = {"temperature": heat, "thresholds": q, "splits": {}}
+    cases = []
     for name in ("test", "outside"):
         index = np.flatnonzero((side == name) & (labels >= 0))
         if not len(index):
             continue
         margin, overlap = run(index)
         p = 1 / (1 + np.exp(-margin / heat))
+        cases += [
+            {
+                "dataset": rows[i]["dataset"],
+                "image": rows[i]["image"],
+                "side": name,
+                "truth": int(labels[i]),
+                "probability": f"{chance:.5f}",
+                "dice": f"{shared:.4f}",
+            }
+            for i, chance, shared in zip(index, p, overlap, strict=True)
+        ]
         entry = metrics.report(labels[index], p, q) | {"dice": float(overlap[outlined[index]].mean())}
         groups = {}
         for key in ("dataset", "birads", "device"):
             for value in sorted({rows[i].get(key) or "" for i in index} - {""}):
                 members = np.array([rows[i].get(key) == value for i in index])
-                if members.sum() >= 20 and len(set(labels[index][members])) == 2:
+                if np.bincount(labels[index][members], minlength=2).min() >= 5:
                     groups[f"{key}={value}"] = {
                         k: v
                         for k, v in metrics.report(labels[index][members], p[members], q).items()
                         if k != "decision_curve"
                     }
         result["splits"][name] = entry | {"subgroups": groups}
+    with (out / "predictions.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, ["dataset", "image", "side", "truth", "probability", "dice"])
+        writer.writeheader()
+        writer.writerows(cases)
     return result
 
 
 def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True) -> dict:
-    started = time.time()
     config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
     out = out / task
-    best = fit(task, work, out, epochs, pretrained)
-    model = export(best, out, config["size"], 3 if config["colour"] else 1)
+    count = config["train"].get("members", 1)
+    weights = [fit(task, work, out / f"member{k}", epochs, pretrained, seed=k) for k in range(count)]
+    shutil.copy(out / "member0" / "history.json", out / "history.json")
+    model = export(weights, out, config["size"], 3 if config["colour"] else 1)
     result = evaluate(task, work, out)
     meta = {
         "task": task,
         "trained": dt.date.today().isoformat(),
         "classes": config["classes"],
         "size": config["size"],
+        "members": count,
         "temperature": result["temperature"],
         "thresholds": result["thresholds"],
         "bytes": {model.name: model.stat().st_size},
         "sha256": {model.name: hashlib.sha256(model.read_bytes()).hexdigest()},
-        "minutes": round((time.time() - started) / 60, 1),
         "results": result["splits"],
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
