@@ -104,6 +104,9 @@ Brain MRI's near-perfect figure flatters it: that public data numbers no patient
 
 ![Share of cancers each check called harmless, with its 95% interval](docs/figures/missed.svg)
 
+Uploads are not always as clean as published data. [What blur, compression and poor light do](docs/robustness.md): heavy
+damage is mostly refused, but a slight blur triples the breast check's missed cancers at an unseen hospital.
+
 Intervals come from running the released files again: AUC by resampling 2,000 times (patients where a set numbers them;
 otherwise pictures, which likely makes the interval too narrow), shares by Wilson's score interval. Every figure is in [`docs/results`](docs/results), with ROC and
 [calibration](docs/figures/calibration.svg) points, and `python -m earlylight_ml.confidence` reproduces them.

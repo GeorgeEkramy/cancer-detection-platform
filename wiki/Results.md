@@ -7,7 +7,7 @@ say where each check fails.
 "Elsewhere" is a source the model never saw: a Spanish hospital (breast), a Bangladeshi collection (brain), another kind
 of camera (skin), a second tile set from the same research group (colon).
 
-**On this page:** [How well it ranks (AUC)](Results.md#how-well-it-ranks-auc) · [The error that matters: cancer called harmless](Results.md#the-error-that-matters-cancer-called-harmless) · [How often it says "not sure"](Results.md#how-often-it-says-not-sure) · [Right when it does answer](Results.md#right-when-it-does-answer) · [Are the probabilities honest](Results.md#are-the-probabilities-honest) · [Read with care](Results.md#read-with-care) · [Against larger models](Results.md#against-larger-models)
+**On this page:** [How well it ranks (AUC)](Results.md#how-well-it-ranks-auc) · [The error that matters: cancer called harmless](Results.md#the-error-that-matters-cancer-called-harmless) · [How often it says "not sure"](Results.md#how-often-it-says-not-sure) · [Right when it does answer](Results.md#right-when-it-does-answer) · [Are the probabilities honest](Results.md#are-the-probabilities-honest) · [Read with care](Results.md#read-with-care) · [Damaged pictures](Results.md#damaged-pictures) · [Against larger models](Results.md#against-larger-models)
 
 ## How well it ranks (AUC)
 
@@ -68,6 +68,13 @@ camera.
 - **Colon:** seven training slides from one archive; no other laboratory has tested it.
 - **Intervals** say how much the figure depends on which similar cases were picked. They say nothing about a different
   scanner, hospital or population. Where a set numbers no patients they are likely too narrow.
+
+## Damaged pictures
+
+![Share of cancers called harmless under each kind of damage](https://raw.githubusercontent.com/GeorgeEkramy/cancer-detection-platform/main/docs/figures/robustness.svg)
+
+Heavy damage is mostly refused. Mild damage is answered, and that is where misses rise:
+[the figures and what to do](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/robustness.md).
 
 ## Against larger models
 
