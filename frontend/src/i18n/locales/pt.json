@@ -433,7 +433,6 @@
  "The example could not be loaded. Choose a picture of your own.": "Não foi possível carregar o exemplo. Escolha uma imagem sua.",
  "Your reading first (optional)": "Primeiro a sua leitura (opcional)",
  "Not given": "Não informada",
- "Drop a PNG or JPEG here, paste a screenshot, or choose a file.": "Solte aqui um PNG ou JPEG, cole uma captura de tela ou escolha um arquivo.",
  "Example picture: {source}": "Imagem de exemplo: {source}",
  "Check the picture": "Analisar a imagem",
  "Choose another picture": "Escolher outra imagem",
@@ -763,5 +762,8 @@
  "No, leave the pictures as they are": "Não, deixar as imagens como estão",
  "The top {share}": "Os {share} de cima",
  "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Ficheiros que não puderam ser tapados porque as imagens estão comprimidas: {count}. Abra-os antes de partilhar.",
- "Unseen pictures": "Imagens não vistas"
+ "Unseen pictures": "Imagens não vistas",
+ "Drop a PNG, JPEG or DICOM file here, paste a screenshot, or choose a file.": "Solte aqui um ficheiro PNG, JPEG ou DICOM, cole uma captura de ecrã ou escolha um ficheiro.",
+ "This DICOM file’s picture is in a form that cannot be opened here. Export it as PNG or JPEG.": "A imagem deste ficheiro DICOM está num formato que não pode ser aberto aqui. Exporte-a como PNG ou JPEG.",
+ "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "Só a imagem é enviada, nenhum dado do ficheiro. Antes de analisar, verifique se não há um nome nela."
 }

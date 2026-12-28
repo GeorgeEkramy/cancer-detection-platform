@@ -16,6 +16,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- "Check a scan" opens DICOM files: the picture is taken out on the user's own device, so nothing else in the file
+  is sent, and the file's pixel spacing fills in millimetres per pixel.
 - A mammogram model was trained and is **not** released: it says "not sure" to 98.5% of pictures from a second
   collection. [Model card](docs/model-card-mammogram.md)
   ([#133](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/133)).

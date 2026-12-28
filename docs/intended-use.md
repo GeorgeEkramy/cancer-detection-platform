@@ -13,7 +13,7 @@ This page states what it is designed for. It is not a permission to use it in ca
 
 | Function | For | Takes | Gives | Must not be used for |
 |---|---|---|---|---|
-| Breast ultrasound check | A clinician who is already looking at the picture | One B-mode picture, PNG or JPEG | Benign, malignant or "not sure", the probability, an outline and a heat map; or a refusal of the picture | Screening people without symptoms; deciding against a biopsy or follow-up; use by patients |
+| Breast ultrasound check | A clinician who is already looking at the picture | One B-mode picture, PNG, JPEG or DICOM | Benign, malignant or "not sure", the probability, an outline and a heat map; or a refusal of the picture | Screening people without symptoms; deciding against a biopsy or follow-up; use by patients |
 | Brain MRI check | A clinician who is already reading the scan | One T1-weighted slice | No tumour seen, glioma, meningioma, pituitary tumour or "not sure", with the same extras | Ruling a tumour out; screening; any other brain disease |
 | Skin spot check | A clinician who is looking at the spot | One close-up phone photograph, and optionally where it is and what the patient noticed | Benign, precancer, malignant or "not sure", the probability and a heat map; or a refusal of the picture | Reassuring anyone that a spot is harmless; screening; use by patients; dermoscopy or scanner images |
 | Colon tissue check | Someone who reads histology | One H&E-stained tile about 0.07 mm across | Tumour, no tumour or "not sure", the probability and a heat map; or a refusal of the picture | Diagnosing from a slide; grading, staging or margins; other organs; use by patients |
