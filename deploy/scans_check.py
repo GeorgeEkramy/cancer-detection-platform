@@ -1,4 +1,4 @@
-"""Black out the top of a JPEG-compressed scan in a real browser, on the built site, and look at the copy.
+"""Black out the top of a JPEG scan in a real browser, on the built site; then open it to be checked.
 
 The unit tests stand in for the browser's JPEG reader and writer; this is where the real ones run.
 
@@ -8,12 +8,13 @@ The unit tests stand in for the browser's JPEG reader and writer; this is where 
 import argparse
 import base64
 import io
+import secrets
 import struct
 import sys
 import zipfile
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page, sync_playwright
 
 DRAW = """() => {
   const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 300 });
@@ -54,6 +55,28 @@ def scan(jpeg: bytes) -> bytes:
     return start + meta + b"".join(body)
 
 
+def open_to_check(page: Page, base: str, upload: dict) -> list[int]:
+    """The size of the picture the check page shows for this file. That page needs an account."""
+    page.goto(base + "/register")
+    demo = page.get_by_role("button", name="Try the demo")
+    create = page.get_by_role("button", name="Create account")
+    demo.or_(create).first.wait_for()
+    if demo.count():
+        demo.click()
+    else:
+        page.get_by_label("Username").fill("scan-" + secrets.token_hex(4))
+        page.get_by_label("Password", exact=True).fill(secrets.token_urlsafe(18))
+        create.click()
+        page.get_by_role("button", name="I saved it, continue").click()
+    page.get_by_role("heading", level=1, name="Check a scan").wait_for()
+    page.get_by_label("Choose a picture", exact=True).set_input_files(upload)
+    page.get_by_text("Only the picture is sent").wait_for()
+    shown = page.locator("main img[src^='blob:']").first
+    shown.wait_for()
+    size = "async (img) => (await img.decode(), [img.naturalWidth, img.naturalHeight])"
+    return shown.evaluate(size)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("base")
@@ -74,12 +97,14 @@ def main() -> int:
         path = download.value.path()
         with zipfile.ZipFile(path) as archive:
             copy = archive.read(archive.namelist()[0])
+        opened = open_to_check(page, args.base.rstrip("/"), upload)
         browser.close()
 
     picture = Image.open(io.BytesIO(copy[copy.index(b"\xff\xd8") :])).convert("L")
     top, below = picture.getpixel((200, 30)), picture.getpixel((200, 200))
-    print(f"top of the copy {top}, below the cover {below}, size {picture.size}")
-    return 0 if top < 10 and below > 150 and picture.size == (400, 300) and b"Doe^Jane" not in copy else 1
+    print(f"top of the copy {top}, below the cover {below}, size {picture.size}, opened to check {opened}")
+    copied = top < 10 and below > 150 and picture.size == (400, 300) and b"Doe^Jane" not in copy
+    return 0 if copied and opened == [400, 300] else 1
 
 
 if __name__ == "__main__":

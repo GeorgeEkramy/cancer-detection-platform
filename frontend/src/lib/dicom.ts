@@ -119,15 +119,10 @@ const repaint: Repaint = async (jpeg, share) => {
 
 const BASELINE_JPEG = "1.2.840.10008.1.2.4.50";
 
-/**
- * The frames of a picture stored as ordinary JPEG in colour, the usual form for ultrasound, which a browser can
- * read and write. Null for every other form of compression.
- */
+/** The frames of a picture stored as ordinary (baseline) JPEG, which a browser can read. Null otherwise. */
 function jpegFrames(data: dicomParser.DataSet): Uint8Array[] | null {
   const pieces = data.elements[PIXELS]?.fragments;
-  // ponytail: JPEG baseline with three colours only; grey or other codecs need a decoder shipped with the page
-  const readable = data.string("x00020010")?.replace(/\0/g, "").trim() === BASELINE_JPEG && data.uint16("x00280002") === 3 && data.string("x00280004")?.startsWith("YBR_FULL");
-  if (!readable || !pieces?.length) return null;
+  if (data.string("x00020010")?.replace(/\0/g, "").trim() !== BASELINE_JPEG || !pieces?.length) return null;
   const parts = pieces.map(({ position, length }) => data.byteArray.subarray(position, position + length));
   const count = Number(data.string("x00280008") || 1);
   if (parts.length === count) return parts;
@@ -135,6 +130,13 @@ function jpegFrames(data: dicomParser.DataSet): Uint8Array[] | null {
   const whole = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   parts.reduce((at, part) => (whole.set(part, at), at + part.length), 0);
   return [whole];
+}
+
+/** Those of them a browser can also write back: three colours, the usual form for ultrasound. */
+function colourJpeg(data: dicomParser.DataSet): Uint8Array[] | null {
+  // ponytail: grey or other codecs need a writer shipped with the page
+  const colour = data.uint16("x00280002") === 3 && data.string("x00280004")?.startsWith("YBR_FULL");
+  return colour ? jpegFrames(data) : null;
 }
 
 const item = (tag: number, length: number) => {
@@ -190,7 +192,7 @@ export async function withoutDetails(file: Blob, cover = 0, paint = repaint): Pr
   blank(data, false);
   let parts: BlobPart[] = [data.byteArray as Uint8Array<ArrayBuffer>];
   let covered = cover === 0 || coverTop(data, cover);
-  const packed = covered ? null : jpegFrames(data);
+  const packed = covered ? null : colourJpeg(data);
   if (packed) {
     try {
       const painted = [];
@@ -204,26 +206,69 @@ export async function withoutDetails(file: Blob, cover = 0, paint = repaint): Pr
   return { copy: new Blob(parts, { type: "application/dicom" }), covered };
 }
 
-/** The first frame as it would be copied, as RGBA, to see what a cover hides. Null when it cannot be read. */
-export async function preview(file: Blob, cover: number, paint = repaint) {
-  const data = dicomParser.parseDicom(await bytesOf(file));
-  const first = jpegFrames(data)?.[0];
-  if (first) return paint(first, cover);
-  const lies = frames(data);
-  if (!lies || !coverTop(data, cover)) return null;
-  const { pixels, rows, columns, bits, samples, planar } = lies;
+/** The first uncompressed frame as a screen shows it, as RGBA. */
+function shown(data: dicomParser.DataSet) {
+  const { pixels, rows, columns, bits, samples, planar } = frames(data)!;
   const view = new DataView(data.byteArray.buffer, data.byteArray.byteOffset + pixels.dataOffset, pixels.length);
+  const signed = data.uint16("x00280103") === 1;
   const value = (i: number, s: number) => {
     const at = planar ? s * rows * columns + i : i * samples + s;
-    return bits === 8 ? view.getUint8(at) : view.getUint16(at * 2, true);
+    if (bits === 8) return signed ? view.getInt8(at) : view.getUint8(at);
+    return signed ? view.getInt16(at * 2, true) : view.getUint16(at * 2, true);
   };
-  let most = 1;
-  for (let i = 0; i < rows * columns; i++) most = Math.max(most, value(i, 0));
+  // Grey pictures are shown over the window the file asks for, else from their darkest to their brightest.
+  let [low, high] = [0, bits === 8 ? 255 : 65535];
+  if (samples === 1) {
+    const centre = data.floatString("x00281050");
+    const width = data.floatString("x00281051");
+    const slope = data.floatString("x00281053") || 1;
+    const shift = data.floatString("x00281052") || 0;
+    if (centre !== undefined && width) [low, high] = [(centre - width / 2 - shift) / slope, (centre + width / 2 - shift) / slope];
+    else {
+      [low, high] = [Infinity, -Infinity];
+      for (let i = 0; i < rows * columns; i++) [low, high] = [Math.min(low, value(i, 0)), Math.max(high, value(i, 0))];
+    }
+  }
+  const inverted = data.string("x00280004")?.startsWith("MONOCHROME1");
   const rgba = new Uint8ClampedArray(rows * columns * 4).fill(255);
   for (let i = 0; i < rows * columns; i++)
-    for (let c = 0; c < 3; c++) rgba[i * 4 + c] = (value(i, Math.min(c, samples - 1)) * 255) / most;
+    for (let c = 0; c < 3; c++) {
+      const shade = ((value(i, Math.min(c, samples - 1)) - low) * 255) / (high - low || 1);
+      rgba[i * 4 + c] = inverted ? 255 - shade : shade;
+    }
   return { rgba, width: columns, height: rows };
 }
+
+/** The first frame as it would be copied, to see what a cover hides. Null when it cannot be read. */
+export async function preview(file: Blob, cover: number, paint = repaint) {
+  const data = dicomParser.parseDicom(await bytesOf(file));
+  const first = colourJpeg(data)?.[0];
+  if (first) return paint(first, cover);
+  return coverTop(data, cover) ? shown(data) : null;
+}
+
+/** Millimetres to a pixel, where the file says: ultrasound by region in centimetres, others directly. */
+function millimetres(data: dicomParser.DataSet): number | null {
+  const region = data.elements.x00186011?.items?.[0]?.dataSet;
+  if (region?.uint16("x00186024") === 3) return Math.abs(region.double("x0018602c") ?? 0) * 10 || null;
+  return data.floatString("x00280030") || null;
+}
+
+/** The first picture of a file, to be checked, and its scale. Null when its form cannot be opened here. */
+export async function openPicture(file: Blob, paint = repaint) {
+  const data = dicomParser.parseDicom(await bytesOf(file));
+  const jpeg = jpegFrames(data)?.[0];
+  const shot = jpeg ? await paint(jpeg, 0) : frames(data) ? shown(data) : null;
+  return shot && { rgba: shot.rgba, width: shot.width, height: shot.height, mm: millimetres(data) };
+}
+
+export async function asPng({ rgba, width, height }: { rgba: Uint8ClampedArray<ArrayBuffer>; width: number; height: number }): Promise<Blob> {
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext("2d")!.putImageData(new ImageData(rgba, width, height), 0, 0);
+  return canvas.convertToBlob({ type: "image/png" });
+}
+
+export const looksDicom = async (file: Blob) => isDicom(await bytesOf(file.slice(0, 132)));
 
 const CRC = Uint32Array.from({ length: 256 }, (_, i) => {
   let c = i;
