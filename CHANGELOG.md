@@ -61,6 +61,10 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 
 ### Fixed
 
+- A field left blank in the survival form now takes that cancer's average, not "none recorded"; for some cancers the
+  old figure was tens of points off ([#75](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/75)).
+- Large pictures were refused by the hosting service; they are now sent as JPEG at the same size in pixels
+  ([#71](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/71)).
 - The one-page brief could put one tumour's grade beside another's type when a patient had two cancers; it now has
   a section for each tumour ([#69](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/69)).
 - Photos and scanned pages could not be read on the hosted pages, because the content security policy forbade

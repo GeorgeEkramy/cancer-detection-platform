@@ -68,7 +68,7 @@ Reporting items for AI in medical imaging (Tejani et al., *Radiology: Artificial
 | 9 | Preprocessing | Done | Model cards, `ml/earlylight_ml/picture.py` |
 | 10 | Selection of data subsets | Partly | Stated for BUS-UCLM (pictures with a lesion) |
 | 11 | De-identification | Partly | Relies on the publishers of the data; not checked again here |
-| 12 | Missing data | Partly | Survival blanks: see [#72](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/72) |
+| 12 | Missing data | Partly | Blank fields in the survival form are described in its [model card](model-card-survival.md#fields-left-blank); gaps in the records only in the code |
 | 13 | Image acquisition protocol | Missing | Scanners and settings are not recorded |
 | 14, 15 | Reference standard and why | Missing | Labels are used as published; how each was established is not restated |
 | 16, 17 | Who annotated, and the test set | Missing | Outlines and labels come from the data sets |

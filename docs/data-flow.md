@@ -51,7 +51,7 @@ reader for photographs is served by the same server.
 
 | Data | Leaves the device? | Stored on the server? | Protection | Removed when |
 |---|---|---|---|---|
-| Scan picture | Yes, to be read | No. Never written to disk or logged | PNG or JPEG only, size limits, `Cache-Control: no-store` | Straight after the answer |
+| Scan picture | Yes, to be read | No. Never written to disk or logged | PNG or JPEG only, size limits, `Cache-Control: no-store`. A large one is first re-saved as JPEG in the browser | Straight after the answer |
 | Outline and heat map | Sent back to you | No | | With the page |
 | Survival answers: cancer, age, sex, stage, grade | Yes | No | Typed and bounded | Straight after the answer |
 | Case label you type | Only on Save | Yes | Encrypted with a key that is not in the database; only you read it | You delete the case or your account |

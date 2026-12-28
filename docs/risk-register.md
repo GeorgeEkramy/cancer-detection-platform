@@ -19,12 +19,13 @@ remaining harm is limited.
 | C6 | A wrong size is used | Poor outline, or wrong millimetres per pixel typed in | Size given in pixels until the clinician types the scale; asked to check with calipers | Medium |
 | C7 | The clinician follows the answer against their own judgement | Automation bias | Optional reading first; outline and heat map; "not sure" | **High**: never studied |
 | C8 | A survival figure is taken as a forecast for one person | Numbers look exact | Ranges, concordance for that cancer, warning when deaths are few | Medium |
-| C9 | A survival estimate is far from the truth because a field was left blank | Blanks are encoded as zeros, not averaged | None yet | **High**. [#72](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/72) |
+| C9 | A partly filled survival form is read as being about this patient | A blank field takes the average of that cancer's patients | Only the answers given are listed as moving the estimate; checked by a test (`ml/tests/test_survival.py`) | Medium |
 | C10 | The patient file misreads a size, lab value, date, stage or marker | Fixed rules on free text and on text read from photographs | The words each value came from; printed range preferred; asterisk on unknown units | Medium |
 | C11 | Two tumours' facts are mixed in the brief | One patient, several cancers | Grouped by organ (`frontend/src/lib/patient/tumours.ts`); a notice | Medium: two cancers in one organ still share a section |
 | C12 | A RECIST response is wrong | Lesions matched by hand; no field for non-target disease; two-per-organ limit not checked | Warnings on the first visit; "judge non-target disease yourself" | Medium |
 | C13 | A report in another language is half read | Pathology rules read English; sizes English and Arabic | Fields shown with their words, so gaps are visible | Medium. [#61](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/61) |
 | C14 | A warning sign or a button is mistranslated | Ten languages, not reviewed by clinicians who are native speakers | Tests require every string to be translated, which says nothing about quality | Medium. [#64](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/64) |
+| C15 | Compression changes an answer | A picture over 4 MB is sent as JPEG (`frontend/src/lib/api.ts`) | Width and height are kept, so sizes stay true; the model reads a 256 pixel copy | Low; the effect on answers has not been measured |
 
 ## Privacy
 

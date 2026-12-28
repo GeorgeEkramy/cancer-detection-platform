@@ -12,7 +12,7 @@ Every clinical field the app takes or gives. The sources of truth are `backend/a
 | Field | Type | Rules |
 |---|---|---|
 | `check` | `breast`, `brain` or `skin` | Only installed models answer. No skin model is released |
-| picture | PNG or JPEG | At least 64 pixels on each side, at most 25 million pixels, 6 MB body. Turned upright from its EXIF data |
+| picture | PNG or JPEG | At least 64 pixels on each side, at most 25 million pixels, 6 MB body. Turned upright from its EXIF data. The web page takes files up to 20 MB and sends one over 4 MB as JPEG with the same width and height |
 | `X-Answers` header (skin only) | JSON, at most 300 characters | All optional: `age` 0 to 120; `region` one of 14 body parts; `itch`, `grew`, `hurt`, `changed`, `bleed`, `elevation` true or false |
 
 ### Returned
@@ -43,13 +43,13 @@ returned: the page multiplies pixels by a millimetres-per-pixel figure the clini
 | Field | Values | If left blank |
 |---|---|---|
 | `type` | A TCGA code, such as `BRCA` or `LUAD`: 33 types | Required |
-| `age` | 0 to 120 years | Taken as 60 |
-| `sex` | `female`, `male` | Calculated as female |
-| `stage` | `I`, `II`, `III`, `IV` | Encoded as "no stage recorded" |
-| `grade` | `G1` to `G4` | Encoded as "no grade recorded" |
+| `age` | 0 to 120 years | The average of that cancer's patients |
+| `sex` | `female`, `male` | The average of that cancer's patients |
+| `stage` | `I`, `II`, `III`, `IV` | The average of that cancer's patients |
+| `grade` | `G1` to `G4` | The average of that cancer's patients |
 
-A blank field is **not** the same as an average patient, and for some cancers the difference is large:
-[issue #72](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/72).
+With only the cancer given, the answer is for its average patient: the one with average features, which is not the
+same number as the average survival of all patients with that cancer.
 
 For `OS` (alive) and `PFI` (no progression):
 
