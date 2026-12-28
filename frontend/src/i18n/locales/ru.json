@@ -736,5 +736,9 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "УЗИ: чёрно-белое изображение одного узла щитовидной железы.",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "Доброкачественный ответ не повод отказываться от биопсии, которой требуют размер или признаки узла.",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Это не похоже на УЗИ щитовидной железы, поэтому ответ не даётся.",
- "Abnormal cells seen": "Видны изменённые клетки"
+ "Abnormal cells seen": "Видны изменённые клетки",
+ "Mammogram": "Маммограмма",
+ "Mammogram: one view of one breast, CC or MLO.": "Маммограмма: одна проекция одной молочной железы, CC или MLO.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Доброкачественный ответ не исключает рак: плотная ткань скрывает опухоли, а для скрининга нужны обе проекции обеих молочных желёз.",
+ "This does not look like a mammogram, so no answer is given.": "Это не похоже на маммограмму, поэтому ответ не даётся."
 }

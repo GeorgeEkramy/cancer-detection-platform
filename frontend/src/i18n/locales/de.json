@@ -736,5 +736,9 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "Ultraschall: das Graustufenbild eines Schilddrüsenknotens.",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "Ein gutartiges Ergebnis ist kein Grund, eine Biopsie auszulassen, die Größe oder Merkmale des Knotens verlangen.",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Das sieht nicht nach einem Schilddrüsen-Ultraschallbild aus, daher gibt es keine Antwort.",
- "Abnormal cells seen": "Auffällige Zellen gesehen"
+ "Abnormal cells seen": "Auffällige Zellen gesehen",
+ "Mammogram": "Mammogramm",
+ "Mammogram: one view of one breast, CC or MLO.": "Mammogramm: eine Aufnahme einer Brust, CC oder MLO.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Ein gutartiges Ergebnis schließt Krebs nicht aus: dichtes Gewebe verdeckt Tumoren, und eine Vorsorgebefundung braucht beide Aufnahmen beider Brüste.",
+ "This does not look like a mammogram, so no answer is given.": "Das sieht nicht nach einem Mammogramm aus, daher gibt es keine Antwort."
 }

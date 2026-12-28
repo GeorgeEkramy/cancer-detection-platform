@@ -736,5 +736,9 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "الموجات الصوتية: صورة بتدرج الرمادي لعقيدة درقية واحدة.",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "النتيجة الحميدة ليست سببًا للاستغناء عن خزعة يستدعيها حجم العقيدة أو سماتها.",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "لا تبدو هذه صورة موجات صوتية للغدة الدرقية، لذلك لا تُعطى أي نتيجة.",
- "Abnormal cells seen": "تظهر خلايا غير طبيعية"
+ "Abnormal cells seen": "تظهر خلايا غير طبيعية",
+ "Mammogram": "صورة الماموجرام",
+ "Mammogram: one view of one breast, CC or MLO.": "ماموجرام: لقطة واحدة لثدي واحد (CC أو MLO).",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "النتيجة الحميدة لا تستبعد السرطان: فالثدي الكثيف يُخفي الأورام، وقراءة الفحص المسحي تحتاج إلى لقطتين لكل ثدي.",
+ "This does not look like a mammogram, so no answer is given.": "لا تبدو هذه صورة ماموجرام، لذلك لا تُعطى أي نتيجة."
 }

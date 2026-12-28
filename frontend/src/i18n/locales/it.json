@@ -736,5 +736,9 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "Ecografia: l’immagine in scala di grigi di un nodulo tiroideo.",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "Un esito benigno non è un motivo per saltare una biopsia richiesta dalle dimensioni o dalle caratteristiche del nodulo.",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Non sembra un’ecografia tiroidea, quindi non viene data alcuna risposta.",
- "Abnormal cells seen": "Viste cellule anomale"
+ "Abnormal cells seen": "Viste cellule anomale",
+ "Mammogram": "Mammografia",
+ "Mammogram: one view of one breast, CC or MLO.": "Mammografia: una proiezione di una mammella, CC o MLO.",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Un esito benigno non esclude il cancro: il seno denso nasconde i tumori, e una lettura di screening richiede entrambe le proiezioni di entrambe le mammelle.",
+ "This does not look like a mammogram, so no answer is given.": "Non sembra una mammografia, quindi non viene data alcuna risposta."
 }

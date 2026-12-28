@@ -736,5 +736,9 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "超声：单个甲状腺结节的灰阶图像。",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "良性结果不能成为放弃活检的理由，只要结节大小或特征提示需要活检。",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "这看起来不像甲状腺超声图像，因此不给出结果。",
- "Abnormal cells seen": "发现异常细胞"
+ "Abnormal cells seen": "发现异常细胞",
+ "Mammogram": "乳腺X线摄影",
+ "Mammogram: one view of one breast, CC or MLO.": "乳腺X线：单侧乳房的一个体位（CC 或 MLO）。",
+ "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "良性结果不能排除癌症：致密型乳腺会掩盖肿瘤，筛查阅片需要双侧乳房的两个体位。",
+ "This does not look like a mammogram, so no answer is given.": "这看起来不像乳腺X线图像，因此不给出结果。"
 }

@@ -205,6 +205,28 @@ def tn5000(archive: zipfile.ZipFile) -> Iterator[Sample]:
         )
 
 
+def cdd_cesm(archive: Folder) -> Iterator[Sample]:
+    """Mammograms from one hospital in Cairo: the low-energy pictures, which are what ordinary mammograms are.
+    Labels are the ones published with the collection; normal and benign are one answer, "no cancer"."""
+    import openpyxl  # only this reader needs it
+
+    notes = archive.root.parent / "cdd-cesm-notes" / "Radiology-manual-annotations.xlsx"
+    sheet = openpyxl.load_workbook(notes, read_only=True)["all"].iter_rows(values_only=True)
+    header = next(sheet)
+    pictures = {name.rsplit("/", 1)[-1]: name for name in archive.namelist()}
+    for row in (dict(zip(header, values, strict=False)) for values in sheet):
+        picture = pictures.get(f"{str(row['Image_name']).strip()}.jpg")
+        if row["Type"] != "DM" or picture is None:
+            continue
+        diagnosis = str(row["Pathology Classification/ Follow up"]).strip()
+        yield Sample(
+            patient=f"cdd-cesm:{row['Patient_ID']}",
+            label="malignant" if diagnosis == "Malignant" else "benign",
+            image=picture,
+            extra={"diagnosis": diagnosis, "plane": str(row["View"]).strip()},
+        )
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "kather-2016": kather,
     "crc-val-7k": crc_val,
@@ -216,6 +238,7 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "bus-uclm": bus_uclm,
     "brisc": brisc,
     "tn5000": tn5000,
+    "cdd-cesm": cdd_cesm,
     "pmram": pmram,
 }
 

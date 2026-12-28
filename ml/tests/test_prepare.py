@@ -7,7 +7,7 @@ from PIL import Image
 
 from earlylight_ml.picture import erase_marks
 from earlylight_ml.prepare import disputed, fingerprint, groups_of, letterbox, outline, prepare, split
-from earlylight_ml.readers import READERS
+from earlylight_ml.readers import READERS, Folder
 
 
 def picture(seed: int, size=(120, 90)) -> Image.Image:
@@ -191,3 +191,23 @@ def test_measurement_marks_are_erased_and_lines_are_left():
     assert count == 2
     assert after[25:100, 25:120].max() == 60
     assert after[:, 140].min() == 230 and after[100].min() == 230
+
+
+def test_mammograms_take_their_answer_from_the_published_sheet(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "all"
+    sheet.append(["Image_name", "Patient_ID", "Type", "View", "Pathology Classification/ Follow up"])
+    sheet.append(["P1_L_DM_CC", 1, "DM", "CC", "Malignant"])
+    sheet.append(["P1_R_DM_CC", 1, "DM", "CC", "Normal"])
+    sheet.append(["P1_L_CM_CC", 1, "CESM", "CC", "Malignant"])
+    sheet.append(["P2_L_DM_CC", 2, "DM", "CC", "Benign"])  # no picture of it
+    (tmp_path / "cdd-cesm-notes").mkdir()
+    book.save(tmp_path / "cdd-cesm-notes" / "Radiology-manual-annotations.xlsx")
+    (tmp_path / "cdd-cesm").mkdir()
+    for name in ("P1_L_DM_CC", "P1_R_DM_CC", "P1_L_CM_CC"):
+        (tmp_path / "cdd-cesm" / f"{name}.jpg").write_bytes(b"")
+    with Folder(tmp_path / "cdd-cesm") as folder:
+        found = list(READERS["cdd-cesm"](folder))
+    assert [(s.patient, s.label) for s in found] == [("cdd-cesm:1", "malignant"), ("cdd-cesm:1", "benign")]
