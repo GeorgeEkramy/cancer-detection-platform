@@ -1,5 +1,5 @@
 {
- "release": "models-3",
+ "release": "models-4",
  "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-1/",
  "files": {
   "breast/model.onnx": {
@@ -76,6 +76,18 @@
    "asset": "colon-gate.npz",
    "bytes": 6510,
    "sha256": "72d137a3b94917c4754028ee29bf35468823b0a4879d6ca56e63b414ba00890d"
+  },
+  "kind/kind.onnx": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-4/",
+   "asset": "kind.onnx",
+   "bytes": 3740342,
+   "sha256": "e3b29c0e41d180b44583acadc9010fc877023cb3037cabaff948e3e82de47471"
+  },
+  "kind/kind.json": {
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-4/",
+   "asset": "kind.json",
+   "bytes": 8948,
+   "sha256": "50df9fae73365d88febc711395193b112b034def9c469994277196c1650477ba"
   }
  }
 }
