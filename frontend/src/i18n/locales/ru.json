@@ -736,5 +736,7 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "УЗИ: чёрно-белое изображение одного узла щитовидной железы.",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "Доброкачественный ответ не повод отказываться от биопсии, которой требуют размер или признаки узла.",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "Это не похоже на УЗИ щитовидной железы, поэтому ответ не даётся.",
- "Abnormal cells seen": "Видны изменённые клетки"
+ "Abnormal cells seen": "Видны изменённые клетки",
+ "Find recruiting trials on ClinicalTrials.gov": "Найти набирающие участников исследования на ClinicalTrials.gov",
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Открывает их поиск с видом опухоли и не более чем одним маркером. Больше ничего из этих документов не отправляется."
 }

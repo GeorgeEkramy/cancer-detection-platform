@@ -1,11 +1,11 @@
 /** One page to hand over: what the tumour is, what happened and when, and the latest values out of range. */
-import { Printer } from "lucide-react";
+import { ExternalLink, Printer } from "lucide-react";
 import { msg, t } from "../i18n";
 import { dayOf, decimal } from "../lib/format";
 import { type Kind, readEvents } from "../lib/patient/events";
 import { flag, readLabs } from "../lib/patient/labs";
 import type { Finding, Pathology } from "../lib/patient/pathology";
-import { tumoursIn } from "../lib/patient/tumours";
+import { trialsSearch, tumoursIn } from "../lib/patient/tumours";
 import type { Visit } from "../pages/PatientFile";
 import { LAB_NAMES } from "./LabTable";
 import { Badge, Button, Card } from "./ui";
@@ -86,7 +86,7 @@ function Facts({ facts }: { facts: Fact[] }) {
 
 export function Brief({ visits }: { visits: Visit[] }) {
   const tumours = tumoursIn(visits.map((v) => v.text))
-    .map(({ site, reports }) => ({ site, facts: factsOf(reports) }))
+    .map((tumour) => ({ site: tumour.site, facts: factsOf(tumour.reports), trials: trialsSearch(tumour) }))
     .filter((tumour) => tumour.facts.length);
   const several = tumours.length > 1;
   const events = readEvents(visits);
@@ -100,10 +100,18 @@ export function Brief({ visits }: { visits: Visit[] }) {
           {t("These papers name tumours in more than one organ. Check whether they are separate cancers or one that has spread. A report that calls a tumour metastatic is not counted as a new cancer.")}
         </p>
       )}
-      {tumours.map(({ site, facts }) => (
+      {tumours.map(({ site, facts, trials }) => (
         <section key={site ?? "apart"} className="not-first:mt-4">
           {several && <h3 className="mb-2 font-medium">{site ? t("Tumour: {organ}", { organ: t(site) }) : t("Not tied to one tumour")}</h3>}
           <Facts facts={facts} />
+          {trials && (
+            <div className="mt-2 text-sm print:hidden">
+              <a className="inline-flex min-h-11 items-center gap-2 text-brand underline" href={trials} target="_blank" rel="noopener noreferrer">
+                <ExternalLink aria-hidden className="size-4" /> {t("Find recruiting trials on ClinicalTrials.gov")}
+              </a>
+              <p className="text-xs text-ink-soft">{t("Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.")}</p>
+            </div>
+          )}
         </section>
       ))}
       {events.length > 0 && (

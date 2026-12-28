@@ -736,5 +736,7 @@
  "Ultrasound: the grey-scale picture of one thyroid nodule.": "الموجات الصوتية: صورة بتدرج الرمادي لعقيدة درقية واحدة.",
  "A benign answer is no reason to skip a biopsy that the nodule's size or features call for.": "النتيجة الحميدة ليست سببًا للاستغناء عن خزعة يستدعيها حجم العقيدة أو سماتها.",
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "لا تبدو هذه صورة موجات صوتية للغدة الدرقية، لذلك لا تُعطى أي نتيجة.",
- "Abnormal cells seen": "تظهر خلايا غير طبيعية"
+ "Abnormal cells seen": "تظهر خلايا غير طبيعية",
+ "Find recruiting trials on ClinicalTrials.gov": "ابحث عن تجارب سريرية مفتوحة للتسجيل في ClinicalTrials.gov",
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "يفتح صفحة البحث لديهم بنوع الورم ومؤشر واحد على الأكثر. لا يُرسل أي شيء آخر من هذه الأوراق."
 }
