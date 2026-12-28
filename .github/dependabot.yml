@@ -27,3 +27,7 @@ updates:
     directories: [/, /deploy/docker]
     schedule:
       interval: weekly
+    ignore:
+      # A new Python is taken by hand, once the model libraries have packages for it: the images fail to build until then.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
