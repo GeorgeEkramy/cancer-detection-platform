@@ -1,0 +1,136 @@
+# EarlyLight
+
+**Cancer decision support for doctors and patients: read the scan, follow the tumour, see the whole case on one page.**
+
+![Status](https://img.shields.io/badge/status-in%20development-b45309)
+![License](https://img.shields.io/badge/licence-MIT-blue)
+![Data](https://img.shields.io/badge/data-open%20licences%20only-15803d)
+
+> [!IMPORTANT]
+> EarlyLight supports a clinician's judgement. It does not diagnose, it is not a medical device and no regulator has
+> approved it. It is never used to tell anyone they do not have cancer.
+
+## Contents
+
+[The problem](#the-problem) · [What it does](#what-it-does) · [Which cancers](#which-cancers) ·
+[How it is built](#how-it-is-built) · [Data](#data) · [Rules it keeps](#rules-it-keeps) · [Run it](#run-it) ·
+[Roadmap](#roadmap)
+
+## The problem
+
+A cancer patient's file is scattered: scans from three centres on discs, lab slips as photographs, pathology reports
+of ten pages. Before a doctor can judge whether treatment is working, someone has to find the last measurements, put
+them next to today's and apply the response rules by hand. Meanwhile a skin spot waits weeks for a specialist because
+nobody can say which one is urgent.
+
+## What it does
+
+| Area | Feature | Status |
+|---|---|---|
+| **Images** | Skin photograph: benign or malignant, using the patient's answers too (itch, growth, bleeding) | Planned |
+| | Breast ultrasound: benign or malignant, with the lesion outlined and measured | Planned |
+| | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | Planned |
+| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | Planned |
+| **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | In progress |
+| | Lab slips and tumour markers in one unit per test, with trends | In progress |
+| | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | Planned |
+| | DICOM folders from several centres merged by date, scan type and body region, patient details removed | Planned |
+| **Prognosis** | Survival curves from registry data, with the inputs that moved them | Planned |
+| **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | Planned |
+| **Patients** | Symptom questions and when to see a doctor, in ten languages | Planned |
+
+## Which cancers
+
+The catalogue lists **100 cancer types** in ten groups. Not all can be read from an image: open, trustworthy image
+data exists for only some. The app says which is which for every type.
+
+| Group | Types | Image analysis planned | Outcome data (TCGA) |
+|---|---:|---|---|
+| Skin | 7 | Basal cell, squamous cell, melanoma | Melanoma |
+| Breast and female reproductive | 11 | Breast (ultrasound) | Breast, ovary, womb, cervix |
+| Brain, spinal cord and nerves | 10 | Glioma, meningioma (MRI) | Glioma, glioblastoma |
+| Digestive | 14 | Later: colon, stomach, gullet | Colon, rectum, stomach, liver, pancreas and more |
+| Respiratory and chest | 6 | Later: lung | Lung, mesothelioma, thymoma |
+| Male reproductive and urinary | 10 | Later: kidney | Prostate, testis, bladder, kidney |
+| Blood, bone marrow and lymph | 16 | Later: leukaemia cells | AML, DLBCL |
+| Head and neck | 10 | Later: mouth | Head and neck squamous cell |
+| Endocrine | 7 | None | Thyroid, adrenal |
+| Bone, soft tissue and eye | 9 | None | Sarcoma, uveal melanoma |
+
+## How it is built
+
+```mermaid
+flowchart LR
+  subgraph sources["Open data, licence checked at the source"]
+    skin["Skin photos"]
+    breast["Breast ultrasound"]
+    brain["Brain MRI"]
+    records["Clinical records"]
+  end
+  sources --> prepare["Prepare<br/>split by patient, drop duplicates"]
+  prepare --> train["Train"]
+  train --> outside{"Test on a hospital<br/>never trained on"}
+  outside --> models["Compressed ONNX models"]
+  models --> web["Web app<br/>runs on the doctor's own device"]
+  web --> file["Patient file<br/>sizes, labs, timeline, brief"]
+  models --> api["API with FHIR export"]
+```
+
+React, TypeScript and Tailwind in the browser; FastAPI and PostgreSQL on the server; PyTorch for training, ONNX for
+running.
+
+## Data
+
+Every dataset is listed in [`datasets.json`](ml/earlylight_ml/datasets.json). The downloader asks the host what the
+licence is and stops if it differs from what the original publisher states. A copy's label proves nothing: one
+popular copy of a skin dataset is marked "public domain" although its source forbids commercial use.
+
+| Dataset | What | From | Licence | Used for |
+|---|---|---|---|---|
+| [PAD-UFES-20](https://data.mendeley.com/datasets/zr7vgbcyr2) | 2,298 phone photos of skin lesions with patient answers, 1,373 patients | Brazil | CC BY 4.0 | Training |
+| [ISIC 2024 SLICE-3D Permissive](https://doi.org/10.34970/2024-slice-3d-permissive) | 217,477 lesion close-ups, 294 malignant | Several centres | CC BY 4.0 | Training |
+| [BUS-BRA](https://zenodo.org/records/8231412) | Breast ultrasound with outlines | Brazil | CC BY 4.0 | Training |
+| [BUSI](https://doi.org/10.1016/j.dib.2019.104863) | Breast ultrasound with outlines | **Egypt** | CC BY 4.0 | Training |
+| [BUS-UCLM](https://data.mendeley.com/datasets/7fvgj4jsp7) | Breast ultrasound with outlines | Spain | CC BY 4.0 | Outside test |
+| [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training |
+| [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | Outside test |
+| [TCGA](https://www.cancer.gov/tcga) through the GDC | Clinical records of 11,428 patients, 33 cancer types | United States | NIH open access | Survival |
+| [CPTAC](https://proteomics.cancer.gov/programs/cptac) through the GDC | Clinical records of 2,208 patients | Several | NIH open access | Outside test |
+
+The results shown here are in whole or part based upon data generated by the
+[TCGA Research Network](https://www.cancer.gov/tcga).
+
+## Rules it keeps
+
+1. **No "you do not have cancer".** It shows how likely, and says when it cannot tell.
+2. **One patient, one side.** A patient's images are all in training or all in testing, never both.
+3. **Outside results are reported.** Each model is also tested on a hospital it never saw, and that number is shown
+   even when it is worse.
+4. **No treatment advice from registry data.** Sicker patients get different treatment, so such data cannot say what
+   a treatment would do for one person.
+5. **Images stay on the device** unless the person chooses to save them.
+6. **Fairness is measured** by age, sex and skin type wherever the data records them.
+
+## Run it
+
+Only the data layer is runnable so far.
+
+```bash
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+python -m earlylight_ml.fetch --data data/raw bus-bra   # any id in datasets.json
+pytest
+```
+
+## Roadmap
+
+Work is tracked in [milestones](../../milestones) and [issues](../../issues): foundations, then skin, breast and brain
+models, the patient file, prognosis, the doctor's and patient's app, and a live release.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately as [SECURITY.md](SECURITY.md) describes.
+
+## Licence
+
+Code: [MIT](LICENSE). Datasets keep their own licences and are not part of this repository.
