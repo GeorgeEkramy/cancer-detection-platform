@@ -41,7 +41,7 @@ nobody can say which one is urgent.
 
 ## Which cancers
 
-The catalogue lists **100 cancer types** in ten groups. Not all can be read from an image: open, trustworthy image
+The [catalogue](ml/earlylight_ml/cancers.json) lists **100 cancer types** in ten groups. Not all can be read from an image: open, trustworthy image
 data exists for only some. The app says which is which for every type.
 
 | Group | Types | Image analysis planned | Outcome data (TCGA) |
