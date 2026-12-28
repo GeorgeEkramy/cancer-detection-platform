@@ -70,7 +70,8 @@ def load(task: str, work: Path) -> tuple[dict, list[dict], np.ndarray, np.ndarra
     config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
     with (work / task / "table.csv").open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    images = np.load(work / task / "images.npy")
+    # Read from disk as batches ask for them: the skin set alone is 800 MB, a lot for a small laptop.
+    images = np.load(work / task / "images.npy", mmap_mode="r")
     images = images[:, None] if images.ndim == 3 else images.transpose(0, 3, 1, 2)
     masks = np.unpackbits(np.load(work / task / "masks.npy"), axis=-1)[:, None, :, : images.shape[-1]]
     # -1: no class of this task (a picture without a lesion). It still teaches the outline there is nothing.
