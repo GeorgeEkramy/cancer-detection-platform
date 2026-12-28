@@ -20,6 +20,25 @@ from earlylight_ml.picture import Frame, answers, diameters, encode, largest_reg
 
 OUTLINE_SURE = 0.5  # a pixel belongs to the lesion above this probability
 SMALLEST = 0.001  # an outlined region under this share of the picture is noise, not a lesion
+# Chroma (largest channel minus smallest) that even the most colourful 1% of a scan's pixels stay under. The
+# least colourful skin photograph in training reaches 13; scans and X-rays saved as colour files read 0.
+GREY = 6
+REFUSED = {
+    "answer": "other_kind",
+    "probability": None,
+    "probabilities": None,
+    "lesion": None,
+    "outline": None,
+    "heat": None,
+}
+
+
+def grey(picture: Image.Image) -> bool:
+    """Whether a picture has no colour to speak of: a scan, not a photograph or a stained slide."""
+    # A sample of the pixels, each kept as it is: averaging neighbours would wash colour out.
+    sample = picture.convert("RGB").resize((256, 256), Image.Resampling.NEAREST)
+    pixels = np.asarray(sample, dtype=np.int16)
+    return bool(np.percentile(pixels.max(axis=2) - pixels.min(axis=2), 99) < GREY)
 
 
 class Model:
@@ -49,20 +68,15 @@ class Model:
         """`given` holds the patient's answers, for the checks that ask questions."""
         frame = Frame.of(picture.size, self.meta["size"])
         colour = self.meta.get("colour", False)
+        if colour and grey(picture):  # surer than texture: a grey picture is not what a colour check reads
+            return dict(REFUSED)
         square = np.asarray(frame.fit(picture.convert("RGB" if colour else "L")), dtype=np.float32) / 255
         feed = {"images": square.transpose(2, 0, 1)[None] if colour else square[None, None]}
         if "answers" in self.meta:
             feed["answers"] = encode(self.meta["answers"], given or {})[None]
         scores, outline, heat, features = self.session.run(None, feed)
         if self.gate is not None and distance(self.gate, features)[0] > self.meta["gate"]["limit"]:
-            return {
-                "answer": "other_kind",
-                "probability": None,
-                "probabilities": None,
-                "lesion": None,
-                "outline": None,
-                "heat": None,
-            }
+            return dict(REFUSED)
         classes = self.meta["classes"]  # the harmless one first
         chances = softmax(scores[0] / self.meta["temperature"])
         said = str(answers(chances[None], classes, self.meta["thresholds"])[0])
