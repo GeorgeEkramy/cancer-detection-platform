@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     limit_signup: str = "5/hour"
     limit_second_factor: str = "20/day"  # tries at a six-digit code, per account
     max_body_bytes: int = 6_000_000  # a PNG of a whole screen is usually well under this
+    # Pictures the models work on at once in one process; the rest wait. Memory grows with each one.
+    inference_slots: int = Field(2, ge=1, le=32)
 
     @field_validator("database_url")
     @classmethod

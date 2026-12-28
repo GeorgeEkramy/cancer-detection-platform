@@ -1,5 +1,6 @@
 """Application factory: wire settings, infrastructure and routes together."""
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -57,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.hasher = Argon2Hasher()
     app.state.secrets = SecretBox(settings.jwt_secret.get_secret_value())
     app.state.tokens = TokenService(settings.jwt_secret.get_secret_value(), settings.access_token_minutes)
+    app.state.inference = asyncio.Semaphore(settings.inference_slots)
     app.state.limiter = build_rate_limiter(settings.rate_limit_storage, app.state.sessions)
 
     # Added innermost first: observability wraps everything, including rejections.
