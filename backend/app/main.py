@@ -23,7 +23,7 @@ from .core.errors import AppError, ConflictError, InvalidInputError, Unavailable
 from .core.logging import configure_logging, request_id
 from .core.security import Argon2Hasher, SecretBox, TokenService
 from .infrastructure.db import build_sessions
-from .infrastructure.models import load_all, load_outlook
+from .infrastructure.models import load_all, load_kinds, load_outlook
 from .infrastructure.rate_limit import build_rate_limiter
 from .middleware import BodyLimitMiddleware, ObservabilityMiddleware, SecurityHeadersMiddleware
 from .site import Site
@@ -38,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.models = load_all(Path(settings.artifacts_dir))
+        app.state.kinds = load_kinds(Path(settings.artifacts_dir))
         app.state.outlook = load_outlook(Path(settings.artifacts_dir))
         bootstrap.run(settings, app.state.sessions, app.state.hasher)
         yield

@@ -116,6 +116,12 @@ status, _, body = request(
     "POST", "/api/v1/analyse/brain", headers=auth | {"Content-Type": "image/jpeg"}, raw=scan
 )
 check("the brain model answers", status == 200 and "answer" in json.loads(body))
+status, _, body = request("POST", "/api/v1/analyse/brain", headers=auth | png, raw=picture)  # a breast one
+stray = json.loads(body)
+check(
+    "a picture sent to the wrong check is turned away and offered to the right one",
+    status == 200 and (stray["answer"], stray.get("looks_like")) == ("other_kind", "breast"),
+)
 status, _, body = request("POST", "/api/v1/analyse/breast", headers=auth | png, raw=b"not a picture")
 check("what is not a picture is refused in words", 400 <= status < 500 and "message" in json.loads(body))
 

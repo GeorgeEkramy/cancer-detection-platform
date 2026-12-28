@@ -19,9 +19,11 @@ approved it. These documents say what it is for, where data goes, what has been 
 - [Breast ultrasound](model-card-breast.md)
 - [Brain MRI](model-card-brain.md)
 - [Skin spot photograph](model-card-skin.md)
+- [Colon tissue tile](model-card-colon.md)
 - [Survival estimates](model-card-survival.md)
+- [Kind of picture](model-card-kinds.md), which keeps each check to its own pictures
 
-No colon or cervix model is released.
+No cervix, thyroid or mammography model is released.
 
 ## Elsewhere in the repository
 

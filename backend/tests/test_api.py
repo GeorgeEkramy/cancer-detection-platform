@@ -3,7 +3,7 @@ import io
 from datetime import datetime, timedelta
 
 import pytest
-from conftest import ANALYST_PASSWORD, CSRF, login
+from conftest import ANALYST_PASSWORD, CSRF, FakeModel, login
 from PIL import Image
 
 from app.core import security
@@ -25,6 +25,24 @@ def send(client, headers, body=None, content_type="image/png", address=ANALYSE):
     return client.post(
         address, content=png() if body is None else body, headers={**headers, "Content-Type": content_type}
     )
+
+
+@pytest.mark.parametrize(
+    ("refuses", "looks", "offered"),
+    [(True, "colon", "colon"), (True, "cervix", None), (False, "colon", None)],
+)
+def test_a_picture_of_another_kind_never_reaches_the_check(client, admin, refuses, looks, offered):
+    class Kind:
+        def judge(self, task, picture):
+            assert task == "breast"
+            return refuses, looks
+
+    client.app.state.models = {"breast": FakeModel(), "colon": FakeModel()}  # no cervix check here
+    client.app.state.kinds = Kind()
+    result = send(client, admin).json()
+    assert result["answer"] == ("other_kind" if refuses else "malignant")
+    assert (result["receipt"] is None) is refuses
+    assert result["looks_like"] == offered
 
 
 def test_a_picture_gets_an_answer_in_its_own_pixels(client, admin):

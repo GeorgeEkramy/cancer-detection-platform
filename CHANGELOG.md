@@ -16,6 +16,15 @@ All notable changes to EarlyLight are recorded here, in the format of
   ([#113](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/113)).
 - Code to train a mammography check from a Cairo collection (CDD-CESM); no model of it has been released
   ([#108](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/108)).
+- A small model names the kind of picture before a check reads it, and a refused picture comes with a button that
+  switches to the check it belongs to ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117),
+  release `models-4`).
+
+### Fixed
+
+- The brain MRI check answered mammograms and liver ultrasound, and the breast ultrasound check answered thyroid
+  ultrasound ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)). The first two are stopped;
+  a thyroid ultrasound still reaches the breast check about one time in three.
 
 ## [1.0.0] - 2026-12-28
 

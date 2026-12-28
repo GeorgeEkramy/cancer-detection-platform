@@ -39,7 +39,7 @@ nobody can say which one is urgent.
 | | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Model ready](#brain-mri) |
 | | Skin spot photograph: benign, precancer or malignant, using the patient's answers too (itch, growth, bleeding) | [Model ready](#skin-spot-photograph) |
 | | Colon tissue tile (H&E): tumour or not | [Model ready](#colon-tissue-tile) |
-| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures), [brain](docs/model-card-brain.md#wrong-pictures), [skin](docs/model-card-skin.md#wrong-pictures) and [colon](docs/model-card-colon.md#wrong-pictures) ready |
+| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image, first by [a small model that names the kind](docs/model-card-kinds.md), then by the check itself | [Breast](docs/model-card-breast.md#wrong-pictures), [brain](docs/model-card-brain.md#wrong-pictures), [skin](docs/model-card-skin.md#wrong-pictures) and [colon](docs/model-card-colon.md#wrong-pictures) ready |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | [Ready](#the-app) |
 | | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief, one section for each tumour when a patient has more than one, saying when a fact is missing or reports disagree, each with a link to recruiting trials | [Ready](#the-app) |

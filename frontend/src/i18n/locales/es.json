@@ -753,5 +753,8 @@
  "A benign answer does not rule out cancer: dense breasts hide tumours, and a screening reading needs both views of both breasts.": "Un resultado benigno no descarta el cáncer: las mamas densas ocultan tumores, y la lectura de cribado necesita las dos proyecciones de ambas mamas.",
  "This does not look like a mammogram, so no answer is given.": "No parece una mamografía, por lo que no se da ninguna respuesta.",
  "Look for a name": "Busque un nombre",
- "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Series que pueden mostrar el nombre del paciente en la propia imagen: {count}. Están marcadas arriba. Ábralas antes de compartirlas."
+ "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Series que pueden mostrar el nombre del paciente en la propia imagen: {count}. Están marcadas arriba. Ábralas antes de compartirlas.",
+ "It looks like a picture for another check: {check}.": "Parece una imagen para otra comprobación: {check}.",
+ "Use that check": "Usar esa comprobación",
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Rechazar todas las imágenes equivocadas: elija la comprobación que corresponde a su imagen."
 }

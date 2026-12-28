@@ -28,7 +28,12 @@ async def analyse_picture(
     given = _answers(x_answers, model)
     body = await request.body()
     # Running the model takes the processor for a while: off the event loop, so other requests carry on.
-    result = await run_in_threadpool(analyse, model, body, request.headers.get("content-type", ""), given)
+    kind = request.headers.get("content-type", "")
+    result = await run_in_threadpool(analyse, model, body, kind, given, request.app.state.kinds, task)
+    if (
+        result.get("looks_like") not in request.app.state.models
+    ):  # only a check this server has can be offered
+        result["looks_like"] = None
     if result["answer"] != "other_kind":
         said = {key: result[key] for key in ("answer", "probability")}
         version = model.meta.get("sha256", {}).get("model.onnx", "")[:12]

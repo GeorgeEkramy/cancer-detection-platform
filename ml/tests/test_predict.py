@@ -3,7 +3,7 @@ import pytest
 from PIL import Image
 
 from earlylight_ml.picture import Frame, diameters, largest_region, letterbox
-from earlylight_ml.predict import Model, grey
+from earlylight_ml.predict import Kinds, Model, grey
 
 META = {
     "size": 64,
@@ -89,3 +89,32 @@ def test_a_changed_model_file_is_refused(tmp_path):
     (tmp_path / "meta.json").write_text('{"sha256": {"model.onnx": "0"}}', encoding="utf-8")
     with pytest.raises(ValueError, match="checksum"):
         Model.load(tmp_path)
+
+
+def test_a_check_reads_only_its_own_group_of_pictures():
+    names = ["breast-ultrasound", "thyroid-ultrasound", "brain-mri", "mammogram"]
+    meta = {
+        "size": 8,
+        "kinds": names,
+        "groups": dict(zip(names, ["ultrasound", "ultrasound", "brain-mri", "mammogram"], strict=True)),
+        "checks": {"breast-ultrasound": "breast", "brain-mri": "brain"},
+        "floor": 0.2,
+        "veto": {"breast": {"thyroid-ultrasound": 0.99}},
+    }
+
+    class Says:
+        def __init__(self, *scores):
+            self.scores = np.array([scores], dtype=np.float32)
+
+        def run(self, _, feed):
+            assert feed["images"].shape == (1, 3, 8, 8) and feed["images"].max() <= 1
+            return [self.scores]
+
+    picture = Image.new("L", (40, 20), 200)
+    judge = lambda task, *scores: Kinds(meta, Says(*scores)).judge(task, picture)  # noqa: E731
+    assert judge("brain", 0, 0, 9, 0) == (False, "brain")
+    assert judge("brain", 9, 0, 0, 0) == (True, "breast")
+    assert judge("brain", 0, 0, 0, 9) == (True, None)  # no check here reads mammograms
+    assert judge("breast", 1, 3, 0, 0) == (False, None)  # maybe thyroid: still ultrasound, so it is read
+    assert judge("breast", 0, 9, 0, 0) == (True, None)  # clearly thyroid
+    assert judge("unlisted", 0, 0, 0, 9) == (False, None)  # nothing known, nothing refused

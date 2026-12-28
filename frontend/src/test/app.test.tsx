@@ -111,6 +111,20 @@ describe("checking a scan", () => {
 describe("a skin spot", () => {
   const SKIN = { skin: { task: "skin", trained: "2026-12-28", classes: ["benign", "precancer", "malignant"], answers: { regions: ["ARM", "FACE"], symptoms: ["itch", "bleed"] }, results: { test: measures } } };
 
+  it("offers the check that does recognise a refused picture, and keeps the picture", async () => {
+    const refused = { ...ANSWER, answer: "other_kind", probability: null, probabilities: null, lesion: null, outline: null, heat: null };
+    const colon = { ...MODELS.breast, task: "colon", classes: ["no_tumor", "tumor"] };
+    server({ "/models": { ...MODELS, colon }, "/analyse/breast": { ...refused, looks_like: "colon" } });
+    renderApp("/");
+    const user = userEvent.setup();
+    await user.upload(await screen.findByLabelText("Choose a picture", { selector: "input" }), new File(["x"], "tile.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: "Check the picture" }));
+    expect(await screen.findByText(/It looks like a picture for another check: Colon tissue slide/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Use that check" }));
+    expect(screen.getByLabelText("Kind of check")).toHaveValue("colon");
+    expect(screen.getByRole("button", { name: "Check the picture" })).toBeEnabled(); // the picture is still there
+  });
+
   it("asks about the patient and sends what was answered beside the picture, not in the address", async () => {
     const sent = server({ "/models": SKIN, "/analyse/skin": { ...ANSWER, answer: "precancer", probabilities: { benign: 0.06, precancer: 0.8, malignant: 0.14 }, lesion: null, outline: null } });
     renderApp("/");

@@ -78,3 +78,6 @@ Thumbs.db
 *.pt
 *.npy
 mlruns/
+
+# Models fetched by deploy/get_models.py: they come from releases, never from git
+/artifacts/
