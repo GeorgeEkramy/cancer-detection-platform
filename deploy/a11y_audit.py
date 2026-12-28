@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import secrets
+import struct
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -116,6 +117,27 @@ class Audit:
 Say = Callable[[str], str]  # the English text of a control, to what the page shows
 
 
+def dicom() -> bytes:
+    """A small scan made by hand, so that the sorted view has something to show."""
+
+    def element(group: int, number: int, kind: bytes, value: bytes) -> bytes:
+        value += b" " * (len(value) % 2)  # padded to an even length, as the standard asks
+        return struct.pack("<HH2sH", group, number, kind, len(value)) + value
+
+    meta = element(0x0002, 0x0010, b"UI", b"1.2.840.10008.1.2.1\x00")
+    body = [
+        element(0x0008, 0x0020, b"DA", b"20260105"),
+        element(0x0008, 0x0060, b"CS", b"MR"),
+        element(0x0008, 0x103E, b"LO", b"T1 axial"),
+        element(0x0010, 0x0010, b"PN", b"Doe^Jane"),
+        element(0x0018, 0x0015, b"CS", b"HEAD"),
+        element(0x0020, 0x000E, b"UI", b"1.2.3\x00"),
+        struct.pack("<HH2sHI", 0x7FE0, 0x0010, b"OW", 0, 4) + bytes(4),
+    ]
+    start = bytes(128) + b"DICM" + element(0x0002, 0x0000, b"UL", struct.pack("<I", len(meta)))
+    return start + meta + b"".join(body)
+
+
 def go(page, base: str, path: str, say: Say, heading: str) -> None:
     page.goto(f"{base}/{path}")
     page.get_by_role("heading", level=1, name=say(heading)).wait_for()
@@ -154,6 +176,21 @@ def console(audit: Audit, page, base: str, label: str, say: Say, password: str) 
     press(page, say, "Show an example")
     audit.check(page, f"{label} patient file example")
     audit.walk_focus(page, f"{label} patient file focus")
+
+    go(page, base, "signs", say, "Warning signs")
+    audit.check(page, f"{label} warning signs")
+    page.get_by_role("main").get_by_role("checkbox").first.check()
+    page.get_by_text(say("What to do"), exact=True).wait_for()
+    audit.check(page, f"{label} warning signs ticked")
+    audit.walk_focus(page, f"{label} warning signs focus")
+
+    go(page, base, "scan-folders", say, "Scan folders")
+    audit.check(page, f"{label} scan folders")
+    scan = {"name": "scan.dcm", "mimeType": "application/dicom", "buffer": dicom()}
+    page.locator("input[type=file]:not([webkitdirectory])").set_input_files(scan)
+    page.get_by_text(say("Sorted copies"), exact=True).wait_for()
+    audit.check(page, f"{label} scan folders sorted")
+    audit.walk_focus(page, f"{label} scan folders focus")
 
     go(page, base, "login", say, "Sign in to EarlyLight")
     audit.check(page, f"{label} sign in")
