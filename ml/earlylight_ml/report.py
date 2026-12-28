@@ -17,9 +17,9 @@ from earlylight_ml.metrics import net_benefit
 
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 SETS = {"test": ("#257de0", "Unseen patients"), "outside": ("#f47230", "Unseen hospital")}
-# What a task's harmless class (its first) makes the other answers mean.
+# How each task words what counts as a finding.
 WORDS = {
-    "benign": {
+    "breast": {
         "positive": "malignant",
         "found": "Cancers found",
         "missed": "Cancers called benign",
@@ -28,7 +28,7 @@ WORDS = {
         "act": "Biopsy",
         "outside": "Unseen hospital",
     },
-    "no_tumor": {
+    "brain": {
         "positive": "with a tumour",
         "found": "Tumours found",
         "missed": "Tumours called no tumour",
@@ -37,11 +37,20 @@ WORDS = {
         "act": "Refer",
         "outside": "Other collection, copies removed",
     },
+    "skin": {
+        "positive": "needing action",
+        "found": "Spots needing action found",
+        "missed": "Cancer or precancer called benign",
+        "alarm": "Benign called cancer or precancer",
+        "share": "Share needing action",
+        "act": "Refer",
+        "outside": "Another camera (3D body scanner crops)",
+    },
 }
 
 
-def table(results: dict, classes: list[str]) -> str:
-    words = WORDS[classes[0]]
+def table(task: str, results: dict, classes: list[str]) -> str:
+    words = WORDS[task]
     rows = [
         (f"Cases ({words['positive']})", lambda r: f"{r['cases']} ({r['malignant']})"),
         ("AUC", lambda r: f"{r['auc']:.3f}"),
@@ -64,12 +73,20 @@ def table(results: dict, classes: list[str]) -> str:
             )
             for name in classes[1:]
         ]
-    sides = [side for side in SETS if side in results]
-    names = {"test": SETS["test"][1], "outside": words["outside"]}
-    lines = ["| | " + " | ".join(names[side] for side in sides) + " |", "|---|" + "---|" * len(sides)]
-    lines += [
-        f"| {name} | " + " | ".join(show(results[side]) for side in sides) + " |" for name, show in rows
-    ]
+    columns = [(SETS["test"][1], results["test"])] if "test" in results else []
+    if "without_answers" in results.get("test", {}):  # what the photograph is worth on its own
+        columns.append(("Unseen patients, photo only", results["test"]["without_answers"] | {"dice": None}))
+    if "outside" in results:
+        columns.append((words["outside"], results["outside"]))
+    lines = ["| | " + " | ".join(name for name, _ in columns) + " |", "|---|" + "---|" * len(columns)]
+    lines += [f"| {name} | " + " | ".join(show(r) for _, r in columns) + " |" for name, show in rows]
+    for name, r in columns:
+        if "by_diagnosis" in r:
+            kinds = ", ".join(
+                f"{kind} {one['called_harmless']} of {one['cases']}"
+                for kind, one in r["by_diagnosis"].items()
+            )
+            lines.append(f"\nCalled benign, by diagnosis ({name.lower()}): {kinds}.")
     return "\n".join(lines)
 
 
@@ -88,10 +105,10 @@ def confusion(axes, rows: list[dict], classes: list[str], where: str) -> None:
     axes.set_xticks(range(len(classes)), names, fontsize=8.5)
     axes.set_yticks(range(len(classes)), names, fontsize=8.5)
     axes.grid(False)
-    axes.set(title=f"What it was taken for, {where.lower()}", xlabel="Model's best guess", ylabel="Truth")
+    axes.set(title=f"What it was taken for\n{where.lower()}", xlabel="Model's best guess", ylabel="Truth")
 
 
-def chart(predictions: list[dict], history: list[dict], classes: list[str], title: str, path: Path) -> None:
+def chart(task: str, predictions: list[dict], history: list[dict], classes: list[str], path: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -117,7 +134,7 @@ def chart(predictions: list[dict], history: list[dict], classes: list[str], titl
         }
     )
     figure, ((roc, calibration), (benefit, learning)) = plt.subplots(2, 2, figsize=(10, 8), dpi=150)
-    words, several = WORDS[classes[0]], len(classes) > 2
+    words, several = WORDS[task], len(classes) > 2
     thresholds = np.linspace(0.02, 0.6, 59)
     for side, (colour, name) in SETS.items():
         name = words["outside"] if side == "outside" else name
@@ -169,7 +186,9 @@ def chart(predictions: list[dict], history: list[dict], classes: list[str], titl
         )
     epochs = [h["epoch"] for h in history]
     learning.plot(epochs, [h["val_auc"] for h in history], color="#00b894", label="AUC")
-    learning.plot(epochs, [h["val_dice"] for h in history], color="#6a4ce2", label="Outline overlap (Dice)")
+    if all(h["val_dice"] is not None for h in history):
+        drawn = [h["val_dice"] for h in history]
+        learning.plot(epochs, drawn, color="#6a4ce2", label="Outline overlap (Dice)")
     learning.set(title="Learning (first of three members), validation", xlabel="Epoch", ylim=(0, 1))
     for axes, place in (
         (roc, "lower right"),
@@ -179,7 +198,7 @@ def chart(predictions: list[dict], history: list[dict], classes: list[str], titl
     ):
         if axes.get_legend_handles_labels()[0]:
             axes.legend(loc=place, fontsize=8.5)
-    figure.suptitle(title, x=0.012, ha="left", fontsize=13, fontweight="bold")
+    figure.suptitle(f"{task.capitalize()} model", x=0.012, ha="left", fontsize=13, fontweight="bold")
     figure.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path, facecolor="white", metadata={"Software": None})
@@ -197,9 +216,8 @@ def main() -> None:
     with (folder / "predictions.csv").open(encoding="utf-8") as handle:
         predictions = list(csv.DictReader(handle))
     history = json.loads((folder / "history.json").read_text(encoding="utf-8"))
-    title, target = f"{args.task.capitalize()} model", args.docs / f"{args.task}-results.png"
-    chart(predictions, history, meta["classes"], title, target)
-    print(table(meta["results"], meta["classes"]))
+    chart(args.task, predictions, history, meta["classes"], args.docs / f"{args.task}-results.png")
+    print(table(args.task, meta["results"], meta["classes"]))
 
 
 if __name__ == "__main__":

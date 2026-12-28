@@ -29,8 +29,8 @@ nobody can say which one is urgent.
 |---|---|---|
 | **Images** | Skin photograph: benign or malignant, using the patient's answers too (itch, growth, bleeding) | Planned |
 | | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
-| | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | Planned |
-| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast model ready](docs/model-card-breast.md#wrong-pictures) |
+| | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Model ready](#brain-mri) |
+| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast](docs/model-card-breast.md#wrong-pictures) and [brain](docs/model-card-brain.md#wrong-pictures) ready |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | In progress |
 | | Lab slips and tumour markers in one unit per test, with trends | In progress |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | Planned |
@@ -41,8 +41,12 @@ nobody can say which one is urgent.
 
 ## Results
 
-The first model reads **breast ultrasound**. It was trained on patients from Brazil and Egypt, then tested on
-patients it had not seen and on a Spanish hospital it had never seen. [Model card](docs/model-card-breast.md).
+Each model is measured on cases kept away from training and, where data allows, on a collection it never saw.
+
+### Breast ultrasound
+
+Trained on patients from Brazil and Egypt, then tested on patients it had not seen and on a Spanish hospital.
+[Model card](docs/model-card-breast.md).
 
 | | Unseen patients | Unseen hospital |
 |---|---|---|
@@ -58,6 +62,24 @@ patients it had not seen and on a Spanish hospital it had never seen. [Model car
 **Where it fails:** among lesions radiologists rate "probably benign" (BI-RADS 3), it called 2 of 7 cancers benign.
 Its outlines are clearly worse at the new hospital. A benign answer is never a reason to skip follow-up.
 
+### Brain MRI
+
+One T1 slice: no tumour, glioma, meningioma or pituitary tumour. [Model card](docs/model-card-brain.md).
+
+| | Unseen pictures | Other collection, copies removed |
+|---|---|---|
+| Cases (with a tumour) | 853 (682) | 938 (549) |
+| Right class | 98.7% | 97.1% |
+| Answered "not sure" | 5% | 18% |
+| Tumours called no tumour | 0.0% | 0.0% |
+| Outline overlap (Dice) | 0.840 | no outlines |
+
+![ROC, calibration, confusion table and learning curve](docs/brain-results.png)
+
+**Do not believe these numbers as they stand.** The public data carries no patient numbers, and the one collection
+left for an outside test turned out to share many pictures with the training set. They show the method works, not
+how it would do at a new hospital. [Why](docs/model-card-brain.md#why-the-scores-flatter-it).
+
 ## Which cancers
 
 The [catalogue](ml/earlylight_ml/cancers.json) lists **100 cancer types** in ten groups. Not all can be read from an image: open, trustworthy image
@@ -67,7 +89,7 @@ data exists for only some. The app says which is which for every type.
 |---|---:|---|---|
 | Skin | 7 | Basal cell, squamous cell, melanoma | Melanoma |
 | Breast and female reproductive | 11 | Breast (ultrasound) | Breast, ovary, womb, cervix |
-| Brain, spinal cord and nerves | 10 | Glioma, meningioma (MRI) | Glioma, glioblastoma |
+| Brain, spinal cord and nerves | 10 | Glioma, meningioma, pituitary tumour (MRI) | Glioma, glioblastoma |
 | Digestive | 14 | Later: colon, stomach, gullet | Colon, rectum, stomach, liver, pancreas and more |
 | Respiratory and chest | 6 | Later: lung | Lung, mesothelioma, thymoma |
 | Male reproductive and urinary | 10 | Later: kidney | Prostate, testis, bladder, kidney |
@@ -112,6 +134,7 @@ popular copy of a skin dataset is marked "public domain" although its source for
 | [BUSI](https://doi.org/10.1016/j.dib.2019.104863) | 780 breast ultrasound images with outlines | **Egypt** | CC BY 4.0 | Training |
 | [BUS-UCLM](https://data.mendeley.com/datasets/7fvgj4jsp7) | 683 breast ultrasound images with outlines | Spain | CC BY 4.0 | Outside test |
 | [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training |
+| [PMRAM](https://data.mendeley.com/datasets/m7w55sw88b) | Brain MRI images, 938 used after removing copies | Bangladesh | CC BY 4.0 | Outside test |
 | [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
 | [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
 | [TCGA](https://www.cancer.gov/tcga) through the GDC | Clinical records of 11,428 patients, 33 cancer types | United States | NIH open access | Survival |
