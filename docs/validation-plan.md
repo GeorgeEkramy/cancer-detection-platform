@@ -69,28 +69,28 @@ Reporting items for AI in medical imaging (Tejani et al., *Radiology: Artificial
 | 10 | Selection of data subsets | Partly | Stated for BUS-UCLM (pictures with a lesion) |
 | 11 | De-identification | Partly | Relies on the publishers of the data; not checked again here |
 | 12 | Missing data | Partly | Blank fields in the survival form are described in its [model card](model-card-survival.md#fields-left-blank); gaps in the records only in the code |
-| 13 | Image acquisition protocol | Missing | Scanners and settings are not recorded |
-| 14, 15 | Reference standard and why | Missing | Labels are used as published; how each was established is not restated |
-| 16, 17 | Who annotated, and the test set | Missing | Outlines and labels come from the data sets |
+| 13 | Image acquisition protocol | Partly | Scanner stated for some sets only: [reference standard](reference-standard.md) |
+| 14, 15 | Reference standard and why | Partly | Each publisher's statement in [reference standard](reference-standard.md); for several sets the method is not stated |
+| 16, 17 | Who annotated, and the test set | Partly | As far as the publishers say ([reference standard](reference-standard.md)); numbers of annotators not stated |
 | 18 | Inter- and intra-rater variability | Missing | |
 | 19 | How data was divided | Done | `ml/earlylight_ml/prepare.py`, about 70/15/15 |
 | 20 | Level at which parts are disjoint | Partly | By patient where patients are numbered; otherwise by near-copy only |
 | 21 | Intended sample size | Missing | All usable public data was taken |
 | 22 | Model description | Done | Model cards |
-| 23 | Software libraries | Done | `pyproject.toml` |
+| 23 | Software libraries | Done | `pyproject.toml`; the versions behind the intervals in `docs/results/` |
 | 24 | Initialisation | Done | ImageNet weights |
 | 25, 26 | Training and choice of final model | Done | `tasks.json`, `train.py`: best epoch on validation patients |
 | 27 | Ensembling | Done | Three seeds averaged |
 | 28 | Performance measures | Done | Model cards |
-| 29 | Significance and uncertainty | Missing | No confidence intervals for the picture models |
+| 29 | Significance and uncertainty | Partly | 95% intervals for AUC and error rates (`docs/results/`); no significance tests between models |
 | 30 | Robustness or sensitivity analysis | Partly | One outside hospital; scanner variation is being worked on ([#66](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66)) |
 | 31 | Explainability | Partly | Heat map and outline shown; not evaluated |
 | 32 | Evaluation on internal data | Done | Model cards |
 | 33 | Testing on external data | Partly | Good for breast (one hospital), weak for brain |
 | 34 | Trial registration | Missing | Not a trial yet |
-| 35 | Numbers included and excluded | Partly | Counts given, no flow diagram |
+| 35 | Numbers included and excluded | Partly | Counts given, no flow diagram; reasons for exclusion not counted one by one |
 | 36 | Demographics of each part | Missing | The data records no age or ethnicity |
-| 37, 38 | Results with uncertainty and precision | Partly | Results, without intervals |
+| 37, 38 | Results with uncertainty and precision | Done | Model cards, with 95% intervals, ROC and calibration curves |
 | 39 | Failure analysis | Partly | BI-RADS 3 weakness found; no case review |
 | 40, 41 | Limitations and implications | Done | Model cards |
 | 42 | Full protocol | Missing | |

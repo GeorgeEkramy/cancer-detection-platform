@@ -49,6 +49,11 @@ Measured on the exported file. "Needing action" means precancer or malignant.
 | Precancer found (best guess) | 74% | 76% | n/a |
 | Malignant found (best guess) | 77% | 75% | 19% |
 
+**95% intervals.** AUC 0.980 (0.963 to 0.992) on the test set and 0.748 (0.718 to 0.778) on the other camera; cancer
+or precancer called benign 2.7% (1.3 to 5.5) and 26.9% (22.1 to 32.2). AUC intervals resample patients on the test set
+and single pictures on the other camera, 2,000 times; shares use Wilson's score interval. [Every
+figure](results/skin.json).
+
 ![ROC, calibration, confusion and learning curve](skin-results.png)
 
 Cancer or precancer called benign, by diagnosis, on unseen patients: melanoma 1 of 12, basal cell carcinoma 2 of

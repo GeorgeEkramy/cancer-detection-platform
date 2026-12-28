@@ -48,6 +48,10 @@ Measured on the exported file.
 | Calibration error (lower is better) | 0.056 | 0.060 |
 | Outline overlap (Dice) | 0.861 | 0.719 |
 
+**95% intervals.** AUC 0.926 (0.889 to 0.957) on the test set and 0.909 (0.839 to 0.957) on the unseen hospital;
+cancers called benign 4.3% (1.8 to 9.6) and 6.7% (3.1 to 13.8). AUC intervals resample patients (near-copy groups for
+BUSI, which numbers none) 2,000 times; shares use Wilson's score interval. [Every figure](results/breast.json).
+
 ![ROC, calibration, decision curve and learning curve](breast-results.png)
 
 The decision curve shows more net benefit than biopsying everyone at every threshold from about 5% upwards. At

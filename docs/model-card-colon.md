@@ -44,6 +44,11 @@ Measured on the exported file.
 | Tumour-free tiles called tumour | 6.9% | 2.2% |
 | Calibration error (lower is better) | 0.061 | 0.016 |
 
+**95% intervals.** AUC 0.998 (0.995 to 1.000) on the test set and 0.983 (0.974 to 0.990) on the second tile set;
+tumour tiles called tumour-free 0.0% (0.0 to 2.7) and 1.7% (0.8 to 3.5). The test set is two slides and the second set
+numbers no patients, so the AUC intervals resample single tiles and are likely too narrow; shares use Wilson's score
+interval. [Every figure](results/colon.json).
+
 **What colour alone does.** A logistic regression that sees only the mean and spread of each channel, fitted on the
 same training pictures (`python -m earlylight_ml.shortcut colon --work data/work`), scores AUC 0.97 on the
 test tiles and 0.83 on the second set (the model: 1.00 and 0.98). Stain colour carries most of the answer for this

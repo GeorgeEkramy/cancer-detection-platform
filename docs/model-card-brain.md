@@ -46,6 +46,11 @@ Measured on the exported file.
 | Calibration error (lower is better) | 0.005 | 0.023 |
 | Outline overlap (Dice) | 0.840 | no outlines |
 
+**95% intervals.** AUC 1.000 (1.000 to 1.000) on the test set and 0.996 (0.991 to 1.000) on the other collection;
+tumours called no tumour 0.0% (0.0 to 0.6) and 0.0% (0.0 to 0.7). This data numbers no patients, so the AUC intervals
+resample groups of near copies and are likely too narrow; shares use Wilson's score interval. [Every
+figure](results/brain.json).
+
 ![ROC, calibration, confusion table and learning curve](brain-results.png)
 
 ## Why the scores flatter it

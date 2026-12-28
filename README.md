@@ -22,7 +22,8 @@ upload a real patient's data there.
 
 [The problem](#the-problem) · [What it does](#what-it-does) · [The app](#the-app) · [Results](#results) · [Which cancers](#which-cancers) ·
 [How it is built](#how-it-is-built) · [Data](#data) · [Rules it keeps](#rules-it-keeps) · [Run it](#run-it) ·
-[Train a model](#train-a-model) · [Roadmap](#roadmap)
+[Train a model](#train-a-model) · [Citing](#citing) ·
+[Roadmap](#roadmap)
 
 ## The problem
 
@@ -91,6 +92,26 @@ Neither endorses EarlyLight. The translations are ours; the NCI does not endorse
 ## Results
 
 Each model is measured on cases kept away from training and, where data allows, on a collection it never saw.
+
+### How sure are these figures
+
+![AUC of each released check with its 95% interval](docs/figures/auc.svg)
+
+Brain MRI's near-perfect figure flatters it: that public data numbers no patients and shares look-alikes ([why](docs/model-card-brain.md#why-the-scores-flatter-it)).
+
+![Share of cancers each check called harmless, with its 95% interval](docs/figures/missed.svg)
+
+Intervals come from running the released files again: AUC by resampling 2,000 times (patients where a set numbers them;
+otherwise pictures, which likely makes the interval too narrow), shares by Wilson's score interval. Every figure is in [`docs/results`](docs/results), with ROC and
+[calibration](docs/figures/calibration.svg) points, and `python -m earlylight_ml.confidence` reproduces them.
+
+![Each model against what colour and brightness alone reach](docs/figures/colour-alone.svg)
+
+Where the grey square sits close to the blue dot, the pictures give the answer away without their content. That is why
+the cervical check is held back, and why the skin check is only for phone photographs: on the other camera it knows
+hardly more than colour does.
+
+How each set's labels were made: [reference standard](docs/reference-standard.md).
 
 ### Breast ultrasound
 
@@ -405,6 +426,13 @@ Work is tracked in [milestones](../../milestones), [issues](../../issues) and th
 | v1.2 | More cancer checks: cervix, thyroid, mammogram. Trained and held back until they hold elsewhere | In progress |
 | v1.3 | Clinical workflow: tumour-board pages, more report languages | In progress |
 | v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
+
+## Citing
+
+To cite the software, use **Cite this repository** on this page ([`CITATION.cff`](CITATION.cff)). Cite the datasets
+and methods you rely on as well: [`docs/references.bib`](docs/references.bib) holds their BibTeX, fetched from the DOI
+registry. For reporting, the [CLAIM 2024 table](docs/validation-plan.md#claim-2024) says what is covered and what is
+still missing.
 
 ## Contributing and security
 

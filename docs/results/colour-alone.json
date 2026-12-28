@@ -1,0 +1,9 @@
+{
+ "breast": {"test": [0.926, 0.459], "outside": [0.909, 0.652]},
+ "brain": {"test": [1.0, 0.752], "outside": [0.996, 0.646]},
+ "skin": {"test": [0.98, 0.806], "outside": [0.748, 0.723]},
+ "colon": {"test": [0.998, 0.967], "outside": [0.983, 0.829]},
+ "cervix": {"test": [1.0, 1.0], "outside": [0.625, null]},
+ "thyroid": {"test": [0.958, 0.576], "outside": [0.755, null]},
+ "mammogram": {"test": [0.914, 0.633], "outside": [0.78, null]}
+}
