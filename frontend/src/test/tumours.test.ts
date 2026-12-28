@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tumoursIn } from "../lib/patient/tumours";
+import { factsOf, tumoursIn } from "../lib/patient/tumours";
 
 const breast = "Core biopsy of the left breast: invasive ductal carcinoma, grade 2. ER positive, HER2 negative.";
 const colon = "Sigmoid colon biopsy: moderately differentiated adenocarcinoma, pT3 N1.";
@@ -32,5 +32,28 @@ describe("several tumours", () => {
     // Where it is, not what it has reached.
     expect(sites(["Adenocarcinoma of the pancreas invading the stomach."])).toEqual(["Pancreas"]);
     expect(sites(["Left breast: invasive ductal carcinoma with skin involvement."])).toEqual(["Breast"]);
+  });
+});
+
+describe("what the papers agree on", () => {
+  const facts = (texts: string[]) => Object.fromEntries(factsOf(tumoursIn(texts)[0]!.reports).map((f) => [f.label, f.values.map((v) => v.value)]));
+
+  it("keeps every answer when reports differ, newest first", () => {
+    const read = facts([breast, "Lumpectomy of the breast: invasive ductal carcinoma, grade 3, pT2 N0. ER positive, HER2 positive."]);
+    expect(read.Grade).toEqual(["G3", "G2"]);
+    expect(read.HER2).toEqual(["positive", "negative"]);
+    expect(read.ER).toEqual(["positive"]); // said twice, listed once
+  });
+
+  it("lists the basics that no paper states", () => {
+    const read = facts([breast]);
+    expect(read.TNM).toEqual([]);
+    expect(read.Stage).toEqual([]);
+  });
+
+  it("does not call a clinical and a pathological category, or a general and an exact type, a difference", () => {
+    const read = facts(["Colon biopsy: adenocarcinoma, cT3 N1.", "Sigmoid colon resection: mucinous adenocarcinoma, pT2 N0."]);
+    expect(read.TNM).toEqual(["T2 N0"]);
+    expect(read["Tumour type"]).toEqual(["Mucinous adenocarcinoma"]);
   });
 });

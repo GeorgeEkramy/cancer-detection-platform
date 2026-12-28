@@ -4,7 +4,7 @@
  * organ the tumour is in, read from the report by fixed rules.
  */
 import { msg } from "../../i18n";
-import { type Pathology, readPathology } from "./pathology";
+import { type Finding, type Pathology, readPathology } from "./pathology";
 
 // The organ a report names. Lymph nodes are left out: tumours spread there, they are not where these start.
 const ORGANS: [string, RegExp][] = [
@@ -144,4 +144,45 @@ export function trialsSearch({ site, reports }: Tumour): string | null {
   const marker = SEARCHED.find((name) => /^(positive|amplified|mutated|mutation|detected|3\+)$/.test(latest.get(name) ?? ""));
   const query = new URLSearchParams({ cond: condition, ...(marker && { term: marker }), aggFilters: "status:rec" });
   return `https://clinicaltrials.gov/search?${query}`;
+}
+
+export interface Fact {
+  label: string; // English: shown translated
+  /** Each thing the papers say, newest first: the first is shown, any other means they differ. None: not found. */
+  values: Finding[];
+}
+
+// "Adenocarcinoma" beside "endometrioid adenocarcinoma" is less exact, not a different answer.
+const GENERAL = new Set(["Adenocarcinoma", "Renal cell carcinoma", "Sarcoma"]);
+
+/** Each value once, newest first: later papers correct earlier ones. */
+function said(findings: (Finding | null | undefined)[]): Finding[] {
+  const newestFirst = findings.flatMap((f) => f ?? []).reverse();
+  return newestFirst.filter((f, i) => newestFirst.findIndex((g) => g.value === f.value) === i);
+}
+
+/** A clinical category ("cT3") and a pathological one are expected to differ, so only one kind is compared. */
+const oneKind = (values: Finding[]) => values.filter((f) => f.value.startsWith("c") === values[0]!.value.startsWith("c"));
+
+/** What one tumour's papers say. The four that every tumour is described by are listed even when missing. */
+export function factsOf(reports: Pathology[]): Fact[] {
+  const field = (key: keyof Omit<Pathology, "markers">) => said(reports.map((p) => p[key]));
+  const types = field("histology");
+  const exact = types.filter((f) => !GENERAL.has(f.value));
+  const letters = (["t", "n", "m"] as const).map((key) => oneKind(field(key)));
+  const shown = letters.flatMap((values) => values[0] ?? []);
+  const tnm = shown.length ? [{ ...shown[0]!, value: shown.map((f) => f.value).join(" ") }, ...letters.flatMap((values) => values.slice(1))] : [];
+  const markers = new Set(reports.flatMap((p) => p.markers.map((m) => m.name)));
+  const rest: Fact[] = [
+    { label: msg("Lymph nodes with cancer"), values: field("nodes") },
+    { label: msg("Margins"), values: field("margins") },
+    ...[...markers].map((name) => ({ label: name, values: said(reports.map((p) => p.markers.find((m) => m.name === name))) })),
+  ];
+  return [
+    { label: msg("Tumour type"), values: exact.length ? exact : types },
+    { label: msg("Grade"), values: field("grade") },
+    { label: "TNM", values: tnm },
+    { label: msg("Stage"), values: field("stage") },
+    ...rest.filter((fact) => fact.values.length),
+  ];
 }

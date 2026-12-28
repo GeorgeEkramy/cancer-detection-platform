@@ -745,6 +745,9 @@
  "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "المجموعة الثانية من الفريق البحثي نفسه، وقد وُحّدت ألوانها ببرنامج. شرائح مختبرك ستكون مختلفة.",
  "On that second set it refused nearly one tile in five as the wrong kind of picture.": "في المجموعة الثانية رفض ما يقارب قطعة من كل خمس باعتبارها صورة من نوع خاطئ.",
  "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "تعلّم من سبع شرائح واختُبر على اثنتين، كلها من أرشيف مستشفى واحد: أساس محدود.",
+ "Not found in these papers": "غير موجود في هذه الأوراق",
+ "Reports differ": "التقارير تختلف",
+ "Also written: {values}": "ورد أيضًا: {values}",
  "It looks like a picture for another check: {check}.": "تبدو صورة لفحص آخر: {check}.",
  "Use that check": "استخدم ذلك الفحص"
 }

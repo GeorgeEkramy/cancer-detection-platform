@@ -218,8 +218,13 @@ def fit(
 
     out.mkdir(parents=True, exist_ok=True)
     state, start, best, waited, history = out / "last.pt", 0, 0.0, 0, []
-    if state.exists():
-        saved = torch.load(state, map_location=device, weights_only=True)
+    # A run is only carried on for the same settings and split: old weights must not slip into a new one.
+    recipe = json.dumps([config, epochs, len(train), len(val)], sort_keys=True)
+    saved = torch.load(state, map_location=device, weights_only=True) if state.exists() else None
+    if saved and saved.get("recipe") != recipe:
+        log("the saved run had other settings or another split: starting afresh")
+        saved = None
+    if saved:
         model.load_state_dict(saved["model"])
         optimiser.load_state_dict(saved["optimiser"])
         schedule.load_state_dict(saved["schedule"])
@@ -295,6 +300,7 @@ def fit(
                 "best": best,
                 "waited": waited,
                 "history": history,
+                "recipe": recipe,
             },
             state,
         )
