@@ -69,4 +69,6 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e . "pip-audit==2.10.1" # what the server itself needs
-      - run: pip-audit --skip-editable
+      # CVE-2026-137940: a crash in Pillow's ImageMath divide, not fixed in any release yet. ImageMath is not
+      # used here. Remove this exception when Pillow publishes a fix.
+      - run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
