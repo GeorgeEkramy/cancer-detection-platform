@@ -410,6 +410,11 @@ Work is tracked in [milestones](../../milestones), [issues](../../issues) and th
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately as [SECURITY.md](SECURITY.md) describes.
 
+## Support
+
+EarlyLight is free and open. If it helps your work, you can [support it on Patreon](https://www.patreon.com/cw/GeorgeEkramy).
+Support changes nothing about the results: models are measured the same way and held back by the same rules.
+
 ## Licence
 
 Code: [MIT](LICENSE). Datasets keep their own licences and are not part of this repository.
