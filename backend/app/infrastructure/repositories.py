@@ -216,7 +216,7 @@ class SqlCaseRepository:
         title = self._box.open(row.sealed_title)  # None if sealed with another key: better blank than wrong
         return Case(
             row.task, title or "", row.answer, row.probability, row.created_by, row.reading, row.outcome,
-            row.id, _utc(row.created_at),
+            row.id, _utc(row.created_at), row.model,
         )  # fmt: skip
 
     def add(self, case: Case) -> Case:
@@ -228,6 +228,7 @@ class SqlCaseRepository:
             probability=case.probability,
             reading=case.reading,
             outcome=case.outcome,
+            model=case.model,
         )
         self._session.add(row)
         self._session.commit()

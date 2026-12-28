@@ -42,6 +42,8 @@ export interface Analysis {
   heat: string | null;
   width: number;
   height: number;
+  /** This result, signed by the server: what is sent to keep it. Absent for a refused picture. */
+  receipt?: string;
 }
 
 export interface Outlook {

@@ -75,7 +75,7 @@ export function Finding({ task, result, reading }: { task: string; result: Analy
           <Action
             label={t("Save to worklist")}
             submit={async (form) =>
-              setKept(await post<Case>("/cases", { task, title: text(form, "title"), answer, probability, reading: reading || null }))
+              setKept(await post<Case>("/cases", { title: text(form, "title"), receipt: result.receipt, reading: reading || null }))
             }
           >
             <div className="max-w-xs">

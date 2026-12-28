@@ -58,6 +58,7 @@ const ANSWER = {
   heat: "data:image/png;base64,AA==",
   width: 200,
   height: 100,
+  receipt: "signed-by-the-server",
 };
 
 beforeEach(() => {
@@ -84,7 +85,7 @@ describe("checking a scan", () => {
     await user.type(screen.getByLabelText("Your label"), "Study 7");
     await user.click(screen.getByRole("button", { name: "Save to worklist" }));
     expect(await screen.findByText("Saved to your worklist.")).toBeInTheDocument();
-    expect(sent.find((s) => s.url.endsWith("/cases"))!.body).toEqual({ task: "breast", title: "Study 7", answer: "malignant", probability: 0.94, reading: "benign" });
+    expect(sent.find((s) => s.url.endsWith("/cases"))!.body).toEqual({ title: "Study 7", receipt: "signed-by-the-server", reading: "benign" });
   });
 
   it("gives no answer for the wrong kind of picture, and says why", async () => {

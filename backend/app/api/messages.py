@@ -6,6 +6,7 @@ LABELS = {
     "answer": "Answer",
     "probability": "Probability",
     "reading": "Your reading",
+    "receipt": "Result",
     "outcome": "Outcome",
     "offset": "Page position",
     "limit": "Page size",

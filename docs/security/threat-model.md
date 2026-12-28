@@ -69,6 +69,7 @@ case stays open until a person records what it turned out to be.
 | Server-side request forgery | The server makes no outgoing web request | code review |
 | Vulnerable or malicious dependencies | `pip-audit`, `npm audit`, CodeQL, Bandit, Trivy, ZAP, secret scanning, Dependabot; actions and images pinned by hash | CI |
 | Container escape and lateral movement | Non-root; in compose also a read-only filesystem, no capabilities, no new privileges | CI checks that they do not run as root |
+| A made-up or borrowed result saved to a worklist | Only a result the server signed for that account in the last day is kept | `test_a_result_cannot_be_borrowed_forged_or_kept_for_ever` |
 | Repudiation | Audit log of sign-ins, account changes and saved, updated or deleted cases | `test_security_events_are_audited` |
 
 ## Accepted risks and gaps
@@ -76,7 +77,6 @@ case stays open until a person records what it turned out to be.
 | Risk | Why it stands | Before real use |
 |---|---|---|
 | The models are wrong on some patients | No model is complete | Local validation and a prospective study ([validation plan](../validation-plan.md)); regulatory clearance |
-| A saved case holds whatever answer the browser sent | Saving is a separate request from analysing | Keep the answer on the server ([#60](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/60)) |
 | A name burnt into a picture's pixels is not removed | Only tags are rewritten in scan folders | Check pictures by eye before sharing |
 | Firewall body rules skip picture uploads | Binary data triggers them at random | The API's own checks cover uploads; add malware scanning if other file types are ever stored |
 | Model checksums sit in the same repository as the code | Detects a changed release file, not a change to both by someone who can push | Signed releases |
@@ -85,7 +85,7 @@ case stays open until a person records what it turned out to be.
 | An access token stays valid until it expires (15 minutes) after sign-out or a password change | It is not looked up in a list; a disabled or deleted account is refused at once | Add a revocation list |
 | Answers and probabilities in the worklist are not encrypted | Needed to sort the list | Use database encryption as well |
 | Audit events are never removed | No retention rule yet | Set one |
-| Per-address limits behind a host's proxy are not verified | Depends on the host | Check which address the app sees |
+| Per-address limits depend on the host passing the visitor's address | Checked on the public demo only | Check on any other host |
 | Python dependencies have lower bounds, not a lock file | A small project | Lock and review |
 | One Pillow advisory is excepted in CI | No fixed release; the affected function is not used | Remove the exception when fixed |
 | No single sign-on | Out of scope so far | Use the hospital's identity provider |

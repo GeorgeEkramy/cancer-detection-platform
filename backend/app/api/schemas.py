@@ -3,10 +3,9 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator
-from pydantic_core import PydanticCustomError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from ..domain.entities import CLASSES, UNSURE, Role
+from ..domain.entities import Role
 
 
 class Strict(BaseModel):
@@ -144,6 +143,7 @@ class Analysis(BaseModel):
     heat: str | None
     width: int
     height: int
+    receipt: str | None = None  # this result, signed, to keep it; absent for a refused picture
 
 
 class Answers(Strict):
@@ -188,19 +188,11 @@ Word = Annotated[str, StringConstraints(pattern=r"^[a-z_]{1,16}$")]
 
 
 class CaseIn(Strict):
-    task: Literal[tuple(CLASSES)]
-    title: Title
-    answer: Word
-    probability: float = Field(ge=0, le=1)
-    reading: Word | None = None
+    """A result to keep: the model's part signed by the server, the label and view from the caller."""
 
-    @field_validator("answer", "reading")
-    @classmethod
-    def one_of_the_checks_answers(cls, value: str | None, info: ValidationInfo) -> str | None:
-        task = info.data.get("task")  # absent when the task itself was refused
-        if value is not None and task and value not in (*CLASSES[task], UNSURE):
-            raise PydanticCustomError("literal_error", "not an answer of this check")
-        return value
+    title: Title
+    receipt: Annotated[str, StringConstraints(max_length=1000)]  # from the analysis of the picture
+    reading: Word | None = None
 
 
 class OutcomeIn(Strict):
@@ -216,6 +208,7 @@ class CaseView(BaseModel):
     probability: float
     reading: str | None
     outcome: str | None
+    model: str | None
     created_at: datetime
 
 

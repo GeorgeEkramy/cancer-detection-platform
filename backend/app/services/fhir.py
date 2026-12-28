@@ -30,6 +30,8 @@ def report(case: Case) -> dict:
         said.append(f"Clinician's own reading: {ANSWERS[case.reading]}.")
     if case.outcome:
         said.append(f"Confirmed outcome: {case.outcome.replace('no_tumor', 'no tumour')}.")
+    if case.model:
+        said.append(f"Model file {case.model}.")
     said.append("Software decision support, not a diagnosis.")
     when = case.created_at.isoformat()
     return {

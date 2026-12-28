@@ -13,10 +13,12 @@ from argon2.exceptions import Argon2Error, InvalidHashError
 from cryptography.fernet import Fernet, InvalidToken
 
 from ..domain.entities import Principal, Role, User
-from .errors import AuthenticationError
+from .errors import AuthenticationError, InvalidInputError
 
 _ALGORITHM = "HS256"  # pinned: never taken from the token header
 _ISSUER, _AUDIENCE = "earlylight-api", "earlylight"
+_READING_AUDIENCE = "earlylight:reading"  # its own, so that a result cannot sign anyone in, nor the reverse
+_READING_LIFETIME = timedelta(hours=24)
 
 
 class Argon2Hasher:
@@ -68,6 +70,33 @@ class TokenService:
             return Principal(int(claims["sub"]), claims["name"], Role(claims["role"]))
         except (jwt.PyJWTError, ValueError) as error:
             raise AuthenticationError("Your session has ended. Please sign in again.") from error
+
+    def sign_reading(self, user_id: int, reading: dict) -> str:
+        """What the model said, signed, so that what is saved later is what was said and nothing else."""
+        claims = reading | {
+            "sub": str(user_id),
+            "exp": datetime.now(UTC) + _READING_LIFETIME,
+            "iss": _ISSUER,
+            "aud": _READING_AUDIENCE,
+        }
+        return jwt.encode(claims, self._secret, algorithm=_ALGORITHM)
+
+    def open_reading(self, token: str, user_id: int) -> dict:
+        """The reading, if this server signed it for this person in the last day."""
+        try:
+            claims = jwt.decode(
+                token,
+                self._secret,
+                algorithms=[_ALGORITHM],
+                audience=_READING_AUDIENCE,
+                issuer=_ISSUER,
+                options={"require": ["exp", "sub"]},
+            )
+        except jwt.PyJWTError:
+            claims = None
+        if claims is None or claims["sub"] != str(user_id):
+            raise InvalidInputError("This result can no longer be saved. Check the picture again.")
+        return claims
 
 
 def new_refresh_token() -> str:

@@ -42,9 +42,8 @@ with the clinical partner **before any data is looked at**:
 | 2. Silent prospective | The model reads new cases as they come; nobody treating the patient sees it | No | Performance holds on new patients, and refusals and failures are understood |
 | 3. Assisted, early live use | Clinicians see the answer **after** recording their own reading; errors and near misses are logged; there is a stop rule | Yes, as advice | A report to DECIDE-AI, and a decision on a proper trial |
 
-Stages 2 and 3 need things the app does not yet do: record the model version on each case
-([#60](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/60)), keep the answer as the server produced
-it, and make the reading-first step compulsory for a study.
+Each case records the model file that answered and holds the answer as the server produced it. Stages 2 and 3 still
+need the reading-first step to be compulsory for a study.
 
 ## Gaps against published checklists
 
@@ -117,7 +116,7 @@ Guideline for trustworthy AI in healthcare (Lekadir et al., *BMJ*, 2025,
 | Traceability 2: documentation | Partly | Model cards and these documents |
 | Traceability 3: continuous quality control | Missing | No monitoring of answers in use |
 | Traceability 4: periodic audit and update | Missing | |
-| Traceability 5: AI logging | Missing | Cases do not record the model version |
+| Traceability 5: AI logging | Partly | A kept case records the model file and the signed answer; nothing else is logged |
 | Traceability 6: AI governance | Missing | |
 | Usability 1: user requirements | Missing | No study with users; [clinician feedback is open](https://github.com/GeorgeEkramy/cancer-detection-platform/discussions) |
 | Usability 2: human-AI interaction and oversight | Partly | See [human oversight](intended-use.md#human-oversight); untested |

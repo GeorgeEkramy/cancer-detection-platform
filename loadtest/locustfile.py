@@ -24,6 +24,11 @@ def sign_in(environment, **_):
     response = requests.post(f"{environment.host}/api/v1/auth/login", json=credentials, timeout=15)
     response.raise_for_status()
     SESSION["headers"] = {"Authorization": f"Bearer {response.json()['access_token']}"}
+    headers = SESSION["headers"] | {"Content-Type": "image/png"}
+    address = f"{environment.host}/api/v1/analyse/breast"
+    found = requests.post(address, data=PICTURE, headers=headers, timeout=60)
+    found.raise_for_status()
+    SESSION["receipt"] = found.json()["receipt"]  # the server keeps only what it said itself
 
 
 class Client(HttpUser):
@@ -44,7 +49,7 @@ class Client(HttpUser):
 
     @task(1)
     def save_and_remove(self):
-        body = {"task": "breast", "title": "load", "answer": "benign", "probability": 0.1}
+        body = {"title": "load", "receipt": SESSION["receipt"]}
         saved = self.client.post("/api/v1/cases", json=body, headers=SESSION["headers"])
         if saved.ok:  # what is added is taken away again
             path = f"/api/v1/cases/{saved.json()['id']}"

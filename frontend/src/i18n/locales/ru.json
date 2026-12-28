@@ -728,5 +728,8 @@
  "A tile without tumour says nothing about the rest of the slide.": "Фрагмент без опухоли ничего не говорит об остальном препарате.",
  "A normal answer does not replace reading the whole slide.": "Ответ «норма» не заменяет просмотр всего препарата.",
  "This does not look like a stained tissue tile, so no answer is given.": "Это не похоже на окрашенный фрагмент ткани, поэтому ответ не даётся.",
- "This does not look like a cervix smear, so no answer is given.": "Это не похоже на мазок с шейки матки, поэтому ответ не даётся."
+ "This does not look like a cervix smear, so no answer is given.": "Это не похоже на мазок с шейки матки, поэтому ответ не даётся.",
+ "This result can no longer be saved. Check the picture again.": "Этот результат больше нельзя сохранить. Проверьте снимок ещё раз.",
+ "Your reading is not one of the answers of this check.": "Ваша оценка не входит в ответы этой проверки.",
+ "Result": "Результат"
 }

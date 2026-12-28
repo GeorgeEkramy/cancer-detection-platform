@@ -10,7 +10,7 @@ from earlylight_ml.predict import Model
 
 from ...core.errors import InvalidInputError
 from ...services.analysis import analyse
-from ..deps import MACHINE, installed_model, user_limit
+from ..deps import MACHINE, User, installed_model, user_limit
 from ..schemas import Analysis, Answers
 
 router = APIRouter(prefix="/analyse", tags=["analyse"])
@@ -18,7 +18,9 @@ router = APIRouter(prefix="/analyse", tags=["analyse"])
 
 @router.post("/{task}", dependencies=[user_limit("limit_analyse")], openapi_extra=MACHINE)
 async def analyse_picture(
+    task: str,
     request: Request,
+    user: User,
     model: Annotated[Model, Depends(installed_model)],
     # The patient's answers travel in a header: an address with them in it would be written to access logs.
     x_answers: Annotated[str | None, Header(max_length=300)] = None,
@@ -27,6 +29,11 @@ async def analyse_picture(
     body = await request.body()
     # Running the model takes the processor for a while: off the event loop, so other requests carry on.
     result = await run_in_threadpool(analyse, model, body, request.headers.get("content-type", ""), given)
+    if result["answer"] != "other_kind":
+        said = {key: result[key] for key in ("answer", "probability")}
+        version = model.meta.get("sha256", {}).get("model.onnx", "")[:12]
+        said |= {"task": task, "model": version}
+        result["receipt"] = request.app.state.tokens.sign_reading(user.id, said)
     return Analysis.model_validate(result)
 
 

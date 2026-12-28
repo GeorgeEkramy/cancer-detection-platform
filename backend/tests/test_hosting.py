@@ -10,6 +10,7 @@ from sqlalchemy import text
 from app.core.config import Settings
 from app.domain.entities import Page
 from app.examples import EXAMPLES
+from app.infrastructure.db import build_sessions, create_schema
 from app.infrastructure.repositories import SqlCaseRepository, SqlUserRepository
 from app.main import create_app
 from app.middleware import _PAGE_HEADERS
@@ -123,3 +124,21 @@ def test_two_instances_starting_at_once_add_the_examples_once(settings, monkeypa
         second.app.state.sessions() as session,
     ):
         assert session.scalar(text("select count(*) from cases")) == len(EXAMPLES)
+
+
+def test_a_database_from_an_older_release_gains_the_new_columns(tmp_path):
+    address = f"sqlite:///{tmp_path / 'old.db'}"
+    sessions = build_sessions(address)
+    create_schema(sessions)
+    with sessions.begin() as session:  # the worklist as it was before a case recorded its model
+        session.execute(text("ALTER TABLE cases DROP COLUMN model"))
+        session.execute(
+            text(
+                "INSERT INTO cases (created_at, created_by, task, sealed_title, answer, probability) "
+                "VALUES ('2026-01-01', 'mona', 'breast', 'x', 'benign', 0.1)"
+            )
+        )
+    create_schema(sessions)
+    create_schema(sessions)  # and again, as at the next start
+    with sessions() as session:
+        assert session.execute(text("SELECT answer, model FROM cases")).all() == [("benign", None)]

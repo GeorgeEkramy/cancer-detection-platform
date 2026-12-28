@@ -55,7 +55,7 @@ reader for photographs is served by the same server.
 | Outline and heat map | Sent back to you | No | | With the page |
 | Survival answers: cancer, age, sex, stage, grade | Yes | No | Typed and bounded | Straight after the answer |
 | Case label you type | Only on Save | Yes | Encrypted with a key that is not in the database; only you read it | You delete the case or your account |
-| Case answer, probability, your reading, outcome, check | Only on Save | Yes, **not encrypted** | Only you read them | You delete the case or your account |
+| Case answer, probability, your reading, outcome, check, model file | Only on Save | Yes, **not encrypted** | Only you read them | You delete the case or your account |
 | Username | Yes | Yes, in plain text | | Account deleted (but see the audit log) |
 | Password | Yes | Argon2id hash only | Rate limited | Account deleted |
 | Recovery code, refresh token | Yes | SHA-256 digest only | Refresh token in an `HttpOnly`, `SameSite=Strict` cookie, used once | Account deleted |

@@ -2,7 +2,20 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, String, Text, create_engine, event
+from sqlalchemy import (
+    DateTime,
+    Engine,
+    Float,
+    ForeignKey,
+    String,
+    Text,
+    create_engine,
+    event,
+    func,
+    inspect,
+    select,
+    text,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
@@ -75,6 +88,7 @@ class CaseRow(Base):
     probability: Mapped[float] = mapped_column(Float)
     reading: Mapped[str | None] = mapped_column(String(16), default=None)
     outcome: Mapped[str | None] = mapped_column(String(16), default=None)
+    model: Mapped[str | None] = mapped_column(String(16), default=None)
 
 
 class RateLimitRow(Base):
@@ -116,5 +130,24 @@ def build_sessions(url: str) -> sessionmaker:
 
 
 def create_schema(sessions: sessionmaker) -> None:
-    # ponytail: create_all covers a first release; add Alembic with the first schema change.
-    Base.metadata.create_all(sessions.kw["bind"])
+    engine = sessions.kw["bind"]
+    Base.metadata.create_all(engine)
+    _add_new_columns(engine)
+
+
+def _add_new_columns(engine: Engine) -> None:
+    """create_all leaves a table that exists as it is. A column added since is added here. It has to be
+    nullable, so that old rows stay valid. ponytail: columns only; use Alembic for more than that."""
+    quote = engine.dialect.identifier_preparer.quote
+    with engine.begin() as connection:
+        if engine.dialect.name == "postgresql":  # one instance at a time, when several start together
+            connection.execute(select(func.pg_advisory_xact_lock(func.hashtext("earlylight schema"))))
+        existing = inspect(connection)
+        for table in Base.metadata.sorted_tables:
+            have = {column["name"] for column in existing.get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in have:
+                    kind = column.type.compile(engine.dialect)
+                    connection.execute(
+                        text(f"ALTER TABLE {quote(table.name)} ADD COLUMN {quote(column.name)} {kind}")
+                    )

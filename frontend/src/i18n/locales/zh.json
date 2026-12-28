@@ -728,5 +728,8 @@
  "A tile without tumour says nothing about the rest of the slide.": "一个图块没有肿瘤，并不能说明整张切片的情况。",
  "A normal answer does not replace reading the whole slide.": "“正常”的结果不能代替阅读整张玻片。",
  "This does not look like a stained tissue tile, so no answer is given.": "这看起来不像染色组织图块，因此不给出结果。",
- "This does not look like a cervix smear, so no answer is given.": "这看起来不像宫颈涂片，因此不给出结果。"
+ "This does not look like a cervix smear, so no answer is given.": "这看起来不像宫颈涂片，因此不给出结果。",
+ "This result can no longer be saved. Check the picture again.": "此结果已无法保存。请重新检查图片。",
+ "Your reading is not one of the answers of this check.": "您的判读不在本项检查的结果选项中。",
+ "Result": "结果"
 }
