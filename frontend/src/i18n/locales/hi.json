@@ -768,5 +768,6 @@
  "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "केवल तस्वीर भेजी जाती है, फ़ाइल का कोई विवरण नहीं। जाँच से पहले उसमें कोई नाम देख लें।",
  "Lymph node tissue": "लसीका पर्व (लिम्फ नोड) ऊतक",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "लिम्फ नोड: लगभग 0.09 मिमी चौड़ा एक रंगा हुआ (H&E) टुकड़ा (10× आवर्धन पर 96 पिक्सेल)।",
- "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "बिना ट्यूमर वाला टुकड़ा बाकी नोड के बारे में कुछ नहीं बताता। स्लाइड पर कहीं और का छोटा जमाव आसानी से छूट जाता है।"
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "बिना ट्यूमर वाला टुकड़ा बाकी नोड के बारे में कुछ नहीं बताता। स्लाइड पर कहीं और का छोटा जमाव आसानी से छूट जाता है।",
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "यह तस्वीर पढ़ने के लिए बहुत धुंधली है। मशीन से मिली मूल फ़ाइल इस्तेमाल करें, स्क्रीन की फ़ोटो या आगे भेजी गई प्रति नहीं।"
 }

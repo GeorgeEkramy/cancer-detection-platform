@@ -32,6 +32,8 @@ export interface Lesion {
 }
 
 export interface Analysis {
+  /** Why a picture was refused, when it is not its kind. */
+  reason?: "blurred" | null;
   /** One of the check's answers, "unsure", or "other_kind" for the wrong sort of picture. */
   answer: string;
   /** Of anything but the harmless answer. */

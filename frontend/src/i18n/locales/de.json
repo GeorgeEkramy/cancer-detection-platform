@@ -768,5 +768,6 @@
  "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "Nur das Bild wird gesendet, keine Angaben aus der Datei. Prüfen Sie vorher, ob ein Name darin steht.",
  "Lymph node tissue": "Lymphknotengewebe",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Lymphknoten: ein gefärbter (H&E) Ausschnitt von etwa 0,09 mm Breite (96 Pixel bei 10-facher Vergrößerung).",
- "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Ein Ausschnitt ohne Tumor sagt nichts über den Rest des Lymphknotens aus. Ein kleiner Herd an anderer Stelle des Schnitts wird leicht übersehen."
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Ein Ausschnitt ohne Tumor sagt nichts über den Rest des Lymphknotens aus. Ein kleiner Herd an anderer Stelle des Schnitts wird leicht übersehen.",
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Dieses Bild ist zu unscharf, um gelesen zu werden. Verwenden Sie die Originaldatei vom Gerät, kein Foto des Bildschirms und keine weitergeleitete Kopie."
 }

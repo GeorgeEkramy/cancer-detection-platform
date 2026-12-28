@@ -26,6 +26,7 @@ from earlylight_ml.picture import (
     letterbox,
     placed,
     scan_box,
+    sharpness,
     softmax,
 )
 
@@ -134,6 +135,8 @@ class Model:
         if self.meta.get("erase_marks"):
             picture = erase_marks(picture)[0]
         square = np.asarray(frame.fit(picture.convert("RGB" if colour else "L")), dtype=np.float32) / 255
+        if (blur := self.meta.get("blur")) and sharpness(square) < blur["limit"]:
+            return dict(REFUSED, reason="blurred")  # softer than any check was shown to read
         feed = {"images": square.transpose(2, 0, 1)[None] if colour else square[None, None]}
         if "answers" in self.meta:
             feed["answers"] = encode(self.meta["answers"], given or {})[None]
@@ -186,4 +189,6 @@ def read(
         again = ask(picture.crop(box))[0]
         if again["answer"] != "other_kind":
             found = placed(again, box, picture.size)
+        elif "reason" in again:  # the scan on the screen was found, and it is the scan that cannot be read
+            found = again
     return found, other

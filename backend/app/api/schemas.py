@@ -145,6 +145,7 @@ class Analysis(BaseModel):
     height: int
     receipt: str | None = None  # this result, signed, to keep it; absent for a refused picture
     looks_like: str | None = None  # the check a refused picture does belong to, if one recognises it
+    reason: str | None = None  # "blurred" when that, and not its kind, is why a picture was refused
 
 
 class Answers(Strict):

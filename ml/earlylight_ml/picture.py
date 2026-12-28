@@ -14,6 +14,18 @@ def letterbox(image: Image.Image, size: int, resample: Image.Resampling) -> Imag
     return Frame.of(image.size, size).fit(image, resample)
 
 
+def sharpness(square: np.ndarray) -> float:
+    """How crisp a picture is, as the model is given it (0 to 1): how sharply its edges turn (second
+    differences) against how steep they are (first differences), the black surround left out. Blur lowers the
+    first far more than the second; contrast and brightness move both alike, so they hardly change it."""
+    grey = (square if square.ndim == 2 else square.mean(axis=2)).astype(np.float32) * 255
+    inner = grey[1:-1, 1:-1]
+    edges = 4 * inner - grey[:-2, 1:-1] - grey[2:, 1:-1] - grey[1:-1, :-2] - grey[1:-1, 2:]
+    slopes = np.abs(grey[1:-1, 2:] - grey[1:-1, :-2]) + np.abs(grey[2:, 1:-1] - grey[:-2, 1:-1])
+    ink = inner > 8
+    return float(np.abs(edges[ink]).mean() / (slopes[ink].mean() + 1)) if ink.any() else 0.0
+
+
 # A sonographer's measurement mark: a bright "+", arms at least MARK_ARM pixels long that end before MARK_END.
 MARK_ARM, MARK_END, MARK_REACH = 4, 11, 18
 MARK_BRIGHT, MARK_STEP = 130, 40  # the arms' darkest pixel, and how far the corners between them lie below

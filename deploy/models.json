@@ -1,5 +1,5 @@
 {
- "release": "models-4",
+ "release": "models-5",
  "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-1/",
  "files": {
   "breast/model.onnx": {
@@ -8,10 +8,10 @@
    "sha256": "448e66a436b42c8be17b2dd272f97cec1d63e549ee536183411d9ccdbdf9b59d"
   },
   "breast/meta.json": {
-   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",
+   "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-5/",
    "asset": "breast-meta.json",
-   "bytes": 6841,
-   "sha256": "a18e9591fa4e14763176e6f5f94b114a06b18d46ba67896e5bdf80411c2d417f"
+   "bytes": 7227,
+   "sha256": "1b621d0969a943f6ab5a56124d2be82ef8b0acd9a1d6db850e0c5ece1c2e0b59"
   },
   "breast/gate.npz": {
    "base": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/models-3/",

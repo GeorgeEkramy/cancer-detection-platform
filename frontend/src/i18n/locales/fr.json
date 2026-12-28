@@ -768,5 +768,6 @@
  "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "Seule l’image est envoyée, aucune donnée du fichier. Vérifiez qu’aucun nom n’y figure avant l’analyse.",
  "Lymph node tissue": "Tissu de ganglion lymphatique",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Ganglion lymphatique : une vignette colorée (H&E) d’environ 0,09 mm de large (96 pixels au grossissement 10×).",
- "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Une vignette sans tumeur ne dit rien du reste du ganglion. Un petit dépôt ailleurs sur la lame passe facilement inaperçu."
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Une vignette sans tumeur ne dit rien du reste du ganglion. Un petit dépôt ailleurs sur la lame passe facilement inaperçu.",
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Cette image est trop floue pour être lue. Utilisez le fichier d’origine de l’appareil, pas une photo de l’écran ni une copie transférée."
 }

@@ -98,6 +98,16 @@ describe("checking a scan", () => {
     expect(screen.queryByRole("button", { name: "Save to worklist" })).not.toBeInTheDocument();
   });
 
+  it("says a blurred picture is blurred, not that it is the wrong kind", async () => {
+    server({ "/models": MODELS, "/analyse/breast": { ...ANSWER, answer: "other_kind", reason: "blurred", probability: null, probabilities: null, lesion: null, outline: null, heat: null } });
+    renderApp("/");
+    const user = userEvent.setup();
+    await user.upload(await screen.findByLabelText("Choose a picture", { selector: "input" }), new File(["x"], "scan.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: "Check the picture" }));
+    expect(await screen.findByText(/too blurred to read/)).toBeInTheDocument();
+    expect(screen.queryByText(/does not look like/)).not.toBeInTheDocument();
+  });
+
   it("refuses a file it cannot send before sending it", async () => {
     const sent = server({ "/models": MODELS });
     renderApp("/");
