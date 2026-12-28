@@ -70,7 +70,8 @@ def load(task: str, work: Path) -> tuple[dict, list[dict], np.ndarray, np.ndarra
     config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
     with (work / task / "table.csv").open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    images = np.load(work / task / "images.npy")
+    # Read from disk as batches ask for them: the skin set alone is 800 MB, a lot for a small laptop.
+    images = np.load(work / task / "images.npy", mmap_mode="r")
     images = images[:, None] if images.ndim == 3 else images.transpose(0, 3, 1, 2)
     masks = np.unpackbits(np.load(work / task / "masks.npy"), axis=-1)[:, None, :, : images.shape[-1]]
     # -1: no class of this task (a picture without a lesion). It still teaches the outline there is nothing.
@@ -85,13 +86,24 @@ def answers_of(config: dict, rows: list[dict]) -> np.ndarray | None:
     return np.stack([encode(config["answers"], row) for row in rows]) if "answers" in config else None
 
 
-def augment(images: torch.Tensor, masks: torch.Tensor, turn: float = 24) -> tuple[torch.Tensor, torch.Tensor]:
-    """Mirror, turn, zoom and shift picture and outline alike; vary the picture's brightness and contrast."""
+def augment(
+    images: torch.Tensor, masks: torch.Tensor, turn: float = 24, extra: dict | None = None
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Mirror, turn, zoom and shift picture and outline alike; vary the picture's brightness and contrast.
+
+    `extra` adds what differs between the machines and laboratories the model has not seen (tasks.json
+    "augment"): stretch, width against height; speckle, ultrasound's grain; gain, brighter or darker with
+    depth; shadow, the dark strip behind a dense lesion; tint, each colour channel on its own, as stains
+    differ.
+    """
+    extra = extra or {}
     n, device = images.shape[0], images.device
     spread = lambda width: (torch.rand(n, device=device) - 0.5) * width  # noqa: E731
     angle, scale = spread(math.radians(turn)), 1 + spread(0.3)
     mirror = torch.where(torch.rand(n, device=device) < 0.5, -1.0, 1.0)
     cos, sin = torch.cos(angle) * scale, torch.sin(angle) * scale
+    if "stretch" in extra:
+        mirror = mirror * (1 + spread(extra["stretch"]))
     rows = [
         torch.stack([cos * mirror, -sin, spread(0.1)], 1),
         torch.stack([sin * mirror, cos, spread(0.1)], 1),
@@ -99,8 +111,31 @@ def augment(images: torch.Tensor, masks: torch.Tensor, turn: float = 24) -> tupl
     grid = F.affine_grid(torch.stack(rows, 1), list(images.shape), align_corners=False)
     images = F.grid_sample(images, grid, align_corners=False)
     masks = F.grid_sample(masks, grid, mode="nearest", align_corners=False)
+    images = scanner_changes(images, extra)
     images = images * (1 + spread(0.4).view(n, 1, 1, 1)) + spread(0.2).view(n, 1, 1, 1)
     return images.clamp(0, 1), masks
+
+
+def scanner_changes(images: torch.Tensor, extra: dict) -> torch.Tensor:
+    """What changes a picture's grey levels and colours from one machine to the next, never its shapes."""
+    (n, channels, height, width), device = images.shape, images.device
+    some = lambda *shape: torch.rand(*shape, device=device)  # noqa: E731
+    if "tint" in extra:
+        images = images * (1 + (some(n, channels, 1, 1) - 0.5) * extra["tint"])
+    if "gain" in extra:
+        depth = torch.linspace(-1, 1, height, device=device).view(1, 1, height, 1)
+        images = images * (1 + (some(n, 1, 1, 1) - 0.5) * extra["gain"] * depth)
+    if "shadow" in extra:
+        across = torch.linspace(0, 1, width, device=device).view(1, 1, 1, width)
+        down = torch.linspace(0, 1, height, device=device).view(1, 1, height, 1)
+        centre, half = some(n, 1, 1, 1), 0.02 + 0.08 * some(n, 1, 1, 1)
+        top, strength = 0.2 + 0.6 * some(n, 1, 1, 1), extra["shadow"] * some(n, 1, 1, 1)
+        band = torch.sigmoid((half - (across - centre).abs()) * 80) * torch.sigmoid((down - top) * 40)
+        images = images * (1 - strength * band)
+    if "speckle" in extra:  # multiplies, so dark stays dark, as in ultrasound
+        grain = torch.randn((n, 1, height, width), device=device)
+        images = images * (1 + extra["speckle"] * some(n, 1, 1, 1) * grain)
+    return images
 
 
 def losses(scores, outline, labels, masks, outlined, weight) -> tuple[torch.Tensor, torch.Tensor]:
@@ -199,7 +234,8 @@ def fit(
         total = 0.0
         for step in range(steps):
             index = order[step * hp["batch"] : (step + 1) * hp["batch"]]
-            x, m = augment(*batch(images, masks, index, device), turn=hp.get("turn", 24))
+            turn, changes = hp.get("turn", 24), hp.get("augment")
+            x, m = augment(*batch(images, masks, index, device), turn, changes)
             extra = []
             if asked is not None:
                 told = torch.from_numpy(asked[index]).to(device)

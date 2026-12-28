@@ -23,6 +23,27 @@ def test_outline_moves_with_the_picture():
     assert ((images > 0.5) == (masks > 0.5)).float().mean() > 0.95
 
 
+def test_scanner_changes_leave_shapes_where_they_are_and_values_in_range():
+    everything = {"stretch": 0.3, "speckle": 0.2, "gain": 0.4, "shadow": 0.5, "tint": 0.3}
+    torch.manual_seed(2)
+    picture = torch.zeros(4, 3, 64, 64)
+    picture[:, :, 10:40, 20:50] = 0.8
+    mask = (picture[:, :1] > 0.5).float()
+    images, masks = augment(picture, mask, extra=everything)
+    assert images.shape == picture.shape and images.min() >= 0 and images.max() <= 1
+    assert set(masks.unique().tolist()) <= {0.0, 1.0}
+    assert not torch.equal(images, picture)
+
+
+def test_without_extra_changes_a_seed_gives_the_same_result_as_before():
+    picture = torch.rand(3, 1, 32, 32)
+    torch.manual_seed(5)
+    plain = augment(picture, picture.clone())
+    torch.manual_seed(5)
+    empty = augment(picture, picture.clone(), extra={})
+    assert torch.equal(plain[0], empty[0]) and torch.equal(plain[1], empty[1])
+
+
 def test_a_picture_without_a_class_still_teaches_the_outline():
     scores, outline = torch.zeros(2, 2, requires_grad=True), torch.zeros(2, 1, 8, 8, requires_grad=True)
     classify, draw = losses(

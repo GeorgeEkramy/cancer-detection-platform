@@ -1,5 +1,7 @@
 """One public container: the app serves its web pages, takes a hosted database address, offers a demo."""
 
+from pathlib import Path
+
 import pytest
 from conftest import CSRF, fake_model
 from fastapi.testclient import TestClient
@@ -10,6 +12,7 @@ from app.domain.entities import Page
 from app.examples import EXAMPLES
 from app.infrastructure.repositories import SqlCaseRepository, SqlUserRepository
 from app.main import create_app
+from app.middleware import _PAGE_HEADERS
 
 
 @pytest.fixture
@@ -42,6 +45,11 @@ def test_the_page_policy_lets_the_text_reader_run_and_nothing_looser(hosted):
         policy = hosted.get(path).headers["Content-Security-Policy"]
         assert "script-src 'self' 'wasm-unsafe-eval';" in policy
         assert "'unsafe-inline'" not in policy and "'unsafe-eval'" not in policy
+
+
+def test_the_proxy_sends_the_same_page_policy():
+    snippet = (Path(__file__).parents[2] / "deploy/nginx/security-headers.conf").read_text(encoding="utf-8")
+    assert _PAGE_HEADERS["Content-Security-Policy"] in snippet
 
 
 def test_what_is_missing_stays_missing(hosted):

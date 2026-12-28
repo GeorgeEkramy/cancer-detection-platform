@@ -38,6 +38,102 @@ jobs:
       - run: pip install -e ".[data,dev]" # the data preparation, not the training libraries
       - run: pytest --cov --cov-report=term-missing
 
+  terraform:
+    name: Terraform (${{ matrix.cloud }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [aws, azure, gcp]
+    defaults:
+      run:
+        working-directory: infra/${{ matrix.cloud }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test # plans against mocked clouds: no account or credentials needed
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
+      - name: Lint with the cloud's own rules
+        run: |
+          tflint --init --config "$GITHUB_WORKSPACE/infra/.tflint.hcl"
+          tflint --config "$GITHUB_WORKSPACE/infra/.tflint.hcl" --format compact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  containers:
+    name: Containers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Generate throw-away secrets
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "EARLYLIGHT_JWT_SECRET=$(openssl rand -hex 32)"
+            echo "EARLYLIGHT_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            echo "EARLYLIGHT_SIGNUP=true"
+          } >> "$GITHUB_ENV"
+      - name: Start three API replicas behind the proxy
+        run: docker compose up --detach --build --wait --wait-timeout 240
+      - name: End-to-end and security checks
+        run: python3 deploy/smoke_test.py http://localhost:8080
+      - name: More than one replica served requests
+        run: |
+          served=$(docker compose logs api | grep '"path": "/api/' | cut -d'|' -f1 | sort -u | wc -l)
+          echo "replicas that served requests: $served"
+          test "$served" -ge 2
+      - name: Containers run unprivileged
+        run: |
+          for service in api web; do
+            docker compose exec -T "$service" id -u | grep -vx 0
+          done
+      - name: Behind a web firewall, only our own edge gets in, and visitors keep their own address
+        run: |
+          docker run --detach --name edge --publish 8095:8080 -e API_UPSTREAM=127.0.0.1:9 -e FRONT_DOOR_ID=ours \
+            -e TRUSTED_PROXY_CIDR=0.0.0.0/0 -e REAL_IP_HEADER=X-Client-IP earlylight-web
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          for _ in $(seq 30); do [ "$(status http://localhost:8095/)" != 000 ] && break; sleep 1; done
+          test "$(status http://localhost:8095/)" = 403
+          test "$(status -H 'X-Azure-FDID: theirs' http://localhost:8095/)" = 403
+          test "$(status -H 'X-Azure-FDID: ours' -H 'X-Client-IP: 203.0.113.7' http://localhost:8095/)" = 200
+          test "$(status http://localhost:8095/healthz)" != 403
+          docker logs edge | grep '^203.0.113.7 '
+          docker rm --force edge
+      - name: The single container used for hosting, with a database address as hosts give it
+        run: |
+          docker build --quiet --file Dockerfile.vercel --tag hosted .
+          docker network create hosted
+          docker run --detach --name hosted-db --network hosted -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+            postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+          sleep 10
+          docker run --detach --name hosted --network hosted --publish 8090:8000 \
+            -e DATABASE_URL="postgresql://postgres:$POSTGRES_PASSWORD@hosted-db:5432/postgres" \
+            -e EARLYLIGHT_JWT_SECRET -e EARLYLIGHT_ADMIN_PASSWORD -e EARLYLIGHT_DEMO=true -e EARLYLIGHT_SIGNUP hosted
+          for _ in $(seq 60); do curl --fail --silent http://localhost:8090/healthz && break; sleep 2; done
+          python3 deploy/smoke_test.py http://localhost:8090 || { docker logs --tail=100 hosted; exit 1; }
+          docker rm --force hosted hosted-db
+      - name: Survives losing a replica
+        run: |
+          docker kill "$(docker compose ps -q api | head -n 1)"
+          health() { curl --fail --silent --show-error --max-time 5 --output /dev/null http://localhost:8080/healthz; }
+          # The one request caught connecting to the dead replica as the replica list refreshes may fail.
+          failed=0
+          for _ in $(seq 20); do health || failed=$((failed + 1)); done
+          echo "failed right after the loss: $failed"
+          test "$failed" -le 1
+          sleep 12  # the list refreshes every 10 seconds; from then on nothing may fail
+          for _ in $(seq 20); do health; done
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail=200
+
   web:
     name: Web
     runs-on: ubuntu-24.04
