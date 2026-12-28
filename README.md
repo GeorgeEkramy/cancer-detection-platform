@@ -30,7 +30,7 @@ nobody can say which one is urgent.
 | **Images** | Skin photograph: benign or malignant, using the patient's answers too (itch, growth, bleeding) | Planned |
 | | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
 | | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | Planned |
-| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | Planned |
+| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image | [Breast model ready](docs/model-card-breast.md#wrong-pictures) |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response | In progress |
 | | Lab slips and tumour markers in one unit per test, with trends | In progress |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | Planned |

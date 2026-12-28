@@ -1,0 +1,74 @@
+import numpy as np
+import pytest
+from PIL import Image
+
+from earlylight_ml.picture import Frame, diameters, largest_region, letterbox
+from earlylight_ml.predict import Model
+
+META = {"size": 64, "temperature": 1.0, "thresholds": {"malignant": 0.7, "benign": 0.7}}
+
+
+class Fake:
+    """Answers like a session: sure of malignant, outline in the middle of the square."""
+
+    def __init__(self, margin: float = 4.0):
+        self.margin = margin
+
+    def run(self, _, feed):
+        assert feed["images"].shape == (1, 1, 64, 64) and feed["images"].max() <= 1
+        outline = np.full((1, 1, 64, 64), -5.0, dtype=np.float32)
+        outline[0, 0, 24:40, 16:48] = 5
+        heat = np.zeros((1, 2, 2, 2), dtype=np.float32)
+        heat[0, 1, 0, 0] = 1
+        features = np.full((1, 4), self.margin, dtype=np.float32)
+        return [np.array([[0.0, self.margin]], dtype=np.float32), outline, heat, features]
+
+
+def test_answer_is_in_the_pictures_own_pixels():
+    result = Model(META, Fake()).answer(Image.new("RGB", (640, 320)))
+    assert result["answer"] == "malignant" and result["probability_malignant"] == pytest.approx(
+        0.982, abs=0.001
+    )
+    assert result["outline"].size == result["heat"].size == (640, 320)
+    assert result["lesion"]["long"] == pytest.approx(345, abs=15)  # 32 by 16 model pixels, ten times larger
+    assert result["lesion"]["short"] < result["lesion"]["long"]
+
+
+def test_a_close_call_is_unsure():
+    assert Model(META, Fake(margin=0.1)).answer(Image.new("L", (64, 64)))["answer"] == "unsure"
+
+
+def test_a_picture_unlike_the_training_ones_gets_no_answer():
+    gate = {"mean": np.zeros(4), "components": np.eye(4)[:2], "variance": np.ones(2), "rest": 1.0}
+    meta = META | {"gate": {"limit": 10.0}}
+    assert Model(meta, Fake(margin=1.0), gate).answer(Image.new("L", (64, 64)))["answer"] != "other_kind"
+    refused = Model(meta, Fake(margin=9.0), gate).answer(Image.new("L", (64, 64)))
+    assert refused["answer"] == "other_kind" and refused["probability_malignant"] is None
+
+
+def test_frame_goes_there_and_back():
+    frame = Frame.of((200, 100), 64)
+    assert frame.inner == (64, 32) and frame.corner == (0, 16)
+    picture = Image.new("L", (200, 100), 200)
+    assert np.asarray(letterbox(picture, 64, Image.Resampling.BILINEAR))[0, 0] == 0
+    assert np.asarray(frame.back(frame.fit(picture))).min() > 190
+
+
+def test_largest_region_and_its_diameters():
+    y, x = np.mgrid[:50, :50]
+    ellipse = ((x - 25) / 15) ** 2 + ((y - 30) / 5) ** 2 <= 1
+    mask = ellipse.copy()
+    mask[2:4, 2:4] = True
+    region = largest_region(mask)
+    assert np.array_equal(region, ellipse)  # the speck is gone
+    size = diameters(region)
+    assert size["long"] == pytest.approx(31, abs=0.5)
+    assert size["short"] == pytest.approx(11, abs=0.5)
+
+
+def test_a_changed_model_file_is_refused(tmp_path):
+    pytest.importorskip("onnxruntime")
+    (tmp_path / "model.onnx").write_bytes(b"not the model")
+    (tmp_path / "meta.json").write_text('{"sha256": {"model.onnx": "0"}}', encoding="utf-8")
+    with pytest.raises(ValueError, match="checksum"):
+        Model.load(tmp_path)
