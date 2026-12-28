@@ -21,6 +21,7 @@ const WORDS: Record<string, { data: string; missed: string; unseen?: string; out
   },
   brain: {
     data: "BRISC 2025 · PMRAM (CC BY 4.0)",
+    unseen: msg("Unseen pictures"),
     missed: msg("Tumours called no tumour"),
     outside: msg("Other collection"),
     shortfalls: [
