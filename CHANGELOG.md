@@ -41,16 +41,40 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
   ([#50](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/50)).
 - Audit of every page in a real browser in CI: WCAG 2.2 rules up to AAA, reflow, target size, focus and reading a
   picture of a report ([#47](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/47)).
-- Code of conduct, support guide, changelog, issue forms for unsafe answers and clinician feedback.
+- Container images and a compose stack with a proxy and three API replicas, a one-container image for hosting,
+  Terraform for AWS, Azure and Google Cloud (never applied to a real account), a load test and a release workflow
+  ([#51](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/51)).
+- Code of conduct, support guide, changelog, issue forms for unsafe answers and clinician feedback
+  ([#53](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/53)).
+- Documents on intended use, data flow, clinical fields, validation, risks, regulation and security, under `docs/`.
+- Four made-up patients that fill the patient file in one click
+  ([#78](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/78)).
+- Open thyroid ultrasound, liver ultrasound and Egyptian mammography sets in the dataset registry; no model uses them
+  yet ([#82](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/82)).
+- Code to train colon tissue and cervix smear checks; no model of either has been released
+  ([#83](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/83)).
 
 ### Changed
 
 - Two brain MRI sets meant as outside tests are excluded: they largely repeat the training set
   ([#36](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/36)).
 - Contributing guide, security policy, pull request template and citation file rewritten for this project.
+- Training reads pictures from disk as it needs them, so large sets train on a laptop with little memory
+  ([#57](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/57)).
+- Training can vary what differs between scanners (stretch, grain, depth gain, shadows, stains), switched on per
+  check. The released models are unchanged
+  ([#67](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/67)).
 
 ### Fixed
 
+- A visit without sizes, such as a lab slip, no longer blocks the RECIST table
+  ([#78](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/78)).
+- A field left blank in the survival form now takes that cancer's average, not "none recorded"; for some cancers the
+  old figure was tens of points off ([#75](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/75)).
+- Large pictures were refused by the hosting service; they are now sent as JPEG at the same size in pixels
+  ([#71](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/71)).
+- The one-page brief could put one tumour's grade beside another's type when a patient had two cancers; it now has
+  a section for each tumour ([#69](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/69)).
 - Photos and scanned pages could not be read on the hosted pages, because the content security policy forbade
   WebAssembly ([#49](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/49)).
 - Sentences quoted from a report as evidence were cut in the middle of words, and one code box was 43 pixels high
@@ -65,6 +89,8 @@ will follow [Semantic Versioning](https://semver.org/) from the first one.
 - Model files are loaded only when their SHA-256 matches
   ([#35](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/35),
   [#46](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/46)).
+- Image and Terraform scans and a ZAP baseline on every change
+  ([#51](https://github.com/GeorgeEkramy/cancer-detection-platform/pull/51)).
 
 ## Model files: models-1, 2026-12-28
 

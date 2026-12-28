@@ -1,0 +1,93 @@
+# Data flow
+
+The short version: **a scan picture is sent to the server, read in memory and thrown away. Report text, lab slips,
+scan folders and warning-sign ticks never leave your device.**
+
+## Where each thing goes
+
+```mermaid
+flowchart LR
+  subgraph device["Your device, in the browser"]
+    picture["Scan picture, PNG or JPEG"]
+    shown["Answer on screen"]
+    form["Survival form"]
+    papers["Reports and lab slips:<br/>typed, PDF or photograph"]
+    folders["DICOM folders"]
+    ticks["Warning signs ticked"]
+    local["Read and worked out here:<br/>text, OCR, sizes, labs, timeline, RECIST"]
+    files["Files you choose to save:<br/>zip of copies, CSV of lab values"]
+  end
+  software["Hospital software with an API key"]
+  subgraph server["Server"]
+    check["Picture check, in memory"]
+    surv["Survival estimate, in memory"]
+    work["Worklist"]
+    acct["Accounts and sessions"]
+  end
+  db[("Database:<br/>SQLite or PostgreSQL")]
+  counts[("Rate-limit counters:<br/>memory, database or Redis")]
+  log["Request log on standard output"]
+
+  picture -->|"POST /api/v1/analyse"| check
+  check -->|"answer, probability, outline, heat map"| shown
+  form -->|"POST /api/v1/outlook"| surv
+  shown -.->|"only if you press Save"| work
+  software --> check
+  software --> surv
+  work --> db
+  acct --> db
+  server --> counts
+  server --> log
+  papers --> local
+  folders --> local
+  ticks --> local
+  local --> files
+```
+
+The web app asks nothing of any other site: the page's security policy allows its own origin only, and the text
+reader for photographs is served by the same server.
+
+## Each kind of data
+
+| Data | Leaves the device? | Stored on the server? | Protection | Removed when |
+|---|---|---|---|---|
+| Scan picture | Yes, to be read | No. Never written to disk or logged | PNG or JPEG only, size limits, `Cache-Control: no-store`. A large one is first re-saved as JPEG in the browser | Straight after the answer |
+| Outline and heat map | Sent back to you | No | | With the page |
+| Survival answers: cancer, age, sex, stage, grade | Yes | No | Typed and bounded | Straight after the answer |
+| Case label you type | Only on Save | Yes | Encrypted with a key that is not in the database; only you read it | You delete the case or your account |
+| Case answer, probability, your reading, outcome, check | Only on Save | Yes, **not encrypted** | Only you read them | You delete the case or your account |
+| Username | Yes | Yes, in plain text | | Account deleted (but see the audit log) |
+| Password | Yes | Argon2id hash only | Rate limited | Account deleted |
+| Recovery code, refresh token | Yes | SHA-256 digest only | Refresh token in an `HttpOnly`, `SameSite=Strict` cookie, used once | Account deleted |
+| Authenticator secret | Shown to you once | Encrypted | | Turned off, password reset or account deleted |
+| API key | Shown to you once | Keyed digest, first characters and name | Can analyse and estimate, never read the worklist | Deleted, password reset or account deleted |
+| Audit events: who, what, when, address | | Yes | Administrators read them all; a demo visitor sees the demo's, without addresses | **Never. Nothing expires them** |
+| Request log: time, method, path, status, duration, address | | Written to standard output | No bodies, no headers | Up to whoever runs the server |
+| Rate-limit counters: account number or address, sometimes a username | | For the length of the window | | The window passes |
+| Report text, PDFs, lab photographs | **No** | No | Read in the browser | You close the page |
+| DICOM folders | **No** | No | The files you chose are never changed | You close the page |
+| Warning signs ticked | **No** | No | | You close the page |
+
+In the browser, only the language and the colour theme are kept in local storage. The access token lives in memory
+and the refresh token in a cookie that scripts cannot read.
+
+## What leaves under your control
+
+| Export | Holds | Watch for |
+|---|---|---|
+| FHIR report of a case | Your label, the answer, probability, reading and outcome | Do not use a name as a label |
+| CSV of lab values | Dates, tests, values, ranges | It is a plain file |
+| Zip of DICOM copies | Pictures with identifying fields written over | Text **in the pixels** or typed into descriptions stays. Dates and unique identifiers are kept |
+| Printed brief | What the reports said | It is paper about a patient |
+
+## Where the server is
+
+| Way of running | Database | Rate-limit counters | TLS |
+|---|---|---|---|
+| Development | SQLite file | Memory | None |
+| `docker compose` | PostgreSQL | Redis | None: it listens on the local machine only |
+| One container (`Dockerfile.vercel`), as the public demo | `DATABASE_URL`, or a file that goes when the host sleeps | Database | The host's |
+| Terraform (`infra/`), never applied to a real account | Managed PostgreSQL | Managed Redis | Load balancer |
+
+Whoever runs the server, and the company hosting it, can technically see what reaches it. Before real patient data
+goes anywhere near a server, read the [regulatory notes](regulatory-notes.md#personal-data).

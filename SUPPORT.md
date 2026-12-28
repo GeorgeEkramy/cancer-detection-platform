@@ -21,6 +21,7 @@ EarlyLight is maintained by one person. Answers can take a few days.
 ## Before you ask
 
 - The [README](README.md) says how to run it, how the models were measured and what they cannot do.
+- The [project documents](docs/README.md) say what it is for, where data goes and what has not been tested.
 - The model cards: [breast](docs/model-card-breast.md), [brain](docs/model-card-brain.md),
   [survival](docs/model-card-survival.md).
 - An answer of "not sure", or a refusal of a picture, is intended behaviour, not a fault.
