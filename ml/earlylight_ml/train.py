@@ -189,6 +189,9 @@ def fit(
     side = np.array([r["side"] for r in rows])
     outlined = np.array([r["outlined"] == "True" for r in rows])
     train, val = np.flatnonzero(side == "train"), np.flatnonzero((side == "val") & (labels >= 0))
+    missing = [name for k, name in enumerate(config["classes"]) if not (labels[val] == k).any()]
+    if missing:  # no score to pick the best model by, and no threshold for that class
+        raise ValueError(f"no {', '.join(missing)} pictures to validate on: too few patients of that class")
     # outlines are scored where there is something to outline: two empty ones agreeing would flatter the score
     scored = val[outlined[val] & masks[val].any(axis=(1, 2, 3))]
     drawing = bool(outlined[train].any())  # some sets have no outlines at all: then only the class is learned

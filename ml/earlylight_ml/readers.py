@@ -162,12 +162,13 @@ def crc_val(archive: zipfile.ZipFile, each: int = 3) -> Iterator[Sample]:
             )
 
 
-# The Bethesda system's four answers for a Pap smear, as what happens next.
+# The Bethesda system's four answers for a Pap smear, as what happens next: follow up or not. Cancer has too
+# few slides here (4) to be told apart from precancer, and either one is referred.
 SMEARS = {
     "Negative for Intraepithelial malignancy": "normal",
-    "Low squamous intra-epithelial lesion": "precancer",
-    "High squamous intra-epithelial lesion": "precancer",
-    "Squamous cell carcinoma": "malignant",
+    "Low squamous intra-epithelial lesion": "abnormal",
+    "High squamous intra-epithelial lesion": "abnormal",
+    "Squamous cell carcinoma": "abnormal",
 }
 
 
