@@ -54,18 +54,29 @@ const BEFORE = {
     `(?<=\\b(?:[ycr]{0,2}p)?T ?[0-4l][a-d]?${GAP}p?)N[\\s-]{0,2}`,
     "(?:pathologic(?:al)? N|\\bN[\\s-]*(?:stage|category)|regional lymph nodes?)\\s*(?:\\(p?N\\))?\\s*[:.,]?\\s*\\b[po]?N(?= ?[0-3x]) ?",
   ],
-  M: ["\\b[ycr]{0,2}[pc] ?M", `(?<=(?:\\b|[0-4][a-d]?)p?N ?[0-3OoXxl][a-c]?${GAP}p?)M`, "(?:clinical|pathologic(?:al)?) M\\.?\\s*[:.]?\\s*[po]?M"],
+  M: ["\\b[ycr]{0,2}[pc] ?M", `(?<=(?:\\b|[0-4][a-d]?)[pc]?N ?[0-3OoXxl][a-c]?${GAP}p?)M`, "(?:clinical|pathologic(?:al)?) M\\.?\\s*[:.]?\\s*[po]?M"],
 };
 const RANGE = { T: "([0-4]|is|x|l)", N: "([0-3Ool]|x)", M: "([01Oo]|x)" };
+
+// Clinical categories, "cT3N1". The small c is required, so that "CT 2 months ago" is not one.
+const CLINICAL = {
+  T: /(?<![A-Za-z])cT([0-4]|is|x)([a-d])?(?![0-9a-z])/g,
+  N: /(?<=(?<![A-Za-z])c|(?<![A-Za-z])cT[0-4][a-d]? ?)N([0-3]|x)([a-c])?(?![0-9a-z])/g,
+};
 
 /** The highest category written, which is the one that counts when a report names several. */
 function category(text: string, letter: "T" | "N" | "M"): Finding | null {
   const pattern = new RegExp(`(?:${BEFORE[letter].join("|")}) ?${RANGE[letter]}([a-d](?=[^a-z]|$|p?N[0-3x]|p?M[01x]))?(?![0-9a-z]*[0-9]?-)(?![0-9])`, "gi");
+  // What pathology found wins; a clinical category is read only when there is none, and keeps its "c".
+  return highest(text, pattern, letter) ?? (letter === "M" ? null : highest(text, CLINICAL[letter], `c${letter}`));
+}
+
+function highest(text: string, pattern: RegExp, prefix: string): Finding | null {
   let best: Finding | null = null;
   let height = -1;
   for (const match of text.matchAll(pattern)) {
     const number = digit(match[1]!);
-    const value = `${letter}${number}${(match[2] ?? "").toLowerCase()}`;
+    const value = `${prefix}${number}${(match[2] ?? "").toLowerCase()}`;
     const level = number === "x" ? 0 : number === "is" ? 0.5 : Number(number) + 1;
     if (level > height) [best, height] = [found(text, match, value), level];
   }

@@ -11,7 +11,7 @@ import { readPathology } from "../src/lib/patient/pathology.ts";
 const [file, side = "held", show] = process.argv.slice(2);
 const FIELDS = ["t", "n", "stage", "grade"] as const;
 /** The registry's grain: the main T or N number, the main stage numeral, the grade. */
-const main = { t: (v: string) => v[1]!, n: (v: string) => v[1]!, stage: (v: string) => v.replace(/[ABC]\d?$/, ""), grade: (v: string) => v };
+const main = { t: (v: string) => v.replace(/^c/, "")[1]!, n: (v: string) => v.replace(/^c/, "")[1]!, stage: (v: string) => v.replace(/[ABC]\d?$/, ""), grade: (v: string) => v };
 
 const tally = Object.fromEntries(FIELDS.map((f) => [f, { known: 0, read: 0, right: 0, close: 0 }]));
 let reports = 0;

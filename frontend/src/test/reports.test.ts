@@ -23,6 +23,13 @@ describe("reading a pathology report", () => {
     expect(values("Pathological staging (pTNM): T 2c N0 Mx")).toMatchObject({ t: "T2c", n: "N0", m: "Mx" });
   });
 
+  it("reads clinical categories when pathology gave none, and says they are clinical", () => {
+    expect(values("Clinical stage: cT3 cN1 M0 before treatment.")).toMatchObject({ t: "cT3", n: "cN1", m: "M0" });
+    expect(values("Staged as cT2aN0M0.")).toMatchObject({ t: "cT2a", n: "cN0" });
+    expect(values("cT3 N1 at diagnosis; resection: ypT1 ypN0.")).toMatchObject({ t: "T1", n: "N0" });
+    expect(values("Compared with the CT 2 months ago, CT N3 series.")).toEqual({});
+  });
+
   it("does not take look-alikes for findings", () => {
     expect(values("Sections in cassette G1: one lymph node. The mutation is present in 3 of 15 slides.")).toEqual({});
     expect(values("Chronic hepatitis, grade 1, stage 3 fibrosis. No evidence of lymphoma. Pathology stage is only a component.")).toEqual({});
