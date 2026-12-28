@@ -36,6 +36,14 @@ def test_pages_and_deep_links_come_with_the_page_policy(hosted):
     assert worker.headers["Content-Type"].startswith("text/javascript")
 
 
+def test_the_page_policy_lets_the_text_reader_run_and_nothing_looser(hosted):
+    # The reader for photos and scans is WebAssembly in a worker: page and worker script both need this.
+    for path in ("/patient-file", "/assets/worker-3c4d.mjs"):
+        policy = hosted.get(path).headers["Content-Security-Policy"]
+        assert "script-src 'self' 'wasm-unsafe-eval';" in policy
+        assert "'unsafe-inline'" not in policy and "'unsafe-eval'" not in policy
+
+
 def test_what_is_missing_stays_missing(hosted):
     assert hosted.get("/assets/gone.js").status_code == 404
     missing = hosted.get("/api/v1/nothing-here")

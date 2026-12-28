@@ -21,9 +21,9 @@ LATENCY = Histogram("http_request_duration_seconds", "Request latency", ["method
 _SAFE_ID = re.compile(r"^[A-Za-z0-9\-]{8,64}$")
 _DOCS_PATHS = ("/docs", "/openapi.json")
 _SERVICE_PATHS = ("/api/", "/healthz", "/readyz", "/metrics", *_DOCS_PATHS)
-# What the pages need when this process serves them; the same policy as deploy/nginx/security-headers.conf.
+# What the pages need when this process serves them. WebAssembly is the reader for photos and scans.
 _PAGE_HEADERS = {
-    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; "
     "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
     "form-action 'self'; frame-ancestors 'none'",
     "Cross-Origin-Opener-Policy": "same-origin",
