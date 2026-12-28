@@ -79,8 +79,8 @@ The sets do not record age or ethnicity, so fairness across them **could not be 
 ## Wrong pictures
 
 A separate check compares the picture's texture with the training pictures and refuses what does not look like
-breast ultrasound. It refused 300 of 300 brain MRI slices and 300 of 300 skin close-ups, and also 1.1% of real test
-scans and 1.5% of the other hospital's.
+breast ultrasound. It refused 300 of 300 brain MRI slices, 300 of 300 skin close-ups and 300 of 300 colon tissue
+tiles, and also 0.3% of real test scans and 0.4% of the other hospital's.
 
-The stage was chosen by looking at those brain and skin pictures, so treat the 100% as optimistic. Other kinds
-of wrong picture (chest X-rays, photographs of documents) were not tried.
+The threshold sits between the real validation pictures and the nearest of these wrong kinds, so the 300 of 300 is
+partly by construction. Other kinds of wrong picture (chest X-rays, photographs of documents) were not tried.

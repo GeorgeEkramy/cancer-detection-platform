@@ -717,12 +717,10 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "البشرة الداكنة لم تُختبر تقريبًا: تسع صور فقط. وقد تؤثر علامة قلم بجانب البقعة في إجابته.",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "إثبات أن النتائج تصح للبشرة الداكنة أو لكل الأعراق: البيانات أقل من أن تحكم.",
  "A second opinion that shows where it looked and says when it is unsure.": "رأي ثانٍ يُظهر أين نظر ويقول متى لا يكون متأكدًا.",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "رأي ثانٍ في تصوير الثدي بالموجات فوق الصوتية ورنين المخ وصور بقع الجلد، ويقول متى لا يكون متأكدًا.",
  "Colon tissue slide": "شريحة نسيج القولون",
  "Cervix smear": "مسحة عنق الرحم",
  "Tumour seen": "يظهر ورم",
  "Normal": "طبيعي",
- "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "النسيج: قطعة واحدة مصبوغة (H&E) كما تُرى بتكبير 20×.",
  "Smear: one field of a liquid-based cytology slide.": "المسحة: حقل واحد من شريحة خلايا محضّرة في وسط سائل.",
  "Probability of tumour tissue: {chance}": "احتمال وجود نسيج ورمي: {chance}",
  "A tile without tumour says nothing about the rest of the slide.": "خلوّ القطعة من الورم لا يقول شيئًا عن بقية الشريحة.",
@@ -738,5 +736,13 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "لا تبدو هذه صورة موجات صوتية للغدة الدرقية، لذلك لا تُعطى أي نتيجة.",
  "Abnormal cells seen": "تظهر خلايا غير طبيعية",
  "Find recruiting trials on ClinicalTrials.gov": "ابحث عن تجارب سريرية مفتوحة للتسجيل في ClinicalTrials.gov",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "يفتح صفحة البحث لديهم بنوع الورم ومؤشر واحد على الأكثر. لا يُرسل أي شيء آخر من هذه الأوراق."
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "يفتح صفحة البحث لديهم بنوع الورم ومؤشر واحد على الأكثر. لا يُرسل أي شيء آخر من هذه الأوراق.",
+ "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "النسيج: قطعة واحدة مصبوغة (H&E) بعرض نحو 0.07 مم (150 بكسل بتكبير 20×).",
+ "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "رأي ثانٍ في تصوير الثدي بالموجات فوق الصوتية ورنين المخ وصور بقع الجلد ونسيج القولون، ويقول متى لا يكون متأكدًا.",
+ "Tumour tiles called tumour-free": "قطع بها ورم صُنّفت خالية من الورم",
+ "Second tile set": "مجموعة القطع الثانية",
+ "Unseen slides": "شرائح لم يرها",
+ "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "المجموعة الثانية من الفريق البحثي نفسه، وقد وُحّدت ألوانها ببرنامج. شرائح مختبرك ستكون مختلفة.",
+ "On that second set it refused nearly one tile in five as the wrong kind of picture.": "في المجموعة الثانية رفض ما يقارب قطعة من كل خمس باعتبارها صورة من نوع خاطئ.",
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "تعلّم من سبع شرائح واختُبر على اثنتين، كلها من أرشيف مستشفى واحد: أساس محدود."
 }

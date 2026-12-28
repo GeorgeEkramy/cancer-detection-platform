@@ -1,0 +1,69 @@
+# Model card: colon tissue tile
+
+> **A small base.** It learnt from seven slides and was tested on two, all from one hospital's archive. Read the
+> scores as how it does on tiles like those, not on slides from your laboratory.
+
+## What it does
+
+Given one H&E-stained tile about 0.07 mm across (150 × 150 pixels at 20×) it returns `tumor`, `no_tumor` or
+`unsure`, the probability, and a map of what pushed the answer. "Tumour" means colorectal adenocarcinoma epithelium.
+
+**For:** a second look for someone who reads histology.
+**Not for:** diagnosing from a slide, grading, staging, margins, or any other organ. It has no regulatory approval.
+
+## Model
+
+Three EfficientNet-B0 encoders (ImageNet weights to start), trained from different random seeds and averaged into
+one 50 MB ONNX file. Colour pictures at 224 × 224, with tint and stretch augmentation and any rotation. Temperature
+scaling and split conformal prediction with one threshold per class, both fitted on the validation slide.
+
+## Data
+
+| Set | Tiles used | Slides or patients | Role |
+|---|---:|---|---|
+| Kather 2016 | 2,674 | 7 slides | Training |
+| Kather 2016 | 571 | 1 slide | Validation |
+| Kather 2016 | 876 | 2 slides | Test |
+| CRC-VAL-HE-7K | 2,111 (every third tile) | 50 patients | Second test |
+
+Both CC BY 4.0. The slide is kept on one side of the split. Tumour tiles are one class; stroma, lymphocytes, debris,
+mucosa, fat, muscle and mucus are the other. Kather's "complex stroma" and "empty" folders are left out.
+
+## Results
+
+Measured on the exported file.
+
+| | Unseen slides | Second tile set |
+|---|---|---|
+| Tiles (with tumour) | 876 (137) | 2,111 (411) |
+| AUC | 0.998 | 0.983 |
+| Sensitivity at 95% specificity | 99.3% | 93.9% |
+| Answered "not sure" | 18% | 17% |
+| Accuracy when it does answer | 92.9% | 97.4% |
+| Tumour tiles called tumour-free | 0.0% | 1.7% |
+| Tumour-free tiles called tumour | 6.9% | 2.2% |
+| Calibration error (lower is better) | 0.061 | 0.016 |
+
+## The second set is not another laboratory
+
+CRC-VAL-HE-7K holds tiles from 50 other patients, but it was assembled by the same research group, from the NCT
+biobank in Heidelberg and the university archive in Mannheim
+([publisher's description](https://zenodo.org/records/1214456)), and its colours were evened out with Macenko's
+method. A slide stained and scanned elsewhere is a harder test that has **not been run**.
+
+## Limits
+
+- One tile. A tile without tumour says nothing about the rest of the slide.
+- Trained at one scale. A tile cut at another magnification, or much wider than 0.07 mm, was not measured.
+- Normal mucosa, polyps, other tumour types of the colon and other organs were not tested as separate questions.
+- Age, sex and skin colour are not recorded, so fairness **could not be measured**.
+
+## Wrong pictures
+
+A separate check compares the picture's texture with the training tiles and refuses what does not look like one. It
+refused 300 of 300 cervix smears, 300 of 300 breast ultrasound pictures and 300 of 300 brain MRI slices, and none of
+the 876 test tiles. It also refused **18% of the second set**, so expect refusals on tissue that was prepared
+differently.
+
+The threshold sits between the real validation pictures and the nearest of these wrong kinds, so the 300 of 300 is
+partly by construction. Other kinds of wrong picture (chest X-rays, photographs of documents) were not tried.

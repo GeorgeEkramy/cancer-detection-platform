@@ -19,6 +19,7 @@ const EXAMPLES: Record<string, { file: string; credit: string }> = {
   breast: { file: "/examples/breast.png", credit: "BUSI (Al-Dhabyani et al., 2020), CC BY 4.0" },
   brain: { file: "/examples/brain.jpg", credit: "BRISC 2025, CC BY 4.0" },
   skin: { file: "/examples/skin.jpg", credit: "PAD-UFES-20 (Pacheco et al., 2020), CC BY 4.0" },
+  colon: { file: "/examples/colon.png", credit: "Kather et al., 2016, CC BY 4.0" },
 };
 
 export default function Check() {

@@ -717,12 +717,10 @@
  "Darker skin is barely tested: nine test pictures. A pen mark beside a spot can sway it.": "गहरी त्वचा पर लगभग परीक्षण नहीं हुआ: केवल नौ तस्वीरें। धब्बे के पास पेन का निशान इसे प्रभावित कर सकता है।",
  "Show that results hold for darker skin, or for every ethnicity: the data has too little to tell.": "यह दिखाना कि नतीजे गहरी त्वचा या हर जातीय समूह पर भी सही हैं: इसके लिए आँकड़े बहुत कम हैं।",
  "A second opinion that shows where it looked and says when it is unsure.": "एक दूसरी राय जो दिखाती है कि उसने कहाँ देखा और बताती है कि कब पक्का नहीं है।",
- "A second opinion on breast ultrasound, brain MRI and skin spot photos, saying when it is unsure.": "स्तन अल्ट्रासाउंड, मस्तिष्क MRI और त्वचा के धब्बों की तस्वीरों पर दूसरी राय, जो बताती है कि कब पक्का नहीं है।",
  "Colon tissue slide": "बड़ी आँत के ऊतक की स्लाइड",
  "Cervix smear": "गर्भाशय ग्रीवा स्मीयर",
  "Tumour seen": "ट्यूमर दिखा",
  "Normal": "सामान्य",
- "Tissue: one stained (H&E) tile, as seen at 20× magnification.": "ऊतक: एक रंगा हुआ (H&E) टुकड़ा, 20× आवर्धन पर।",
  "Smear: one field of a liquid-based cytology slide.": "स्मीयर: तरल-आधारित साइटोलॉजी स्लाइड का एक क्षेत्र।",
  "Probability of tumour tissue: {chance}": "ट्यूमर ऊतक की संभावना: {chance}",
  "A tile without tumour says nothing about the rest of the slide.": "बिना ट्यूमर वाला टुकड़ा बाकी स्लाइड के बारे में कुछ नहीं बताता।",
@@ -738,5 +736,13 @@
  "This does not look like a thyroid ultrasound picture, so no answer is given.": "यह थायरॉयड अल्ट्रासाउंड तस्वीर जैसी नहीं लगती, इसलिए कोई उत्तर नहीं दिया गया।",
  "Abnormal cells seen": "असामान्य कोशिकाएँ दिखीं",
  "Find recruiting trials on ClinicalTrials.gov": "ClinicalTrials.gov पर भर्ती कर रहे परीक्षण खोजें",
- "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "उनकी खोज ट्यूमर के प्रकार और अधिकतम एक मार्कर के साथ खुलती है। इन कागज़ों से और कुछ नहीं भेजा जाता।"
+ "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "उनकी खोज ट्यूमर के प्रकार और अधिकतम एक मार्कर के साथ खुलती है। इन कागज़ों से और कुछ नहीं भेजा जाता।",
+ "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "ऊतक: लगभग 0.07 मिमी चौड़ा एक रंगा हुआ (H&E) टुकड़ा (20× आवर्धन पर 150 पिक्सेल)।",
+ "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "स्तन अल्ट्रासाउंड, मस्तिष्क MRI, त्वचा के धब्बों की तस्वीरों और बड़ी आंत के ऊतक पर दूसरी राय, जो बताती है कि वह कब पक्की नहीं है।",
+ "Tumour tiles called tumour-free": "ट्यूमर वाले टुकड़े जिन्हें ट्यूमर-रहित बताया गया",
+ "Second tile set": "टुकड़ों का दूसरा समूह",
+ "Unseen slides": "अनदेखी स्लाइडें",
+ "The second set comes from the same research group, with its colours evened out by software. Slides from your own laboratory will differ.": "दूसरा समूह उसी शोध दल का है, जिसके रंग सॉफ़्टवेयर से एक-से किए गए हैं। आपकी प्रयोगशाला की स्लाइडें अलग होंगी।",
+ "On that second set it refused nearly one tile in five as the wrong kind of picture.": "उस दूसरे समूह में इसने लगभग हर पाँच में से एक टुकड़े को गलत तरह की तस्वीर मानकर लौटा दिया।",
+ "Learnt from seven slides and tested on two, all from one hospital’s archive: a narrow base.": "सात स्लाइडों से सीखा और दो पर परखा गया, सब एक ही अस्पताल के संग्रह से: आधार सीमित है।"
 }
