@@ -4,7 +4,8 @@
   "classes": ["benign", "malignant"],
   "colour": false,
   "size": 256,
-  "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3}
+  "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3,
+   "augment": {"stretch": 0.3, "speckle": 0.2, "gain": 0.4, "shadow": 0.5}}
  },
  "brain": {
   "datasets": ["brisc", "pmram"],
