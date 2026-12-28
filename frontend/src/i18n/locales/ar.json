@@ -661,7 +661,7 @@
  "Centre": "المركز",
  "Files": "الملفات",
  "Sorted copies": "نسخ مرتبة",
- "A zip with folders by date, type and body part. The files are renamed, and the pictures inside are untouched.": "ملف مضغوط بمجلدات حسب التاريخ والنوع وجزء الجسم. يُعاد تسمية الملفات ولا تُمَس الصور التي بداخلها.",
+ "A zip with folders by date, type and body part. The files are renamed. The pictures inside are changed only if you black out part of them below.": "ملف مضغوط بمجلدات حسب التاريخ والنوع وجزء الجسم. تُعاد تسمية الملفات، ولا تتغيّر الصور داخلها إلا إذا سوّدت جزءًا منها أدناه.",
  "Remove the patient’s details from the copies": "احذف بيانات المريض من النسخ",
  "This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.": "يمحو هذا الأسماء والأرقام وتواريخ الميلاد والحقول الخاصة بالشركات المصنعة. لا يمكنه رؤية اسم مطبوع داخل الصورة أو مكتوب في الوصف. افحص الملفات قبل مشاركتها.",
  "More than 1 GB at once is too much for a browser. Start again with fewer folders.": "أكثر من 1 غيغابايت دفعة واحدة كثير على المتصفح. ابدأ من جديد بمجلدات أقل.",
@@ -756,5 +756,11 @@
  "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "سلاسل قد يظهر فيها اسم المريض داخل الصورة نفسها: {count}. وهي مُعلَّمة أعلاه. افتحها قبل المشاركة.",
  "It looks like a picture for another check: {check}.": "تبدو صورة لفحص آخر: {check}.",
  "Use that check": "استخدم ذلك الفحص",
- "Turn away every wrong picture: choose the check that matches the picture you have.": "رفض كل صورة خاطئة: اختر الفحص المناسب للصورة التي لديك."
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "رفض كل صورة خاطئة: اختر الفحص المناسب للصورة التي لديك.",
+ "The first marked picture, as it will be copied": "أول صورة مُعلَّمة كما ستُنسخ",
+ "This picture is stored compressed, so it cannot be shown or blacked out here.": "هذه الصورة محفوظة بصيغة مضغوطة، فلا يمكن عرضها أو تسويد جزء منها هنا.",
+ "Black out the top of the marked pictures": "تسويد أعلى الصور المُعلَّمة",
+ "No, leave the pictures as they are": "لا، اترك الصور كما هي",
+ "The top {share}": "أعلى {share}",
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "ملفات تعذّر تسويدها لأن صورها محفوظة مضغوطة: {count}. افتحها قبل المشاركة."
 }

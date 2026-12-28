@@ -1,7 +1,7 @@
 // @vitest-environment node
 import dicomParser from "dicom-parser";
 import { describe, expect, it } from "vitest";
-import { group, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
+import { group, preview, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
 import { ascii, dicom } from "./dicom-file";
 
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
@@ -25,10 +25,22 @@ describe("DICOM folders", () => {
     expect(group(series as Scan[]).map((row) => [row.files.length, row.burned])).toEqual([[2, true]]);
   });
 
+  it("blacks out the top of the picture, and says when it cannot", async () => {
+    const half = await withoutDetails(dicom(), 0.5);
+    expect(half.covered).toBe(true);
+    expect([...(await bytes(half.copy)).slice(-4)]).toEqual([0, 0, 3, 4]); // the top row of the 2 by 2
+    const packed = dicom("c.dcm", "20260105", "US", "", true);
+    const kept = await withoutDetails(packed, 0.5);
+    expect(kept.covered).toBe(false);
+    expect(await bytes(kept.copy)).toHaveLength(packed.size);
+    expect((await preview(dicom(), 0.5))?.rgba.slice(0, 12)).toEqual(new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 255, 191, 191, 191, 255]));
+    expect(await preview(packed, 0.5)).toBeNull();
+  });
+
   it("writes over the patient's details, also private and nested ones, and nothing else", async () => {
     const original = dicom();
     const before = await bytes(original);
-    const after = await bytes(await withoutDetails(original));
+    const after = await bytes((await withoutDetails(original)).copy);
 
     expect(after).toHaveLength(before.length);
     const text = new TextDecoder("latin1").decode(after);

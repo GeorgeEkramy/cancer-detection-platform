@@ -70,7 +70,9 @@ all happens in the browser, and the files chosen are never changed.
 
 It cannot read a name burned into the pixels or typed into a description, and it is not a certified de-identification
 tool. It marks the series most likely to carry a burned-in name (those whose file says so, and ultrasound, endoscopy,
-photographs and screen captures whose file does not say): open them, and look at the copies before sharing them.
+photographs and screen captures whose file does not say). You can black out the top tenth, fifth or three tenths of
+those pictures, with a preview of the first one; compressed pictures cannot be rewritten, and the page says how many.
+Look at the copies before sharing them.
 
 ## Warning signs
 

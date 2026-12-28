@@ -661,7 +661,7 @@
  "Centre": "केंद्र",
  "Files": "फ़ाइलें",
  "Sorted copies": "क्रमबद्ध प्रतियाँ",
- "A zip with folders by date, type and body part. The files are renamed, and the pictures inside are untouched.": "तारीख, प्रकार और शरीर के भाग के अनुसार फ़ोल्डरों वाली ज़िप। फ़ाइलों के नाम बदले जाते हैं और अंदर की तस्वीरें जस की तस रहती हैं।",
+ "A zip with folders by date, type and body part. The files are renamed. The pictures inside are changed only if you black out part of them below.": "तारीख, प्रकार और शरीर के हिस्से के अनुसार फ़ोल्डरों वाली ज़िप। फ़ाइलों के नाम बदले जाते हैं। अंदर की तस्वीरें तभी बदलती हैं जब आप नीचे उनका कोई हिस्सा काला करें।",
  "Remove the patient’s details from the copies": "प्रतियों से रोगी का विवरण हटाएँ",
  "This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.": "इससे नाम, नंबर, जन्मतिथि और निर्माताओं के निजी फ़ील्ड मिटा दिए जाते हैं। तस्वीर में छपा या विवरण में लिखा नाम यह नहीं देख सकता। साझा करने से पहले जाँच लें।",
  "More than 1 GB at once is too much for a browser. Start again with fewer folders.": "एक बार में 1 GB से अधिक ब्राउज़र के लिए बहुत है। कम फ़ोल्डरों के साथ फिर से शुरू करें।",
@@ -756,5 +756,11 @@
  "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "ऐसी शृंखलाएँ जिनकी तस्वीर में ही मरीज़ का नाम दिख सकता है: {count}। वे ऊपर चिह्नित हैं। साझा करने से पहले उन्हें खोलकर देखें।",
  "It looks like a picture for another check: {check}.": "यह किसी दूसरी जाँच की तस्वीर लगती है: {check}।",
  "Use that check": "वह जाँच इस्तेमाल करें",
- "Turn away every wrong picture: choose the check that matches the picture you have.": "हर गलत तस्वीर को लौटा देना: अपनी तस्वीर के अनुरूप जाँच चुनें।"
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "हर गलत तस्वीर को लौटा देना: अपनी तस्वीर के अनुरूप जाँच चुनें।",
+ "The first marked picture, as it will be copied": "पहली चिह्नित तस्वीर, जैसी कॉपी होगी",
+ "This picture is stored compressed, so it cannot be shown or blacked out here.": "यह तस्वीर संपीड़ित रूप में है, इसलिए इसे यहाँ न दिखाया जा सकता है न ढका जा सकता है।",
+ "Black out the top of the marked pictures": "चिह्नित तस्वीरों का ऊपरी भाग काला करें",
+ "No, leave the pictures as they are": "नहीं, तस्वीरें जैसी हैं वैसी रहने दें",
+ "The top {share}": "ऊपर के {share}",
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "वे फ़ाइलें जिन्हें ढका नहीं जा सका क्योंकि उनकी तस्वीरें संपीड़ित हैं: {count}। साझा करने से पहले उन्हें खोलकर देखें।"
 }

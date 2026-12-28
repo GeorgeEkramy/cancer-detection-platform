@@ -8,7 +8,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
-- Scan folders marks the series that may show the patient's name in the picture itself.
+- Scan folders marks the series that may show the patient's name in the picture itself, and can black out the top of
+  those pictures in the copies, with a preview (uncompressed pictures only).
 - Pathology reports with Arabic or Spanish wording are read for type, grade, stage, lymph nodes, margins and
   receptors. Not measured: no labelled set of such reports is at hand
   ([#61](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/61)).

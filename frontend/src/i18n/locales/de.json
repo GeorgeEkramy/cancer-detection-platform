@@ -661,7 +661,7 @@
  "Centre": "Zentrum",
  "Files": "Dateien",
  "Sorted copies": "Sortierte Kopien",
- "A zip with folders by date, type and body part. The files are renamed, and the pictures inside are untouched.": "Eine ZIP-Datei mit Ordnern nach Datum, Art und Körperregion. Die Dateien werden umbenannt, die Bilder darin bleiben unverändert.",
+ "A zip with folders by date, type and body part. The files are renamed. The pictures inside are changed only if you black out part of them below.": "Ein ZIP mit Ordnern nach Datum, Art und Körperregion. Die Dateien werden umbenannt. Die Bilder darin ändern sich nur, wenn Sie unten einen Teil schwärzen.",
  "Remove the patient’s details from the copies": "Patientendaten aus den Kopien entfernen",
  "This writes over names, numbers, dates of birth and the makers’ private fields. It cannot see a name burned into a picture, or typed into a description. Look before you share.": "Namen, Nummern, Geburtsdaten und private Herstellerfelder werden überschrieben. Ein ins Bild eingebrannter oder in eine Beschreibung getippter Name wird nicht erkannt. Prüfen Sie vor dem Weitergeben.",
  "More than 1 GB at once is too much for a browser. Start again with fewer folders.": "Mehr als 1 GB auf einmal ist für einen Browser zu viel. Beginnen Sie mit weniger Ordnern neu.",
@@ -756,5 +756,11 @@
  "Series that may show the patient’s name in the picture itself: {count}. They are marked above. Open them before sharing.": "Serien, die den Namen der Patientin oder des Patienten im Bild selbst zeigen können: {count}. Sie sind oben markiert. Öffnen Sie sie vor dem Weitergeben.",
  "It looks like a picture for another check: {check}.": "Es sieht nach einem Bild für eine andere Prüfung aus: {check}.",
  "Use that check": "Diese Prüfung verwenden",
- "Turn away every wrong picture: choose the check that matches the picture you have.": "Jedes falsche Bild abweisen: Wählen Sie die Prüfung, die zu Ihrem Bild passt."
+ "Turn away every wrong picture: choose the check that matches the picture you have.": "Jedes falsche Bild abweisen: Wählen Sie die Prüfung, die zu Ihrem Bild passt.",
+ "The first marked picture, as it will be copied": "Das erste markierte Bild, wie es kopiert wird",
+ "This picture is stored compressed, so it cannot be shown or blacked out here.": "Dieses Bild ist komprimiert gespeichert und kann hier weder angezeigt noch geschwärzt werden.",
+ "Black out the top of the marked pictures": "Oberen Rand der markierten Bilder schwärzen",
+ "No, leave the pictures as they are": "Nein, die Bilder unverändert lassen",
+ "The top {share}": "Die oberen {share}",
+ "Files that could not be blacked out because their pictures are stored compressed: {count}. Open them before sharing.": "Dateien, die nicht geschwärzt werden konnten, weil ihre Bilder komprimiert gespeichert sind: {count}. Öffnen Sie sie vor dem Weitergeben."
 }
