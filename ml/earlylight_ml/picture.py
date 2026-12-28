@@ -52,6 +52,19 @@ def softmax(scores: np.ndarray) -> np.ndarray:
     return shifted / shifted.sum(axis=-1, keepdims=True)
 
 
+def encode(spec: dict, given: dict) -> np.ndarray:
+    """The patient's answers as numbers, in the order the model learned them.
+
+    Anything left blank counts as "no", so that a blank says nothing by itself: in the training data blanks
+    are commoner for some diagnoses than for others, and a model would learn that instead of the patient.
+    """
+    age = given.get("age")
+    values = [(float(age) - 50) / 50 if age not in (None, "") else 0.0]
+    values += [float(str(given.get("region", "")).upper() == name) for name in spec["regions"]]
+    values += [float(str(given.get(name, "")).lower() in ("true", "yes", "1")) for name in spec["symptoms"]]
+    return np.array(values, dtype=np.float32)
+
+
 def answers(probabilities: np.ndarray, classes: list[str], q: dict[str, float]) -> np.ndarray:
     """The one class that is possible for each case, or "unsure": several are, or none."""
     possible = 1 - probabilities <= np.array([q[name] for name in classes])

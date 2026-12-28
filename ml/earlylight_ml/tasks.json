@@ -12,5 +12,16 @@
   "colour": false,
   "size": 256,
   "train": {"epochs": 16, "batch": 12, "lr": 2e-4, "patience": 5, "members": 3}
+ },
+ "skin": {
+  "datasets": ["pad-ufes-20", "isic2024-permissive"],
+  "classes": ["benign", "precancer", "malignant"],
+  "colour": true,
+  "size": 256,
+  "answers": {
+   "regions": ["ABDOMEN", "ARM", "BACK", "CHEST", "EAR", "FACE", "FOOT", "FOREARM", "HAND", "LIP", "NECK", "NOSE", "SCALP", "THIGH"],
+   "symptoms": ["itch", "grew", "hurt", "changed", "bleed", "elevation"]
+  },
+  "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3, "turn": 360}
  }
 }

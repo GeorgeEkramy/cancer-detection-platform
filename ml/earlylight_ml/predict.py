@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 
 from earlylight_ml.gate import distance
-from earlylight_ml.picture import Frame, answers, diameters, largest_region, softmax
+from earlylight_ml.picture import Frame, answers, diameters, encode, largest_region, softmax
 
 OUTLINE_SURE = 0.5  # a pixel belongs to the lesion above this probability
 SMALLEST = 0.001  # an outlined region under this share of the picture is noise, not a lesion
@@ -45,10 +45,15 @@ class Model:
         session = ort.InferenceSession(files["model.onnx"], providers=["CPUExecutionProvider"])
         return cls(meta, session, gate)
 
-    def answer(self, picture: Image.Image) -> dict:
+    def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
+        """`given` holds the patient's answers, for the checks that ask questions."""
         frame = Frame.of(picture.size, self.meta["size"])
-        square = np.asarray(frame.fit(picture.convert("L")), dtype=np.float32) / 255
-        scores, outline, heat, features = self.session.run(None, {"images": square[None, None]})
+        colour = self.meta.get("colour", False)
+        square = np.asarray(frame.fit(picture.convert("RGB" if colour else "L")), dtype=np.float32) / 255
+        feed = {"images": square.transpose(2, 0, 1)[None] if colour else square[None, None]}
+        if "answers" in self.meta:
+            feed["answers"] = encode(self.meta["answers"], given or {})[None]
+        scores, outline, heat, features = self.session.run(None, feed)
         if self.gate is not None and distance(self.gate, features)[0] > self.meta["gate"]["limit"]:
             return {
                 "answer": "other_kind",
@@ -69,8 +74,10 @@ class Model:
             pushed = pushed / pushed.max()
         warmth = Image.fromarray(np.uint8(pushed * 255))
 
-        region = largest_region(frame.restore(outline[0, 0]) > np.log(OUTLINE_SURE / (1 - OUTLINE_SURE)))
-        found = region.sum() >= SMALLEST * region.size
+        found = False
+        if self.meta.get("outlines", True):  # a model that never saw an outline draws noise
+            region = largest_region(frame.restore(outline[0, 0]) > np.log(OUTLINE_SURE / (1 - OUTLINE_SURE)))
+            found = region.sum() >= SMALLEST * region.size
         return {
             "probability": float(1 - chances[0]),  # of anything but the harmless class
             "probabilities": {name: float(chance) for name, chance in zip(classes, chances, strict=True)},

@@ -16,13 +16,13 @@ import argparse
 import hashlib
 import io
 import json
-import zipfile
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 from earlylight_ml.picture import letterbox
+from earlylight_ml.readers import Folder
 
 DIMENSIONS = 16
 REFUSE_REAL = 0.01
@@ -51,23 +51,32 @@ def distance(gate: dict, features: np.ndarray) -> np.ndarray:
 
 
 def features_of(session, images: np.ndarray) -> np.ndarray:
-    """images: (N, size, size) bytes, as the preparation step stores grey pictures."""
-    parts = [
-        session.run(["features"], {"images": images[start : start + 16, None].astype(np.float32) / 255})[0]
-        for start in range(0, len(images), 16)
-    ]
+    """images: (N, size, size) or (N, size, size, 3) bytes, as the preparation step stores them.
+
+    The texture comes from an early stage, before any answers join in, so those are left at nothing.
+    """
+    images = images[:, None] if images.ndim == 3 else images.transpose(0, 3, 1, 2)
+    asked = [i.shape[1] for i in session.get_inputs() if i.name == "answers"]
+    parts = []
+    for start in range(0, len(images), 16):
+        feed = {"images": images[start : start + 16].astype(np.float32) / 255}
+        if asked:
+            feed["answers"] = np.zeros((len(feed["images"]), asked[0]), dtype=np.float32)
+        parts.append(session.run(["features"], feed)[0])
     return np.concatenate(parts)
 
 
-def pictures_in(archive: Path, size: int, count: int) -> np.ndarray:
-    """An even sample of the pictures in a zip, whatever it holds: they only have to be of another kind."""
-    with zipfile.ZipFile(archive) as z:
-        names = sorted(n for n in z.namelist() if n.lower().endswith((".png", ".jpg", ".jpeg")))
+def pictures_in(folder: Path, size: int, count: int, mode: str = "L") -> np.ndarray:
+    """An even sample of a set's pictures, whatever they show: they only have to be of another kind."""
+    with Folder(folder) as z:
+        names = sorted(n for n in z.namelist() if n.lower().endswith((".png", ".jpg", ".jpeg", ".tif")))
+        if not names:
+            raise ValueError(f"no pictures in {folder}")
         chosen = names[:: max(1, len(names) // count)][:count]
         squares = []
         for name in chosen:
             with Image.open(io.BytesIO(z.read(name))) as image:
-                squares.append(np.asarray(letterbox(image.convert("L"), size, Image.Resampling.BILINEAR)))
+                squares.append(np.asarray(letterbox(image.convert(mode), size, Image.Resampling.BILINEAR)))
     return np.stack(squares)
 
 
@@ -106,10 +115,8 @@ def main() -> None:
     folder = args.out / args.task
     meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     session = ort.InferenceSession(str(folder / "model.onnx"), providers=["CPUExecutionProvider"])
-    wrong = {
-        name: pictures_in(sorted((args.data / name).glob("*.zip"))[0], meta["size"], args.count)
-        for name in args.wrong
-    }
+    mode = "RGB" if meta.get("colour") else "L"
+    wrong = {name: pictures_in(args.data / name, meta["size"], args.count, mode) for name in args.wrong}
     gate, result = build(session, args.work / args.task, meta, wrong)
     buffer = io.BytesIO()
     np.savez(buffer, **gate)
