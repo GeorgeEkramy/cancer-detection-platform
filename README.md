@@ -35,7 +35,7 @@ nobody can say which one is urgent.
 | | Lab slips and tumour markers in one unit per test, with trends | In progress |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief | Planned |
 | | DICOM folders from several centres merged by date, scan type and body region, patient details removed | Planned |
-| **Prognosis** | Survival curves from registry data, with the inputs that moved them | Planned |
+| **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
 | **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | Planned |
 | **Patients** | Symptom questions and when to see a doctor, in ten languages | Planned |
 
@@ -96,6 +96,24 @@ Training the small network on the scans beats borrowing a large one without trai
 network is better once both are fine-tuned: the larger ones were not fine-tuned here (the laptop card has 2 GB). On
 the brain sets part of the lead may also come from learning the look of the collections.
 
+### Survival
+
+From the kind of cancer, age, sex, stage and grade: the share of patients like this alive, and with no progression,
+1, 3 and 5 years after diagnosis, with a range. 33 cancer types. [Model card](docs/model-card-survival.md).
+
+| Model | OS cross-validation | OS held out | PFI cross-validation | PFI held out |
+|---|---:|---:|---:|---:|
+| Cox, one baseline per cancer | 0.666 ± 0.011 | 0.659 | 0.624 ± 0.014 | 0.608 |
+| DeepSurv | 0.665 ± 0.007 | 0.656 | 0.617 ± 0.008 | 0.604 |
+| Boosted trees | 0.663 ± 0.007 | 0.660 | 0.621 ± 0.010 | 0.592 |
+| Random survival forest | 0.659 ± 0.011 | 0.651 | 0.617 ± 0.007 | 0.608 |
+
+![Calibration at five years, and concordance cancer by cancer](docs/survival-results.png)
+
+The score is how often, of two patients with the same cancer, the one who did worse was given the higher risk: 0.5 is
+chance, so **0.66 is modest**. It knows nothing of treatment or molecular markers, and these patients were mostly
+diagnosed before today's drugs.
+
 ## Which cancers
 
 The [catalogue](ml/earlylight_ml/cancers.json) lists **100 cancer types** in ten groups. Not all can be read from an image: open, trustworthy image
@@ -153,7 +171,7 @@ popular copy of a skin dataset is marked "public domain" although its source for
 | [PMRAM](https://data.mendeley.com/datasets/m7w55sw88b) | Brain MRI images, 938 used after removing copies | Bangladesh | CC BY 4.0 | Outside test |
 | [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
 | [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
-| [TCGA](https://www.cancer.gov/tcga) through the GDC | Clinical records of 11,428 patients, 33 cancer types | United States | NIH open access | Survival |
+| [TCGA-CDR](https://doi.org/10.1016/j.cell.2018.02.052) | Curated outcomes of TCGA patients, 33 cancer types | United States mostly | NIH open access | Survival |
 | [CPTAC](https://proteomics.cancer.gov/programs/cptac) through the GDC | Clinical records of 2,208 patients | Several | NIH open access | Outside test |
 
 ### What we found in the data
@@ -202,6 +220,10 @@ On your own NVIDIA card (2 GB is enough, about an hour for the breast model):
 pip install -e ".[train]"
 python -m earlylight_ml.train breast --work data/work --out artifacts
 python -m earlylight_ml.report breast --out artifacts --docs docs     # the chart and table above
+
+# survival, about half an hour on four cores
+python -m earlylight_ml.fetch --data data/raw tcga-cdr cptac-clinical
+python -m earlylight_ml.survival --data data/raw --out artifacts
 ```
 
 Training carries on from its last epoch if stopped, and waits when the card gets hot. The exported file, not the
