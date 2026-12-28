@@ -156,10 +156,28 @@ async function authorised(path: string, init: RequestInit = {}): Promise<Respons
  * The picture is the whole request body, and the server does not keep it. Answers about the patient go in a
  * header, not in the address, which servers write to their logs.
  */
+/** Some hosts refuse a request of more than about 4.5 MB, before the server sees it. */
+const SEND_BYTES = 4_000_000;
+
+/** A larger picture is saved again as JPEG with the same number of pixels, so that sizes measured on it stay true. */
+export async function fitForSending(picture: Blob): Promise<Blob> {
+  if (picture.size <= SEND_BYTES) return picture;
+  try {
+    const bitmap = await createImageBitmap(picture); // turned the way its EXIF says, as the server would
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return await canvas.convertToBlob({ type: "image/jpeg", quality: 0.9 });
+  } catch {
+    return picture; // an old browser, or not a picture after all: the server says what is wrong
+  }
+}
+
 export async function analyse(task: string, picture: Blob, answers?: Record<string, unknown>): Promise<Analysis> {
-  const headers: Record<string, string> = { "Content-Type": picture.type };
+  const body = await fitForSending(picture);
+  const headers: Record<string, string> = { "Content-Type": body.type };
   if (answers && Object.keys(answers).length) headers["X-Answers"] = JSON.stringify(answers);
-  const response = await authorised(`/analyse/${task}`, { method: "POST", body: picture, headers });
+  const response = await authorised(`/analyse/${task}`, { method: "POST", body, headers });
   return read<Analysis>(response);
 }
 
