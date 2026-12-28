@@ -249,7 +249,7 @@ flowchart LR
 ```
 
 React, TypeScript and Tailwind in the browser; FastAPI and PostgreSQL on the server; PyTorch for training, ONNX for
-running.
+running. [Architecture](docs/architecture.md) follows one picture check through the code.
 
 ## Data
 
