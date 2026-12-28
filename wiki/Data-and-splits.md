@@ -1,5 +1,7 @@
 # Data and splits
 
+**On this page:** [Licences](Data-and-splits.md#licences) · [No patient on two sides](Data-and-splits.md#no-patient-on-two-sides) · [What we found in public data](Data-and-splits.md#what-we-found-in-public-data) · [When the duplicate check is wrong](Data-and-splits.md#when-the-duplicate-check-is-wrong) · [Where each released check's pictures went](Data-and-splits.md#where-each-released-checks-pictures-went) · [How the labels were made](Data-and-splits.md#how-the-labels-were-made)
+
 ## Licences
 
 Only data its original publisher releases as CC0, CC BY or NIH open access. A copy's label proves nothing, so the
@@ -80,3 +82,7 @@ flowchart LR
 
 Only two of the sets say that biopsy stands behind their cancers. What each publisher states is in the
 [reference standard](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/reference-standard.md).
+
+---
+
+Next: [Shortcut learning](Shortcut-learning.md)

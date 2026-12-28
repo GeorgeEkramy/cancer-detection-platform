@@ -40,3 +40,7 @@ Measuring the released file gives the published numbers.
 
 Use the **Cite this repository** button (from `CITATION.cff`), and cite the datasets you use: each has its citation in
 `ml/earlylight_ml/datasets.json`.
+
+---
+
+Next: [Architecture](Architecture.md)

@@ -3,6 +3,8 @@
 A network learns whatever separates the classes in its training pictures. That may be disease, or it may be how each
 class was photographed. A high score on held-out pictures **of the same set** cannot tell the two apart.
 
+**On this page:** [The test](Shortcut-learning.md#the-test) · [The cervical smear check](Shortcut-learning.md#the-cervical-smear-check) · [The same pattern elsewhere](Shortcut-learning.md#the-same-pattern-elsewhere) · [The rule that follows](Shortcut-learning.md#the-rule-that-follows)
+
 ## The test
 
 A logistic regression that sees only the mean and spread of each colour channel cannot see shapes, cells or lesions.
@@ -46,3 +48,7 @@ flowchart LR
 ```
 
 If you use a public medical picture set, run this test before trusting a number on its test split.
+
+---
+
+Next: [Results](Results.md)

@@ -54,3 +54,7 @@ flowchart LR
 | Outline and heat map | So the answer can be checked by eye |
 
 Nothing is stored: the picture is read in memory and thrown away.
+
+---
+
+Next: [Not sure and refusals](Not-sure-and-refusals.md)

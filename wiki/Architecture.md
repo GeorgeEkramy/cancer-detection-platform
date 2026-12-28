@@ -1,5 +1,7 @@
 # Architecture
 
+**On this page:** [What runs where](Architecture.md#what-runs-where) · [Signing in](Architecture.md#signing-in) · [Saving a result](Architecture.md#saving-a-result)
+
 ## What runs where
 
 ```mermaid
@@ -51,3 +53,7 @@ sequenceDiagram
 
 More in [the architecture document](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/architecture.md)
 and [data flow](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/data-flow.md).
+
+---
+
+Next: [Security](Security.md)
