@@ -64,6 +64,24 @@ thresholds below that, biopsy everyone.
 
 The sets do not record age or ethnicity, so fairness across them **could not be measured**.
 
+## Tried and not adopted
+
+Retrained with what differs between ultrasound machines varied on purpose (stretch, speckle grain, gain with depth,
+acoustic shadow). Both models were compared on the validation pictures only (359, 116 cancers):
+
+| Validation | Released | With augmentation |
+|---|---|---|
+| AUC | 0.961 | 0.950 |
+| Cancers found at 95% specificity | 83% | 80% |
+| Answered "not sure" | 21% | 26% |
+| Cancers called benign | 3.4% | 3.4% |
+| Outline overlap (Dice) | 0.843 | 0.839 |
+
+No gain, so the released model stays and the augmentation is off; the options remain in `train.py` for experiments.
+On the test sets the retrained model missed one BI-RADS 3 cancer of seven instead of two and answered "not sure" to
+31% instead of 26%. That was not a reason to switch: it would be choosing by the test set, and one case in seven is
+noise.
+
 ## Limits
 
 - **It is weakest where it would matter most.** Among lesions radiologists rated "probably benign", 2 of 7 cancers
