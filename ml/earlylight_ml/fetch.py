@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import http.client
 import io
 import json
 import sys
@@ -242,6 +243,9 @@ def sample_rows(source, target: Path, every: int) -> None:
     part.replace(target)
 
 
+BROKEN = (OSError, http.client.HTTPException)  # a dropped connection is not always an OSError
+
+
 def sample(file: File, target: Path, tries: int) -> Path:
     """Read only the wanted blocks over the network, starting the file again after a broken connection."""
     from huggingface_hub import HfFileSystem
@@ -273,7 +277,7 @@ def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path
     if file.mirror:
         try:
             return download(replace(file, mirror=""), folder, min(tries, 3), shrink)
-        except OSError:
+        except BROKEN:
             print(f"  {file.path}: the publisher does not answer, using the copy", flush=True)
             return download(replace(file, url=file.mirror, mirror=""), folder, tries, shrink)
     if file.every:
@@ -299,7 +303,7 @@ def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path
                 raise  # a refusal: asking again will not change it
             if attempt == tries:
                 raise
-        except OSError:
+        except BROKEN:
             if attempt == tries:
                 raise
         time.sleep(min(30, 2 * attempt))
@@ -366,7 +370,7 @@ def check(entry: dict) -> str:
         url += f"{Path(files[0].path).stem}.parquet"
     try:
         _first_byte(url)
-    except OSError:
+    except BROKEN:
         if not files[0].mirror:
             raise
         _first_byte(files[0].mirror)

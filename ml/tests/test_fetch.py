@@ -1,4 +1,5 @@
 import hashlib
+import http.client
 import io
 import json
 from pathlib import Path
@@ -50,6 +51,30 @@ def test_a_file_that_does_not_match_its_checksum_is_thrown_away(tmp_path):
     with pytest.raises(ValueError, match="checksum"):
         download(File("data.bin", (tmp_path / "source.bin").as_uri(), "sha256:" + "0" * 64), tmp_path / "set")
     assert not list((tmp_path / "set").iterdir())
+
+
+def test_a_connection_that_drops_is_picked_up_where_it_stopped(tmp_path, monkeypatch):
+    class Response(io.BytesIO):
+        def __init__(self, body, status, drops=False):
+            super().__init__(body)
+            self.status, self.headers, self.drops = status, {}, drops
+
+        def read(self, size=-1):
+            chunk = super().read(size)
+            if not chunk and self.drops:
+                raise http.client.IncompleteRead(b"")
+            return chunk
+
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append(request.get_header("Range"))
+        return Response(b"half", 200, drops=True) if len(asked) == 1 else Response(b"rest", 206)
+
+    monkeypatch.setattr(fetch.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", urlopen)
+    saved = download(File("data.bin", "https://example.invalid/data.bin"), tmp_path / "set")
+    assert saved.read_bytes() == b"halfrest" and asked == [None, "bytes=4-"]
 
 
 def test_a_publisher_that_does_not_answer_is_replaced_by_the_checked_copy(tmp_path, monkeypatch):
