@@ -102,6 +102,18 @@ noise.
   handheld probes were not measured.
 - **BUSI gives no patient numbers**, so two different views of one Egyptian patient could be on both sides.
 
+## Shape of the outline
+
+The app says when the outline is taller than it is wide, a sign radiologists count as suspicious. It is read from the
+model's outline, which agreed closely with the radiologist's on this:
+
+| Taller than wide (model's outline) | Cancers | Benign lumps |
+|---|---:|---:|
+| Unseen patients | 11% (13 of 116) | 5% (11 of 241) |
+| Unseen hospital | 20% (17 of 86) | 3% (5 of 171) |
+
+Most cancers are wider than tall, so the app says nothing when the sign is absent: it would reassure nobody rightly.
+
 ## Damaged pictures
 
 **Blur is refused.** A 1 pixel blur took cancers called benign at the unseen hospital from 7% to 20% while only 8% of

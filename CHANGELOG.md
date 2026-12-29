@@ -8,6 +8,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The breast check says when a lump's outline is taller than it is wide, a warning sign, with how often cancers and
+  benign lumps had that shape in testing.
 - A catalogue of every dataset with links, licences and sizes, a `--check` that asks each host whether it still serves
   its set (run monthly), and a Colab notebook that downloads them
   ([#163](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/163)). Two small label files whose publisher
