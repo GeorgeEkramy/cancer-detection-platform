@@ -1,7 +1,7 @@
 {
   "floor": 0.2,
   "veto": {"breast": {"thyroid-ultrasound": 0.99, "liver-ultrasound": 0.99}},
-  "reads": {"lymph": "slide", "dermoscopy": "skin-photo"},
+  "reads": {"lymph": "slide"},
   "kinds": {
     "breast-ultrasound": {
       "group": "ultrasound", "check": "breast", "learn": ["bus-bra", "busi"], "outside": ["bus-uclm", "rodrigues-us"]
@@ -20,6 +20,10 @@
     "skin-photo": {
       "group": "skin-photo", "check": "skin",
       "learn": ["skin:pad-ufes-20"], "outside": ["skin:isic2024-permissive"]
+    },
+    "dermoscope": {
+      "group": "dermoscope", "check": "dermoscopy",
+      "learn": ["isic-dermoscopy"], "outside": ["isic-dermoscopy-outside"]
     },
     "chest-ct": {"group": "chest-ct", "learn": ["iq-othnccd"]}
   }
