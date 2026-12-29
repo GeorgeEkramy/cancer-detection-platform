@@ -1,6 +1,7 @@
 # Reproducing the results
 
-Every number in the model cards comes from public data and the commands below. The released model files are on the
+Every number in the model cards comes from public data and the commands below. All of the data, with links and sizes, is in
+[the dataset catalogue](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/datasets.md). The released model files are on the
 [releases page](https://github.com/GeorgeEkramy/cancer-detection-platform/releases) with their SHA-256.
 
 ```mermaid

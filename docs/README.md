@@ -14,6 +14,7 @@ approved it. These documents say what it is for, where data goes, what has been 
 | [Reference standard](reference-standard.md) | How was each label in the data established, as far as anyone says? |
 | [References](references.bib) | BibTeX for every dataset and method used |
 | [Results with intervals](results) | Every figure with its 95% interval, ROC and calibration points; drawn in [figures](figures) |
+| [Datasets](datasets.md) | Which data, from where, under which licence, and how to get it? |
 | [Damaged pictures](robustness.md) | What do blur, compression, poor light and grain do to the answers? |
 | [Risk register](risk-register.md) | What can go wrong, what stops it, and what is still open? |
 | [Regulatory notes](regulatory-notes.md) | Which rules would apply before real use? Not legal advice. |

@@ -317,6 +317,11 @@ Every dataset is listed in [`datasets.json`](ml/earlylight_ml/datasets.json). Th
 licence is and stops if it differs from what the original publisher states. A copy's label proves nothing: one
 popular copy of a skin dataset is marked "public domain" although its source forbids commercial use.
 
+**Get them all:** [the full catalogue](docs/datasets.md) lists every set with its link, licence and size.
+`python -m earlylight_ml.fetch --data data/raw` downloads them, or use
+[the download notebook](https://colab.research.google.com/github/GeorgeEkramy/cancer-detection-platform/blob/main/notebooks/download_data_colab.ipynb)
+in Colab. The main ones:
+
 | Dataset | What | From | Licence | Used for |
 |---|---|---|---|---|
 | [PAD-UFES-20](https://data.mendeley.com/datasets/zr7vgbcyr2) | 2,298 phone photos of skin lesions with patient answers, 1,373 patients | Brazil | CC BY 4.0 | Training |
