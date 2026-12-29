@@ -536,7 +536,7 @@
  "Melanoma of the eye": "Меланома глаза",
  "Ultrasound: the grey-scale picture of one lesion.": "УЗИ: серошкальное изображение одного образования.",
  "MRI: one slice.": "МРТ: один срез.",
- "Skin: one spot, close up, sharp and in good light.": "Кожа: одно пятно крупным планом, резко и при хорошем освещении.",
+ "Skin: one spot, close up, sharp and in good light. Dermoscope pictures are not read.": "Кожа: одно пятно крупным планом, резко и при хорошем освещении. Снимки дерматоскопа не анализируются.",
  "One clear picture of one finding.": "Один чёткий снимок одной находки.",
  "Alive": "Живы",
  "Age": "Возраст",

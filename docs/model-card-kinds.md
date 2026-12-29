@@ -6,7 +6,8 @@
 ## What it does
 
 Before a check reads a picture, this model says what kind of picture it is: breast, thyroid or liver ultrasound, brain
-MRI, mammogram, colon slide, cervix smear, mouth slide, skin photograph or chest CT. It gives no medical answer.
+MRI, mammogram, colon slide, cervix smear, mouth slide, skin photograph, dermoscope picture or chest CT. It gives no
+medical answer.
 
 It exists because each check's own refusal was not enough. In release `models-3` the brain MRI check answered most
 mammograms (82% to 98%, by sample) and nearly every liver ultrasound, and the breast ultrasound check answered every
@@ -14,10 +15,14 @@ thyroid ultrasound
 ([#117](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/117)). Those lie close to what the checks saw
 in training.
 
+Dermoscope pictures were added for the same reason
+([#169](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/169)): in release `models-4` the phone-photo
+skin check read more than half of them and called 36 of 722 cancers in them benign.
+
 **The rule:**
 
 1. A check reads a picture only if the chances of the check's **group** add up to at least 20%. The groups are
-   ultrasound, brain MRI, mammogram, stained slide, skin photograph and chest CT.
+   ultrasound, brain MRI, mammogram, stained slide, skin photograph, dermoscope picture and chest CT.
 2. The breast check also refuses a picture it finds more than 99% likely to be thyroid, or liver.
 3. A refused picture is offered to the check it most looks like, when that check is installed.
 
@@ -42,9 +47,10 @@ Each training picture is used with two mirrored, cropped and relit copies.
 | Cervix smear | Mendeley zddtpgzv63 | none |
 | Mouth slide | Mendeley ftmp4cvtmb | none |
 | Skin photograph | PAD-UFES-20 | ISIC 2024 permissive |
+| Dermoscope picture | ISIC Archive, New York and unnamed contributors | ISIC Archive: Buenos Aires, Sydney, Brisbane, Athens |
 | Chest CT | IQ-OTH/NCCD | none |
 
-All CC BY 4.0. Up to 400 pictures a collection.
+All CC BY 4.0 or CC0. Up to 400 pictures a collection.
 "Held out" below means pictures of a learnt-from collection that were not used to learn: its publisher's test set where
 there is one, else the last fifth by file name. Patients are not guaranteed to be on one side.
 
@@ -56,14 +62,15 @@ Share of pictures whose most likely kind is in the right group.
 |---|---|---:|---:|
 | Breast ultrasound | held out | 531 | 100% |
 | Breast ultrasound | BUS-UCLM (never seen) | 400 | 99.5% |
-| Breast ultrasound | Rodrigues (never seen) | 250 | 100% |
+| Breast ultrasound | Rodrigues (never seen) | 250 | 93.6% |
 | Brain MRI | PMRAM (never seen) | 400 | 100% |
-| Colon slide | CRC-VAL-HE-7K (never seen) | 400 | 99.0% |
-| Skin photograph | ISIC crops (never seen) | 400 | 83.8% |
-| Every other kind | held out | 147 to 400 | 99.4% to 100% |
+| Colon slide | CRC-VAL-HE-7K (never seen) | 400 | 98.8% |
+| Skin photograph | ISIC crops (never seen) | 400 | 74.5% |
+| Dermoscope picture | ISIC, unseen hospitals | 400 | 91.5% |
+| Every other kind | held out | 147 to 400 | 98.5% to 100% |
 
 Single kinds are told apart much less well on new collections: only 59% of BUS-UCLM is named breast rather than
-thyroid or liver, and 71% of CRC-VAL-HE-7K colon rather than another slide. That is why the rule works on groups.
+thyroid or liver, and 73% of CRC-VAL-HE-7K colon rather than another slide. That is why the rule works on groups.
 
 ## Together with the checks
 
@@ -74,7 +81,7 @@ Sixty pictures a collection, given to each released check as they are. Where the
 
 | Pictures | Breast check | Brain check | Skin check | Colon check |
 |---|---:|---:|---:|---:|
-| Breast ultrasound, held out | **100%** | 0% | 0% | 0% |
+| Breast ultrasound, held out | **98–100%** | 0% | 0% | 0% |
 | Breast ultrasound, BUS-UCLM | **100%** | **2% → 0%** | 0% | 0% |
 | Breast ultrasound, Rodrigues | **0%** | 0% | 0% | 0% |
 | Thyroid ultrasound | **100% → 33%** | **7% → 0%** | 0% | 0% |
@@ -83,30 +90,36 @@ Sixty pictures a collection, given to each released check as they are. Where the
 | Brain MRI, PMRAM | 0% | **90%** | 0% | 0% |
 | Mammogram | 0% | **82% → 0%** | 0% | 0% |
 | Colon slide, Kather 2016 | 0% | 0% | 0% | **82%** |
-| Colon slide, CRC-VAL-HE-7K | 0% | 0% | 0% | **22%** |
+| Colon slide, CRC-VAL-HE-7K | 0% | 0% | 0% | **28%** |
 | Cervix smear | 0% | 0% | **7% → 0%** | 0% |
 | Mouth slide | 0% | 0% | **3% → 0%** | 0% |
 | Skin photograph, held out | 0% | 0% | **100%** | 0% |
-| Skin photograph, ISIC crops | 0% | 0% | **80%** | 0% |
+| Skin photograph, ISIC crops | 0% | 0% | **80% → 75%** | 0% |
+| Dermoscope picture, held out | 0% | 0% | **80% → 0%** | 0% |
+| Dermoscope picture, unseen hospitals | **2% → 0%** | **3% → 0%** | **50% → 3%** | 0% |
 | Chest CT | 0% | 0% | 0% | 0% |
 
-No check answered fewer of its own pictures with the model than without. The low shares for Rodrigues and the colon
-tiles are those checks' own refusals. Strays it stopped: every mammogram and liver ultrasound the brain check used to
-answer, and two in three of the thyroid ultrasounds that reached the breast check.
+The one loss on a check's own kind is 5 points of the ISIC crops. They come from a 3D body scanner, on which the skin
+check is unreliable anyway: it calls 27% of cancers benign there. The low shares for Rodrigues and the colon tiles are
+those checks' own refusals. Strays it stopped: every mammogram and liver ultrasound the brain check used to answer, two
+in three of the thyroid ultrasounds that reached the breast check, and nearly every dermoscope picture that reached the
+skin check.
 
-## Collections from elsewhere, added later
+## Collections from elsewhere
 
-The strays above come from the collections the model learnt them from. These come from other places; the released model
-was scored on them unchanged, 200 pictures each.
+The strays above come from the collections the model learnt them from. These come from other places and were never
+learnt from, 200 pictures each.
 
 | Pictures | Right group | Breast check | Brain check |
 |---|---:|---:|---:|
 | Thyroid ultrasound, Mendeley dp7zp2pb2v | 99.5% | **20% → 12%** | **63% → 0%** |
-| Liver ultrasound, Warsaw | 97.0% | 0% | **100% → 0%** |
-| Mammogram, Iraq (Mammogram Mastery) | 90.0% | 0% | **72% → 0%** |
+| Liver ultrasound, Warsaw | 96.5% | 0% | **100% → 0%** |
+| Mammogram, Iraq (Mammogram Mastery) | 88.5% | 0% | **72% → 0%** |
 
 ## Limits
 
+- **Some dermoscope pictures still get through:** of all 1,192 from unseen hospitals, the phone-photo skin check still
+  reads 7%.
 - **Thyroid ultrasound still reaches the breast check**: about one time in three from the collection the model learnt
   from, and one in eight from the other one scored. Another machine may give more.
 - The groups, the 20% and the 99% were chosen after looking at the scores above, so those are a little optimistic.

@@ -536,7 +536,7 @@
  "Melanoma of the eye": "Mélanome de l'œil",
  "Ultrasound: the grey-scale picture of one lesion.": "Échographie : l'image en niveaux de gris d'une seule lésion.",
  "MRI: one slice.": "IRM : une seule coupe.",
- "Skin: one spot, close up, sharp and in good light.": "Peau : une seule tache, de près, nette et bien éclairée.",
+ "Skin: one spot, close up, sharp and in good light. Dermoscope pictures are not read.": "Peau : une seule tache, de près, nette et bien éclairée. Les images de dermatoscope ne sont pas lues.",
  "One clear picture of one finding.": "Une image nette d'un seul élément.",
  "Alive": "En vie",
  "Age": "Âge",

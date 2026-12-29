@@ -536,7 +536,7 @@
  "Melanoma of the eye": "眼部黑色素瘤",
  "Ultrasound: the grey-scale picture of one lesion.": "超声：单个病灶的灰阶图像。",
  "MRI: one slice.": "磁共振：单个层面。",
- "Skin: one spot, close up, sharp and in good light.": "皮肤：单个斑点，近距离、清晰、光线良好。",
+ "Skin: one spot, close up, sharp and in good light. Dermoscope pictures are not read.": "皮肤：单个斑点，近距离、清晰、光线良好。不支持读取皮肤镜图像。",
  "One clear picture of one finding.": "单个发现的一张清晰图像。",
  "Alive": "存活",
  "Age": "年龄",

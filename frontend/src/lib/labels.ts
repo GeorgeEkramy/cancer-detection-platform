@@ -43,7 +43,7 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
   },
   skin: {
     name: msg("Skin spot photo"),
-    picture: msg("Skin: one spot, close up, sharp and in good light."),
+    picture: msg("Skin: one spot, close up, sharp and in good light. Dermoscope pictures are not read."),
     of: msg("Probability of cancer or precancer: {chance}"),
     limit: msg("A benign answer does not rule out cancer. A spot that grows, bleeds, changes or does not heal needs a doctor to look at it."),
     wrong: msg("This does not look like a photograph of a skin spot, so no answer is given."),
