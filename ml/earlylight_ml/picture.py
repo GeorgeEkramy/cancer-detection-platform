@@ -222,8 +222,10 @@ def diameters(region: np.ndarray) -> dict:
     along = (points[b] - points[a]) / max(long, 1e-6)
     across = points @ np.array([-along[1], along[0]], dtype=np.float32)
     short = float(across.max() - across.min())
+    width, height = np.ptp(points, axis=0)
     return {
         "long": round(long + 1, 1),  # pixel centres to outer edges
         "short": round(short + 1, 1),
         "ends": [[int(v) for v in points[a]], [int(v) for v in points[b]]],
+        "tall": bool(height > width),  # on ultrasound, a lump taller than it is wide is a warning sign
     }

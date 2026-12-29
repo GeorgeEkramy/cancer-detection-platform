@@ -29,6 +29,8 @@ export interface Lesion {
   long: number;
   short: number;
   ends: [number, number][];
+  /** Taller than it is wide, as the picture was taken. */
+  tall?: boolean;
 }
 
 export interface Analysis {

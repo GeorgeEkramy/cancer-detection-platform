@@ -769,5 +769,6 @@
  "Lymph node tissue": "Ткань лимфатического узла",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Лимфатический узел: один окрашенный (H&E) фрагмент шириной около 0,09 мм (96 пикселей при увеличении 10×).",
  "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Фрагмент без опухоли ничего не говорит об остальной части узла. Небольшой очаг в другом месте препарата легко пропустить.",
- "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Снимок слишком размыт, чтобы его прочитать. Используйте исходный файл с аппарата, а не фото экрана или пересланную копию."
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Снимок слишком размыт, чтобы его прочитать. Используйте исходный файл с аппарата, а не фото экрана или пересланную копию.",
+ "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "Этот контур выше, чем шире, — тревожный признак на УЗИ. При испытаниях злокачественные образования имели такую форму чаще доброкачественных."
 }

@@ -67,6 +67,7 @@ export function Finding({ task, result, reading, mm, onUse }: { task: string; re
       {lesion && (
         <div className="mt-4 space-y-2 border-t border-line pt-4">
           <p className="text-sm">{t("Outlined area: {long} × {short} pixels (longest × across).", { long: whole(lesion.long), short: whole(lesion.short) })}</p>
+          {task === "breast" && lesion.tall && <p className="text-sm font-medium">{t("This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.")}</p>}
           <div className="max-w-xs">
             <Field label={t("Millimetres per pixel")} hint={t("From the scanner or the DICOM header, to read the size in mm.")} type="number" min="0.01" max="10" step="any" inputMode="decimal" value={spacing} onChange={(event) => setSpacing(event.target.value)} />
           </div>

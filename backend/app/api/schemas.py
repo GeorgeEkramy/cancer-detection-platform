@@ -132,6 +132,7 @@ class Lesion(BaseModel):
     long: float  # in the uploaded picture's pixels
     short: float
     ends: list[list[int]]
+    tall: bool = False  # taller than it is wide, as the picture was taken
 
 
 class Analysis(BaseModel):
