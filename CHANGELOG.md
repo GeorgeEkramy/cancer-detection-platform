@@ -21,6 +21,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- The phone-photo skin check turns away dermoscope pictures, which it never learnt: it had called 36 of 722 cancers in
+  them benign, now 10 ([#169](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/169), release
+  `models-6`).
 - A download whose connection drops partway is picked up where it stopped, instead of failing.
 - The breast check refuses a picture too blurred to read, and says so. A slight blur had raised cancers called benign
   at an unseen hospital from 7% to 20% ([#160](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/160),

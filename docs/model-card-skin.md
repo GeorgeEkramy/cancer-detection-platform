@@ -98,6 +98,10 @@ other camera the model knows hardly more than colour does.
 
 - **Another kind of camera breaks it.** On small crops from a 3D body scanner it called 27% of cancers benign. It is
   for close-up phone photographs only; dermoscopy and scanner images were not learned.
+- **Dermoscope pictures are turned away, not all of them.** The
+  [kind-of-picture model](model-card-kinds.md) refuses 93% of 1,192 dermoscope pictures from four hospitals before
+  this check reads them. Of the 722 that needed a doctor, 10 are still called benign (36 before the model learnt the
+  kind, [#169](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/169)).
 - **Pen marks sway it.** Doctors often mark a spot before a biopsy. A pen stroke drawn beside each harmless test spot
   raised the average chance of "needing action" from 10% to 16%, and turned 14 of 54 "benign" answers into "not sure"
   (none became "cancer"). Photograph the skin before marking it.
