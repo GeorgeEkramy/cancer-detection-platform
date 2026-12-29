@@ -8,6 +8,10 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A dermoscope check with five answers, trained and **held back**: at unseen hospitals it calls 9.1% of cancers
+  harmless ([#165](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/165),
+  [card](docs/model-card-dermoscopy.md)). Its pictures are named by a pinned list in release `data-2`. A check with many
+  answers can now decide harmless against the rest first (`harmless_first`).
 - The breast check says when a lump's outline is taller than it is wide, a warning sign, with how often cancers and
   benign lumps had that shape in testing.
 - A catalogue of every dataset with links, licences and sizes, a `--check` that asks each host whether it still serves
