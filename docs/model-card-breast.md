@@ -104,8 +104,13 @@ noise.
 
 ## Damaged pictures
 
-At the unseen hospital, a 1 pixel blur raises cancers called benign from 7% to **20%**, and only 8% of those
-pictures are refused. Saving as JPEG at quality 30 raises it to 12% there and from 4% to 10% on unseen patients.
+**Blur is refused.** A 1 pixel blur took cancers called benign at the unseen hospital from 7% to 20% while only 8% of
+those pictures were turned away. A picture is now refused when its edges turn less sharply, against how steep they are,
+than in 99% of the validation pictures. That refuses every blurred copy and 0.3% and 0.4% of untouched test and outside
+pictures. The guard was added after seeing what blur did to the test pictures; its limit comes from validation only.
+
+**JPEG is not.** Saving at quality 30 raises cancers called benign from 7% to 12% at the unseen hospital and from 4% to
+10% on unseen patients.
 [All kinds of damage](robustness.md).
 
 ## Wrong pictures
@@ -128,12 +133,12 @@ pictures put on a made-up screen (settings text, a grey bar, a ruler; the scan a
 
 | | Whole screen only | With the second look |
 |---|---:|---:|
-| Refused | 41% | 0% |
-| Answered "not sure" | 18% | 32% |
+| Refused | 41% | 1% |
+| Answered "not sure" | 18% | 31% |
 | Right when it answers | 94% | 92% |
 | Cancers called benign | 2.6% | 2.6% |
 
-The same 360 pictures as published get the same answers as before, and none of 100 each of brain MRI, colon tissue
+Of the same 360 pictures as published, one is now refused as blurred and the rest get the same answers as before, and none of 100 each of brain MRI, colon tissue
 and mammogram pictures is accepted, with or without the second look. The screen is a drawing: captures from real
 scanners have not been measured. Reproduce with
 `python -m earlylight_ml.screens --data data/raw --work data/work --models artifacts`.

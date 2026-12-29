@@ -768,5 +768,6 @@
  "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "Viene inviata solo l’immagine, nessun dato del file. Prima di analizzare, controlla che non ci sia un nome.",
  "Lymph node tissue": "Tessuto linfonodale",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Linfonodo: un riquadro colorato (H&E) largo circa 0,09 mm (96 pixel a ingrandimento 10×).",
- "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Un riquadro senza tumore non dice nulla sul resto del linfonodo. Un piccolo deposito altrove sul vetrino sfugge facilmente."
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Un riquadro senza tumore non dice nulla sul resto del linfonodo. Un piccolo deposito altrove sul vetrino sfugge facilmente.",
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Questa immagine è troppo sfocata per essere letta. Usa il file originale dell’apparecchio, non una foto dello schermo né una copia inoltrata."
 }

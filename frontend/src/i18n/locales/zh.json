@@ -768,5 +768,6 @@
  "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "只发送图像，不发送文件中的任何信息。检查前请确认图像中没有姓名。",
  "Lymph node tissue": "淋巴结组织",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "淋巴结：一张约 0.09 毫米宽的染色（H&E）图块（10 倍放大下 96 像素）。",
- "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "一个图块没有肿瘤，并不能说明淋巴结其余部分的情况。切片其他位置的小病灶很容易被漏掉。"
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "一个图块没有肿瘤，并不能说明淋巴结其余部分的情况。切片其他位置的小病灶很容易被漏掉。",
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "这张图片太模糊，无法读取。请使用设备导出的原始文件，不要用屏幕翻拍照片或转发的副本。"
 }

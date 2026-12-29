@@ -26,6 +26,7 @@ Every clinical field the app takes or gives. The sources of truth are `backend/a
 | `lesion.ends` | The end points of those two lines |
 | `outline`, `heat` | PNG pictures whose transparency is the shape, and what pushed the answer |
 | `width`, `height` | Size of the picture as read |
+| `reason` | `blurred` when a picture was refused for being too soft to read, not for its kind |
 | `receipt` | This result signed by the server, good for a day, to keep it on your worklist. Absent for a refused picture |
 
 | Check | Classes, harmless first |

@@ -768,5 +768,6 @@
  "Only the picture is sent, none of the file’s details. Look for a name in it before you check.": "Só a imagem é enviada, nenhum dado do ficheiro. Antes de analisar, verifique se não há um nome nela.",
  "Lymph node tissue": "Tecido de gânglio linfático",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Gânglio linfático: um recorte corado (H&E) com cerca de 0,09 mm de largura (96 píxeis com ampliação de 10×).",
- "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Um recorte sem tumor não diz nada sobre o resto do gânglio. Um pequeno depósito noutro ponto da lâmina passa facilmente despercebido."
+ "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Um recorte sem tumor não diz nada sobre o resto do gânglio. Um pequeno depósito noutro ponto da lâmina passa facilmente despercebido.",
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Esta imagem está demasiado desfocada para ser lida. Use o ficheiro original do aparelho, não uma fotografia do ecrã nem uma cópia reencaminhada."
 }

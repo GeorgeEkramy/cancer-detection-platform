@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from earlylight_ml.picture import Frame, diameters, largest_region, letterbox, scan_box
 from earlylight_ml.predict import Kinds, Model, grey
@@ -56,6 +56,16 @@ def test_a_picture_unlike_the_training_ones_gets_no_answer():
     assert Model(meta, Fake(margin=1.0), gate).answer(Image.new("L", (64, 64)))["answer"] != "other_kind"
     refused = Model(meta, Fake(margin=9.0), gate).answer(Image.new("L", (64, 64)))
     assert refused["answer"] == "other_kind" and refused["probability"] is None
+
+
+def test_a_blurred_picture_is_refused_and_says_why():
+    crisp = Image.fromarray(np.random.default_rng(0).integers(40, 200, (64, 64), dtype=np.uint8))
+    meta = META | {"blur": {"limit": 0.8}}
+    assert Model(meta, Fake()).answer(crisp)["answer"] != "other_kind"
+    soft = Model(meta, Fake()).answer(crisp.filter(ImageFilter.GaussianBlur(2)))
+    assert (soft["answer"], soft["reason"], soft["probability"]) == ("other_kind", "blurred", None)
+    faint = Image.eval(crisp, lambda v: 90 + v // 4)  # low contrast is not blur
+    assert Model(meta, Fake()).answer(faint)["answer"] != "other_kind"
 
 
 def test_a_grey_picture_is_not_read_by_a_check_that_needs_colour():

@@ -9,17 +9,34 @@ refusals included.
 ## What it shows
 
 **Heavy damage is mostly refused.** At JPEG quality 10, 2 pixels of blur or added grain, most or all pictures get no
-answer. That is the safe way to fail.
+answer. That is the safe way to fail. The breast check also refuses a 1 pixel blur, since [the fix below](#blur-fixed-for-the-breast-check).
 
 **Mild damage is the danger, because it is answered.**
 
 | Check, where | Damage | Cancers called benign | Undamaged | Refused |
 |---|---|---:|---:|---:|
-| Breast, unseen hospital | blur, 1 px | **20%** | 7% | 8% |
 | Breast, unseen hospital | JPEG, quality 30 | 12% | 7% | 2% |
 | Breast, unseen patients | JPEG, quality 30 | 10% | 4% | 13% |
 | Skin, unseen patients | JPEG, quality 30 | 5% | 2% | 9% |
 | Colon, second collection | JPEG, quality 30 | 6% | 2% | 32% |
+
+## Blur: fixed for the breast check
+
+The first run of this measurement found that a 1 pixel blur took the breast check's cancers called benign at the unseen
+hospital **from 7% to 20%**, with only 8% of those pictures refused. The check now measures how crisp a picture is and
+refuses one softer than 99% of its validation pictures
+([#160](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/160)):
+
+| Breast check | Unseen patients | Unseen hospital |
+|---|---:|---:|
+| Blurred pictures (1 px) refused | 100% | 100% |
+| Untouched pictures refused | 0.3% | 0.4% |
+| Cancers called benign, untouched | 4% | 7% |
+
+The limit comes from validation pictures only, but the guard was added after seeing what blur did to the test pictures.
+JPEG damage is not caught.
+
+## The rest of the picture
 
 **Refusing has a price.** Grain that a person would read through stops every check, and a brightly scanned tissue slide
 is usually turned away.

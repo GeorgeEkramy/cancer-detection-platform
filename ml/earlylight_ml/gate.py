@@ -15,6 +15,7 @@ rate is then measured on test pictures, outside pictures and the other kinds.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -23,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from earlylight_ml.picture import letterbox
+from earlylight_ml.picture import letterbox, sharpness
 from earlylight_ml.readers import Folder
 
 DIMENSIONS = 16
@@ -61,6 +62,15 @@ def limit_between(real: np.ndarray, others: list[np.ndarray]) -> float:
     return float(np.sqrt(floor * max(nearest, floor)))
 
 
+def blur_limit(images: np.ndarray, sides: np.ndarray) -> dict:
+    """The softness past which a check refuses: all but 1% of its validation pictures are crisper. Says too
+    what share of the other real pictures that turns away (little is good)."""
+    found = np.array([sharpness(image / 255) for image in images])
+    limit = float(np.quantile(found[sides == "val"], REFUSE_REAL))
+    shares = {s: float(np.mean(found[sides == s] < limit)) for s in ("test", "outside") if (sides == s).any()}
+    return {"limit": limit, "refused": shares}
+
+
 def features_of(session, images: np.ndarray) -> np.ndarray:
     """images: (N, size, size) or (N, size, size, 3) bytes, as the preparation step stores them.
 
@@ -93,8 +103,6 @@ def pictures_in(folder: Path, size: int, count: int, mode: str = "L") -> np.ndar
 
 def build(session, work: Path, meta: dict, wrong: dict[str, np.ndarray]) -> tuple[dict, dict]:
     """The gate, and what it refused: of real pictures (little is good) and of others (much is good)."""
-    import csv
-
     images = np.load(work / "images.npy")
     with (work / "table.csv").open(encoding="utf-8") as handle:
         side = np.array([row["side"] for row in csv.DictReader(handle)])
@@ -121,13 +129,23 @@ def main() -> None:
     parser.add_argument("task")
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--data", type=Path, help="downloaded sets, for --wrong")
+    parser.add_argument("--blur", action="store_true", help="only set the limit for blurred pictures")
     parser.add_argument("--wrong", nargs="+", default=[], help="downloaded sets of other kinds of picture")
     parser.add_argument("--count", type=int, default=300)
     args = parser.parse_args()
 
     folder = args.out / args.task
     meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+    if args.blur:
+        with (args.work / args.task / "table.csv").open(encoding="utf-8") as handle:
+            sides = np.array([row["side"] for row in csv.DictReader(handle)])
+        meta["blur"] = blur_limit(np.load(args.work / args.task / "images.npy", mmap_mode="r"), sides)
+        (folder / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+        print(json.dumps(meta["blur"], indent=1))
+        return
+    if args.wrong and not args.data:
+        parser.error("--wrong needs --data")
     session = ort.InferenceSession(str(folder / "model.onnx"), providers=["CPUExecutionProvider"])
     mode = "RGB" if meta.get("colour") else "L"
     wrong = {name: pictures_in(args.data / name, meta["size"], args.count, mode) for name in args.wrong}

@@ -20,7 +20,9 @@ export function Finding({ task, result, reading, mm, onUse }: { task: string; re
     const other = result.looks_like;
     return (
       <Warning>
-        {t(CHECK_WORDS[task]!.wrong)}
+        {result.reason === "blurred"
+          ? t("This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.")
+          : t(CHECK_WORDS[task]!.wrong)}
         {other && (
           <span className="mt-2 block">
             {t("It looks like a picture for another check: {check}.", { check: t(CHECKS[other] ?? other) })}{" "}
