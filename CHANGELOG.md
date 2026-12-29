@@ -6,6 +6,10 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+Uploads are guarded better, and every dataset can be fetched again by anyone.
+
 ### Added
 
 - A dermoscope check with five answers, trained and **held back**: at unseen hospitals it calls 9.1% of cancers
@@ -18,6 +22,8 @@ All notable changes to EarlyLight are recorded here, in the format of
   its set (run monthly), and a Colab notebook that downloads them
   ([#163](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/163)). Two small label files whose publisher
   was not answering have a checksummed copy in release `data-1`.
+- What blur, JPEG compression, poor light and grain do to each released check, with a command that reproduces it
+  ([#159](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/159)).
 
 ### Fixed
 
@@ -28,11 +34,6 @@ All notable changes to EarlyLight are recorded here, in the format of
 - The breast check refuses a picture too blurred to read, and says so. A slight blur had raised cancers called benign
   at an unseen hospital from 7% to 20% ([#160](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/160),
   release `models-5`).
-
-### Added
-
-- What blur, JPEG compression, poor light and grain do to each released check, with a command that reproduces it
-  ([#159](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/159)).
 
 ## [1.2.0] - 2026-12-29
 
@@ -214,7 +215,8 @@ Released as [models-1](https://github.com/GeorgeEkramy/cancer-detection-platform
 ultrasound and brain MRI models with their metadata and input checks, and the survival coefficients. Read the
 [model cards](docs/model-card-breast.md) before using one.
 
-[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.2.0...main
+[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.3.0...main
+[1.3.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/releases/tag/v1.0.0
