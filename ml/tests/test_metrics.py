@@ -39,6 +39,17 @@ def test_a_case_that_could_be_both_or_neither_is_unsure():
     assert list(answers(p[:1], TWO, {"benign": 0.2, "malignant": 0.2})) == ["unsure"]
 
 
+def test_many_classes_are_sure_about_harmless_against_the_rest():
+    names = ["benign", "precancer", "melanoma"]
+    truth = rng.integers(0, 3, 600)
+    p = rng.dirichlet([1, 1, 1], 600)
+    assert set(metrics.thresholds(truth, p, names, harmless_first=True)) == {"benign", "rest"}
+    p = np.array([[0.9, 0.05, 0.05], [0.1, 0.6, 0.3], [0.45, 0.3, 0.25], [0.35, 0.33, 0.32]])
+    said = answers(p, names, {"benign": 0.6, "rest": 0.6})
+    # the last row is likelier not benign than benign, yet no single other class beats benign: unsure
+    assert list(said) == ["benign", "precancer", "unsure", "unsure"]
+
+
 def test_temperature_softens_an_overconfident_model():
     truth = (rng.random(3000) < 0.5).astype(int)
     honest = rng.normal(2 * truth - 1, 1.4)

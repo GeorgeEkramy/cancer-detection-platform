@@ -20,6 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -186,6 +187,24 @@ def gdc(entry: dict) -> tuple[str, dict, list[File]]:
     return entry["licence"], {"url": "https://portal.gdc.cancer.gov/"}, [File("cases.json", url)]
 
 
+def isic(entry: dict) -> tuple[str, dict, list[File]]:
+    """Pictures of the ISIC Archive named by a pinned list, so that everyone gets the same ones.
+
+    The list gives each picture's licence and whom to credit; `set` says which of its rows are this entry's.
+    The archive's 256 px copies are fetched: the models shrink every picture to that anyway.
+    """
+    listed = File("manifest.csv", entry["manifest"], f"sha256:{entry['sha256']}")
+    request = urllib.request.Request(listed.url, headers={"User-Agent": "earlylight-fetch"})  # noqa: S310
+    with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # nosec B310
+        table = response.read().decode("utf-8")
+    chosen = [row for row in csv.DictReader(io.StringIO(table)) if row["set"] == entry["set"]]
+    licences = {row["licence"] for row in chosen}
+    label = "CC-BY-4.0" if licences <= {"CC-0", "CC-BY"} else ", ".join(sorted(licences))
+    pictures = "https://isic-archive.s3.us-east-1.amazonaws.com/thumbnails/{}_thumbnail.jpg"
+    files = [File(f"{row['id']}.jpg", pictures.format(row["id"])) for row in chosen]
+    return label, {"url": entry["page"]}, [*files, listed]
+
+
 HOSTS = {
     "zenodo": zenodo,
     "mendeley": mendeley,
@@ -194,6 +213,7 @@ HOSTS = {
     "gdc": gdc,
     "direct": direct,
     "huggingface": huggingface,
+    "isic": isic,
 }
 
 
@@ -359,13 +379,14 @@ def fetch(entry: dict, data: Path) -> None:
     folder = data / entry["id"]
     folder.mkdir(parents=True, exist_ok=True)
     total = 0
-    for number, file in enumerate(files, 1):
-        got = download(file, folder, shrink=entry.get("shrink", 0))
-        total += got.stat().st_size
-        if got.suffix == ".mat":
-            from_matlab(got)
-        if number % 100 == 0:
-            print(f"  {entry['id']}: {number}/{len(files)} files", flush=True)
+    with ThreadPoolExecutor(8) as threads:  # sets of thousands of small files wait on the network, not on us
+        done = threads.map(lambda file: download(file, folder, shrink=entry.get("shrink", 0)), files)
+        for number, got in enumerate(done, 1):
+            total += got.stat().st_size
+            if got.suffix == ".mat":
+                from_matlab(got)
+            if number % 100 == 0:
+                print(f"  {entry['id']}: {number}/{len(files)} files", flush=True)
     credit |= {"licence": entry["licence"], "cite": entry.get("cite"), "bytes": total, "files": len(files)}
     if entry["source"] == "kaggle":
         credit["sha256"] = _digest(folder / files[0].path, "sha256")

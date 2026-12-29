@@ -39,12 +39,25 @@ def temperature(labels: np.ndarray, scores: np.ndarray) -> float:
     return float(min(np.linspace(0.25, 8, 156), key=loss))
 
 
-def thresholds(labels: np.ndarray, probabilities: np.ndarray, classes: list[str], miss: float = 0.05) -> dict:
+def thresholds(
+    labels: np.ndarray,
+    probabilities: np.ndarray,
+    classes: list[str],
+    miss: float = 0.05,
+    harmless_first: bool = False,
+) -> dict:
     """Split conformal prediction, one quantile per class.
 
     A class is "possible" for a case unless the case looks less like it than 1 - `miss` of that class's
     validation cases did. On cases like those, the true class is then left out about `miss` of the time.
+
+    With many classes, some of them rare, that leaves nearly every case unsure. `harmless_first` asks the
+    question only of the first class against all the others (see `picture.answers`).
     """
+    if harmless_first:
+        labels = (labels != 0).astype(int)
+        probabilities = np.stack([probabilities[:, 0], 1 - probabilities[:, 0]], axis=1)
+        classes = [classes[0], "rest"]
     out = {}
     for number, name in enumerate(classes):
         own = np.sort(1 - probabilities[labels == number, number])

@@ -215,6 +215,12 @@ AUC 0.987 on its own test tiles and 1.6% of tumour tiles missed at a first outsi
 **15% of tumour tiles tumour-free**, past the 5% it had to stay under. It still ranks well there (AUC 0.963): the
 threshold does not travel. [Model card](docs/model-card-lymph.md).
 
+### Dermoscope picture: trained, not released
+
+Five answers, from harmless to melanoma. AUC 0.82 on unseen patients and 0.83 at four unseen hospitals, but there it
+calls **9.1% of cancers harmless**, past the 5% limit: at one of them 36 of 75 melanomas.
+[Model card](docs/model-card-dermoscopy.md).
+
 **Before trusting a picture model here**, it is scored on a collection from somewhere else, and compared with what
 [colour alone](ml/earlylight_ml/shortcut.py) can do. Each model card gives both.
 
@@ -443,7 +449,7 @@ Work is tracked in [milestones](../../milestones), [issues](../../issues) and th
 | v1.0.0 | Live app with the first picture checks, patient file, survival outlook | Released |
 | v1.1.0 | DICOM on the check page, whole-screen captures, a kind-of-picture guard, names blacked out in scans | Released |
 | v1.2.0 | 95% intervals and figures for every released check, reference standard, BibTeX, wiki | Released |
-| Ongoing | More cancer checks: cervix, thyroid, mammogram, lymph node. Held back until they hold elsewhere | In progress |
+| Ongoing | More cancer checks: cervix, thyroid, mammogram, lymph node, dermoscope. Held back until they hold elsewhere | In progress |
 | v1.3 | Clinical workflow: tumour-board pages, more report languages | In progress |
 | v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
 

@@ -15,6 +15,14 @@ def picture(seed: int, size=(120, 90)) -> Image.Image:
     return Image.fromarray(blocks).resize(size, Image.Resampling.NEAREST)
 
 
+def test_a_near_fingerprint_with_other_pixels_is_not_a_copy_where_pixels_are_asked():
+    prints = np.zeros((3, 32), dtype=np.uint8)  # all three look the same to the fingerprint
+    small = np.stack([np.full((4, 4), v, dtype=np.float32) for v in (10, 11, 90)])
+    grouped = groups_of(["a", "b", "c"], prints, small, 3)
+    assert grouped[0] == grouped[1] != grouped[2]
+    assert len(set(groups_of(["a", "b", "c"], prints))) == 1
+
+
 def test_a_resized_copy_is_grouped_with_its_original_and_patients_stay_together():
     prints = np.stack(
         [

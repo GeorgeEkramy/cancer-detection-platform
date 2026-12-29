@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import pytest
 from PIL import Image
 from scipy.io import savemat
 
-from earlylight_ml import data_page, fetch
+from earlylight_ml import data_page, fetch, readers
 from earlylight_ml.fetch import ALLOWED, HOSTS, REGISTRY, File, download, from_matlab, licence_code
 
 
@@ -60,6 +61,22 @@ def test_a_publisher_that_does_not_answer_is_replaced_by_the_checked_copy(tmp_pa
     assert saved.read_bytes() == b"labels"
     with pytest.raises(ValueError, match="checksum"):  # a copy that is not the publisher's file is refused
         download(File("other.csv", gone, "sha256:" + "0" * 64, mirror=copy), tmp_path / "set")
+
+
+def test_a_pinned_list_gives_each_set_its_own_pictures_and_only_them(tmp_path, monkeypatch):
+    table = "id,set,hospital,patient,class,diagnosis,licence\n"
+    table += "A,train,New York,p1,benign,Nevus,CC-0\nB,outside,Buenos Aires,p2,melanoma,Melanoma,CC-BY\n"
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(table.encode()))
+    entry = {"manifest": "https://example.invalid/list.csv", "sha256": "0", "set": "outside", "page": "x"}
+    label, _, files = fetch.isic(entry)
+    assert label == "CC-BY-4.0" and [f.path for f in files] == ["B.jpg", "manifest.csv"]
+    folder = tmp_path / "isic-dermoscopy-outside"
+    folder.mkdir()
+    (folder / "manifest.csv").write_text(table, encoding="utf-8")
+    for name in ("A.jpg", "B.jpg"):  # a picture of the other set left in the folder is still not read
+        (folder / name).write_bytes(b"")
+    with readers.Folder(folder) as archive:
+        assert [(s.patient, s.label) for s in readers.dermoscopy(archive)] == [("isic:p2", "melanoma")]
 
 
 def test_the_catalogue_is_written_from_the_registry():

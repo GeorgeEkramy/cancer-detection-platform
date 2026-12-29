@@ -139,7 +139,15 @@ def answers(probabilities: np.ndarray, classes: list[str], q: dict[str, float]) 
     Unsure when several classes are possible, or none, or when the only possible one is not the likeliest:
     with one-sided thresholds that can happen, and naming a class the model thinks less likely would mislead.
     It only ever turns an answer into "unsure".
+
+    Where `q` has a "rest" entry, sure or not is decided on the harmless class (the first) against all the
+    others together, and the likeliest of the others is then named.
     """
+    if "rest" in q and len(classes) > 2:
+        two = np.stack([probabilities[:, 0], 1 - probabilities[:, 0]], axis=1)
+        first = answers(two, [classes[0], "rest"], q)
+        best = probabilities.argmax(axis=1)
+        return np.where(first == "rest", np.where(best != 0, np.array(classes)[best], "unsure"), first)
     possible = 1 - probabilities <= np.array([q[name] for name in classes])
     best = probabilities.argmax(axis=1)
     named = (possible.sum(axis=1) == 1) & possible[np.arange(len(best)), best]

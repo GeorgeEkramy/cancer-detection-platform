@@ -103,7 +103,7 @@ def pictures_in(folder: Path, size: int, count: int, mode: str = "L") -> np.ndar
 
 def build(session, work: Path, meta: dict, wrong: dict[str, np.ndarray]) -> tuple[dict, dict]:
     """The gate, and what it refused: of real pictures (little is good) and of others (much is good)."""
-    images = np.load(work / "images.npy")
+    images = np.load(work / "images.npy", mmap_mode="r")
     with (work / "table.csv").open(encoding="utf-8") as handle:
         side = np.array([row["side"] for row in csv.DictReader(handle)])
     gate = fit(features_of(session, images[side == "train"]))

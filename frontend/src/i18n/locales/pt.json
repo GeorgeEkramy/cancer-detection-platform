@@ -770,5 +770,10 @@
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Gânglio linfático: um recorte corado (H&E) com cerca de 0,09 mm de largura (96 píxeis com ampliação de 10×).",
  "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Um recorte sem tumor não diz nada sobre o resto do gânglio. Um pequeno depósito noutro ponto da lâmina passa facilmente despercebido.",
  "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Esta imagem está demasiado desfocada para ser lida. Use o ficheiro original do aparelho, não uma fotografia do ecrã nem uma cópia reencaminhada.",
- "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "Este contorno é mais alto do que largo, um sinal de alerta na ecografia. Nos testes, os cancros tiveram esta forma mais vezes do que os nódulos benignos."
+ "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "Este contorno é mais alto do que largo, um sinal de alerta na ecografia. Nos testes, os cancros tiveram esta forma mais vezes do que os nódulos benignos.",
+ "Dermoscope picture": "Imagem de dermatoscópio",
+ "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "Dermatoscópio: uma única lesão vista através de um dermatoscópio, não uma foto de telemóvel.",
+ "This does not look like a dermoscope picture, so no answer is given.": "Isto não parece uma imagem de dermatoscópio, por isso não é dada nenhuma resposta.",
+ "Melanoma": "Melanoma",
+ "Squamous cell carcinoma": "Carcinoma espinocelular"
 }
