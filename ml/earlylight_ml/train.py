@@ -412,7 +412,7 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
                 for kind in sorted(set(kinds) - {""})
             }
         groups = {}
-        for key in ("dataset", "birads", "device", "plane", "marks"):
+        for key in ("dataset", "birads", "device", "plane", "marks", "hospital"):
             for value in sorted({rows[i].get(key) or "" for i in index} - {""}):
                 members = np.array([rows[i].get(key) == value for i in index])
                 if np.bincount(labels[index][members], minlength=len(classes)).min() >= 5:

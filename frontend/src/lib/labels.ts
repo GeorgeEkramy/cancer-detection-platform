@@ -48,6 +48,13 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
     limit: msg("A benign answer does not rule out cancer. A spot that grows, bleeds, changes or does not heal needs a doctor to look at it."),
     wrong: msg("This does not look like a photograph of a skin spot, so no answer is given."),
   },
+  dermoscopy: {
+    name: msg("Dermoscope picture"),
+    picture: msg("Dermoscope: one spot seen through a dermoscope, not a phone photo."),
+    of: msg("Probability of cancer or precancer: {chance}"),
+    limit: msg("A benign answer does not rule out cancer. A spot that grows, bleeds, changes or does not heal needs a doctor to look at it."),
+    wrong: msg("This does not look like a dermoscope picture, so no answer is given."),
+  },
   colon: {
     name: msg("Colon tissue slide"),
     picture: msg("Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification)."),
@@ -78,6 +85,9 @@ export const ANSWERS: Record<string, string> = {
   tumor: msg("Tumour seen"),
   malignant: msg("Malignant"),
   precancer: msg("Precancer"),
+  melanoma: msg("Melanoma"),
+  basal_cell: msg("Basal cell carcinoma"),
+  squamous_cell: msg("Squamous cell carcinoma"),
   abnormal: msg("Abnormal cells seen"),
   no_tumor: msg("No tumour seen"),
   glioma: msg("Glioma"),

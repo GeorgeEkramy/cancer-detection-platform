@@ -8,6 +8,7 @@ TASKS = {
     "mammogram": ("Mammogram", "malignancy"),
     "brain": ("Brain MRI", "a tumour"),
     "skin": ("Skin spot photograph", "cancer or precancer"),
+    "dermoscopy": ("Dermoscope picture of a skin spot", "cancer or precancer"),
     "colon": ("Colon tissue slide", "tumour tissue"),
     "lymph": ("Lymph node tissue", "tumour tissue"),
     "cervix": ("Cervix smear", "cancer or precancer"),

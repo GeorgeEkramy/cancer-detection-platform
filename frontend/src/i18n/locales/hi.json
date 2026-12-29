@@ -770,5 +770,10 @@
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "लिम्फ नोड: लगभग 0.09 मिमी चौड़ा एक रंगा हुआ (H&E) टुकड़ा (10× आवर्धन पर 96 पिक्सेल)।",
  "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "बिना ट्यूमर वाला टुकड़ा बाकी नोड के बारे में कुछ नहीं बताता। स्लाइड पर कहीं और का छोटा जमाव आसानी से छूट जाता है।",
  "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "यह तस्वीर पढ़ने के लिए बहुत धुंधली है। मशीन से मिली मूल फ़ाइल इस्तेमाल करें, स्क्रीन की फ़ोटो या आगे भेजी गई प्रति नहीं।",
- "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "यह रूपरेखा चौड़ाई से अधिक ऊँची है, जो अल्ट्रासाउंड पर चेतावनी का संकेत है। परीक्षण में यह आकार हानिरहित गांठों की तुलना में कैंसर में अधिक मिला।"
+ "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "यह रूपरेखा चौड़ाई से अधिक ऊँची है, जो अल्ट्रासाउंड पर चेतावनी का संकेत है। परीक्षण में यह आकार हानिरहित गांठों की तुलना में कैंसर में अधिक मिला।",
+ "Dermoscope picture": "डर्मोस्कोप तस्वीर",
+ "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "डर्मोस्कोप: डर्मोस्कोप से देखा गया एक दाग, फ़ोन की फ़ोटो नहीं।",
+ "This does not look like a dermoscope picture, so no answer is given.": "यह डर्मोस्कोप तस्वीर जैसी नहीं लगती, इसलिए कोई उत्तर नहीं दिया गया।",
+ "Melanoma": "मेलेनोमा",
+ "Squamous cell carcinoma": "स्क्वैमस सेल कार्सिनोमा"
 }

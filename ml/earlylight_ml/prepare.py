@@ -48,7 +48,21 @@ def copied(known: np.ndarray, new: np.ndarray, limit: int = SAME) -> np.ndarray:
     )
 
 
-def groups_of(patients: list[str], prints: np.ndarray) -> np.ndarray:
+def alike(bits: np.ndarray, small: np.ndarray | None, i: int, limit: int, grey: float) -> np.ndarray:
+    """Which of the earlier pictures (`bits` fingerprint bits away from picture `i`) are near copies of it.
+
+    Where `small` pictures are given, a near fingerprint is not enough: close-ups of skin look alike to it, so
+    their small grey copies must differ by less than `grey` levels too.
+    """
+    near = np.flatnonzero(bits <= limit)
+    if small is None:
+        return near
+    return near[np.abs(small[near] - small[i]).mean(axis=(1, 2)) < grey]
+
+
+def groups_of(
+    patients: list[str], prints: np.ndarray, small: np.ndarray | None = None, grey: float = 0
+) -> np.ndarray:
     """One number per image, shared by everything that must stay on the same side of a split."""
     parent = list(range(len(patients)))
 
@@ -63,18 +77,22 @@ def groups_of(patients: list[str], prints: np.ndarray) -> np.ndarray:
         parent[root(i)] = root(first.setdefault(patient, i))
     for i in range(1, len(patients)):
         differing = np.bitwise_count(prints[:i] ^ prints[i]).sum(axis=1)
-        for j in np.flatnonzero(differing <= ALIKE):
+        for j in alike(differing, small, i, ALIKE, grey):
             parent[root(int(j))] = root(i)
     return np.unique([root(i) for i in range(len(patients))], return_inverse=True)[1]
 
 
-def disputed(groups: np.ndarray, labels: list[str], prints: np.ndarray) -> np.ndarray:
+def disputed(
+    groups: np.ndarray, labels: list[str], prints: np.ndarray, small: np.ndarray | None = None, grey: float = 0
+) -> np.ndarray:
     """Images whose near-copy carries another label: one of the two is wrong and nobody can say which."""
     bad = np.zeros(len(labels), dtype=bool)
     for group in np.unique(groups):
         members = np.flatnonzero(groups == group)
         for i in members:
             close = members[np.bitwise_count(prints[members] ^ prints[i]).sum(axis=1) <= SAME]
+            if small is not None:
+                close = close[np.abs(small[close] - small[i]).mean(axis=(1, 2)) < grey]
             bad[i] = len({labels[j] for j in close}) > 1
     return bad
 
@@ -129,7 +147,11 @@ def prepare(task: str, data: Path, out: Path) -> dict:
     if shutil.disk_usage(out).free < FREE_DISK_GB * 1e9:
         raise OSError(f"less than {FREE_DISK_GB} GB free at {out}: free some space first")
 
-    table, images, masks, prints = [], [], [], []
+    table, masks, prints, thumbs = [], [], [], []
+    # thousands of pictures held in a list and then stacked would need twice their size in memory
+    part = out / "images.part"
+    part.write_bytes(b"")
+    shape: tuple[int, ...] = ()
     for dataset in config["datasets"]:
         with open_set(data, dataset) as archive:
             for sample in READERS[dataset](archive):
@@ -142,13 +164,14 @@ def prepare(task: str, data: Path, out: Path) -> dict:
                     image, count = erase_marks(image)
                     seen["marks"] = "yes" if count >= 2 else "no"  # a measurement takes two
                 prints.append(fingerprint(image))
-                images.append(np.asarray(letterbox(image, size, Image.Resampling.BILINEAR)))
-                masks.append(
-                    np.asarray(
-                        letterbox(outline(archive, sample, image.size), size, Image.Resampling.NEAREST)
-                    )
-                    > 127
-                )
+                if "same_grey" in config:
+                    thumbs.append(np.asarray(image.convert("L").resize((32, 32)), dtype=np.float32))
+                pixels = np.asarray(letterbox(image, size, Image.Resampling.BILINEAR))
+                shape = pixels.shape
+                with part.open("ab") as handle:
+                    handle.write(pixels.tobytes())
+                drawn = letterbox(outline(archive, sample, image.size), size, Image.Resampling.NEAREST)
+                masks.append(np.packbits(np.asarray(drawn) > 127, axis=-1))  # one bit a pixel
                 table.append(
                     {
                         "dataset": dataset,
@@ -162,7 +185,7 @@ def prepare(task: str, data: Path, out: Path) -> dict:
                 )
         print(f"{dataset}: {sum(r['dataset'] == dataset for r in table)} images", flush=True)
 
-    hashes = np.stack(prints)
+    hashes, kept = np.stack(prints), np.arange(len(table))
     outside = np.array([registry[r["dataset"]]["role"] == "outside test" for r in table])
     # An outside set that repeats training pictures would be marked on what the model studied: drop them.
     checked = np.array([registry[r["dataset"]].get("drop_copies", False) for r in table])
@@ -171,13 +194,14 @@ def prepare(task: str, data: Path, out: Path) -> dict:
         twin[checked] = copied(hashes[~outside], hashes[checked])
         kept = np.flatnonzero(~twin)
         print(f"left out {twin.sum()} outside pictures that are copies of training pictures", flush=True)
-        table, images, masks = ([each[i] for i in kept] for each in (table, images, masks))
+        table, masks = ([each[i] for i in kept] for each in (table, masks))
         hashes, outside = hashes[kept], outside[kept]
+    small, grey = (np.stack(thumbs)[kept], config["same_grey"]) if thumbs else (None, 0)
     patients = [r["patient"] for r in table]
     labels = [r["label"] for r in table]
     if config.get("match_pictures", True):
-        groups = groups_of(patients, hashes)
-        bad = disputed(groups, labels, hashes)
+        groups = groups_of(patients, hashes, small, grey)
+        bad = disputed(groups, labels, hashes, small, grey)
     else:  # tissue tiles: bare fat looks the same from anyone, so only the patient holds pictures together
         groups = np.unique(patients, return_inverse=True)[1]
         bad = np.zeros(len(table), dtype=bool)
@@ -186,8 +210,16 @@ def prepare(task: str, data: Path, out: Path) -> dict:
     for row, group, side, is_bad in zip(table, groups, sides, bad, strict=True):
         row["group"], row["side"] = int(group), "disputed" if is_bad else side
 
-    np.save(out / "images.npy", np.stack(images))
-    np.save(out / "masks.npy", np.packbits(np.stack(masks), axis=-1))
+    every = np.memmap(part, dtype=np.uint8, mode="r").reshape(-1, *shape)
+    images = np.lib.format.open_memmap(
+        out / "images.npy", mode="w+", dtype=np.uint8, shape=(len(kept), *shape)
+    )
+    for start in range(0, len(kept), 500):
+        images[start : start + 500] = every[kept[start : start + 500]]
+    images.flush()
+    del every, images
+    part.unlink()
+    np.save(out / "masks.npy", np.stack(masks))
     columns = list(dict.fromkeys(key for row in table for key in row))
     with (out / "table.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, columns)

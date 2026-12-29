@@ -770,5 +770,10 @@
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "淋巴结：一张约 0.09 毫米宽的染色（H&E）图块（10 倍放大下 96 像素）。",
  "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "一个图块没有肿瘤，并不能说明淋巴结其余部分的情况。切片其他位置的小病灶很容易被漏掉。",
  "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "这张图片太模糊，无法读取。请使用设备导出的原始文件，不要用屏幕翻拍照片或转发的副本。",
- "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "该轮廓的高度大于宽度，这是超声上的警示征象。测试中，恶性肿瘤比良性肿块更常出现这种形状。"
+ "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "该轮廓的高度大于宽度，这是超声上的警示征象。测试中，恶性肿瘤比良性肿块更常出现这种形状。",
+ "Dermoscope picture": "皮肤镜图像",
+ "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "皮肤镜：通过皮肤镜观察的单个皮损，而不是手机照片。",
+ "This does not look like a dermoscope picture, so no answer is given.": "这看起来不像皮肤镜图像，因此不给出结果。",
+ "Melanoma": "黑色素瘤",
+ "Squamous cell carcinoma": "鳞状细胞癌"
 }

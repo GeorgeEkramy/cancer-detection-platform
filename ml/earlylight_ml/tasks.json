@@ -40,6 +40,14 @@
   },
   "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3, "turn": 360}
  },
+ "dermoscopy": {
+  "datasets": ["isic-dermoscopy", "isic-dermoscopy-outside"],
+  "classes": ["benign", "precancer", "melanoma", "basal_cell", "squamous_cell"],
+  "colour": true,
+  "size": 256,
+  "same_grey": 3,
+  "train": {"epochs": 16, "batch": 12, "lr": 0.0002, "patience": 5, "members": 3, "turn": 360}
+ },
  "colon": {
   "datasets": ["kather-2016", "crc-val-7k"],
   "classes": ["no_tumor", "tumor"],
