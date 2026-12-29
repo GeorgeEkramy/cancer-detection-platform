@@ -769,5 +769,6 @@
  "Lymph node tissue": "نسيج العقدة اللمفية",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "العقدة اللمفية: قطعة واحدة مصبوغة (H&E) بعرض نحو 0.09 مم (96 بكسل بتكبير 10×).",
  "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "خلوّ القطعة من الورم لا يقول شيئًا عن بقية العقدة. وقد تفوت بسهولة بؤرة صغيرة في مكان آخر من الشريحة.",
- "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "هذه الصورة ضبابية ولا يمكن قراءتها. استخدم الملف الأصلي من الجهاز، لا صورة ملتقطة للشاشة ولا نسخة أعيد إرسالها."
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "هذه الصورة ضبابية ولا يمكن قراءتها. استخدم الملف الأصلي من الجهاز، لا صورة ملتقطة للشاشة ولا نسخة أعيد إرسالها.",
+ "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "هذا الإطار أطول من عرضه، وهي علامة إنذار في الموجات فوق الصوتية. في الاختبارات ظهر هذا الشكل في الأورام السرطانية أكثر من الكتل الحميدة."
 }

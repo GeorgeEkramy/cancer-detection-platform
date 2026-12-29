@@ -100,6 +100,7 @@ def test_largest_region_and_its_diameters():
     size = diameters(region)
     assert size["long"] == pytest.approx(31, abs=0.5)
     assert size["short"] == pytest.approx(11, abs=0.5)
+    assert not size["tall"] and diameters(region.T)["tall"]  # the same lump stood on its end
 
 
 def test_a_changed_model_file_is_refused(tmp_path):

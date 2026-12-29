@@ -769,5 +769,6 @@
  "Lymph node tissue": "Lymphknotengewebe",
  "Lymph node: one stained (H&E) tile about 0.09 mm across (96 pixels at 10× magnification).": "Lymphknoten: ein gefärbter (H&E) Ausschnitt von etwa 0,09 mm Breite (96 Pixel bei 10-facher Vergrößerung).",
  "A tile without tumour says nothing about the rest of the node. A small deposit elsewhere on the slide is easily missed.": "Ein Ausschnitt ohne Tumor sagt nichts über den Rest des Lymphknotens aus. Ein kleiner Herd an anderer Stelle des Schnitts wird leicht übersehen.",
- "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Dieses Bild ist zu unscharf, um gelesen zu werden. Verwenden Sie die Originaldatei vom Gerät, kein Foto des Bildschirms und keine weitergeleitete Kopie."
+ "This picture is too blurred to read. Use the original file from the machine, not a photograph of the screen or a forwarded copy.": "Dieses Bild ist zu unscharf, um gelesen zu werden. Verwenden Sie die Originaldatei vom Gerät, kein Foto des Bildschirms und keine weitergeleitete Kopie.",
+ "This outline is taller than it is wide, a warning sign on ultrasound. In testing, cancers had this shape more often than harmless lumps.": "Dieser Umriss ist höher als breit, ein Warnzeichen im Ultraschall. In Tests hatten Krebsherde diese Form häufiger als harmlose Knoten."
 }
