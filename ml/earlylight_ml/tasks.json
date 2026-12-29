@@ -46,6 +46,7 @@
   "colour": true,
   "size": 256,
   "same_grey": 3,
+  "harmless_first": true,
   "train": {"epochs": 16, "batch": 12, "lr": 0.0002, "patience": 5, "members": 3, "turn": 360}
  },
  "colon": {

@@ -371,7 +371,9 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
     val = np.flatnonzero((side == "val") & (labels >= 0))
     scores, _ = run(val)
     heat = metrics.temperature(labels[val], scores)
-    q = metrics.thresholds(labels[val], metrics.softmax(scores / heat), classes)
+    q = metrics.thresholds(
+        labels[val], metrics.softmax(scores / heat), classes, harmless_first=config.get("harmless_first", False)
+    )
     result = {"temperature": heat, "thresholds": q, "splits": {}}
     cases = []
     for name in ("test", "outside"):
