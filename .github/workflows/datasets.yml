@@ -1,0 +1,24 @@
+name: Datasets
+
+on:
+  schedule:
+    - cron: "17 6 3 * *" # monthly: a host can move or drop a set at any time
+  workflow_dispatch:
+  pull_request:
+    paths: ["ml/earlylight_ml/datasets.json", "ml/earlylight_ml/fetch.py", ".github/workflows/datasets.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Every dataset can still be downloaded
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m earlylight_ml.fetch --check # standard library only
+        env:
+          PYTHONPATH: ml

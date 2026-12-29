@@ -1,11 +1,13 @@
+import hashlib
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
 from PIL import Image
 from scipy.io import savemat
 
-from earlylight_ml import fetch
+from earlylight_ml import data_page, fetch
 from earlylight_ml.fetch import ALLOWED, HOSTS, REGISTRY, File, download, from_matlab, licence_code
 
 
@@ -47,6 +49,22 @@ def test_a_file_that_does_not_match_its_checksum_is_thrown_away(tmp_path):
     with pytest.raises(ValueError, match="checksum"):
         download(File("data.bin", (tmp_path / "source.bin").as_uri(), "sha256:" + "0" * 64), tmp_path / "set")
     assert not list((tmp_path / "set").iterdir())
+
+
+def test_a_publisher_that_does_not_answer_is_replaced_by_the_checked_copy(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch.time, "sleep", lambda seconds: None)
+    (tmp_path / "copy.csv").write_bytes(b"labels")
+    sums = "sha256:" + hashlib.sha256(b"labels").hexdigest()
+    gone, copy = (tmp_path / "gone.csv").as_uri(), (tmp_path / "copy.csv").as_uri()
+    saved = download(File("labels.csv", gone, sums, mirror=copy), tmp_path / "set")
+    assert saved.read_bytes() == b"labels"
+    with pytest.raises(ValueError, match="checksum"):  # a copy that is not the publisher's file is refused
+        download(File("other.csv", gone, "sha256:" + "0" * 64, mirror=copy), tmp_path / "set")
+
+
+def test_the_catalogue_is_written_from_the_registry():
+    catalogue = Path(__file__).parents[2] / "docs" / "datasets.md"
+    assert catalogue.read_text(encoding="utf-8") == data_page.page(), "run python -m earlylight_ml.data_page"
 
 
 def test_a_large_picture_is_kept_small_after_it_is_checked(tmp_path):

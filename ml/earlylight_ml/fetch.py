@@ -3,7 +3,8 @@
 A copy's licence label proves nothing, so `licence` in the registry is what the original publisher states. The
 download stops if the host serving the files says something else; `host_says` records a known difference.
 
-    python -m earlylight_ml.fetch --data DIR [id ...]
+    python -m earlylight_ml.fetch --data DIR [id ...]   # download (all of them when no id is given)
+    python -m earlylight_ml.fetch --check [id ...]      # only ask each host whether it still serves them
 """
 
 from __future__ import annotations
@@ -13,12 +14,13 @@ import csv
 import hashlib
 import io
 import json
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 REGISTRY = Path(__file__).with_name("datasets.json")
@@ -36,6 +38,7 @@ class File:
     url: str
     checksum: str = ""  # "md5:..." or "sha256:..."; empty when the host publishes none
     every: int = 0  # a parquet file of pictures, of which every n-th block of rows is kept
+    mirror: str = ""  # a copy to use when the publisher's address does not answer
 
 
 def licence_code(label: str) -> str:
@@ -132,10 +135,18 @@ def figshare(entry: dict) -> tuple[str, dict, list[File]]:
 
 
 def direct(entry: dict) -> tuple[str, dict, list[File]]:
-    """Fixed addresses, licence read by hand on the publisher's page. `urls` may be {file name: url}."""
+    """Fixed addresses, licence read by hand on the publisher's page. `urls` may be {file name: url}.
+
+    `mirror` is where copies of small openly licensed files are kept, and `checksums` says what they must be.
+    """
     urls = entry["urls"]
     named = urls if isinstance(urls, dict) else {url.rsplit("/", 1)[1]: url for url in urls}
-    return entry["licence"], {"url": entry["page"]}, [File(name, url) for name, url in named.items()]
+    copies, sums = entry.get("mirror", ""), entry.get("checksums", {})
+    files = [
+        File(name, url, sums.get(name, ""), mirror=copies + name if copies else "")
+        for name, url in named.items()
+    ]
+    return entry["licence"], {"url": entry["page"]}, files
 
 
 def huggingface(entry: dict) -> tuple[str, dict, list[File]]:
@@ -239,6 +250,12 @@ def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path
     if target.exists():
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
+    if file.mirror:
+        try:
+            return download(replace(file, mirror=""), folder, min(tries, 3), shrink)
+        except OSError:
+            print(f"  {file.path}: the publisher does not answer, using the copy", flush=True)
+            return download(replace(file, url=file.mirror, mirror=""), folder, tries, shrink)
     if file.every:
         return sample(file, target, tries)
     part = target.with_name(target.name + ".part")
@@ -296,7 +313,8 @@ def from_matlab(path: Path) -> None:
             Image.fromarray(frame).save(path.with_name(f"p{name:02d}-{number}.png"))
 
 
-def fetch(entry: dict, data: Path) -> None:
+def look(entry: dict) -> tuple[dict, list[File]]:
+    """What the host holds now: refused if its licence is not the one the registry expects."""
     label, credit, files = HOSTS[entry["source"]](entry)
     expected = entry.get("host_says", entry["licence"])
     if licence_code(label) != expected or entry["licence"] not in ALLOWED:
@@ -307,6 +325,37 @@ def fetch(entry: dict, data: Path) -> None:
         files = [file for file in files if file.path in entry["only"]]
     if "under" in entry:  # the same, for a folder of originals
         files = [file for file in files if file.path.startswith(tuple(entry["under"]))]
+    return credit, files
+
+
+def _first_byte(url: str) -> None:
+    headers = {"Range": "bytes=0-0", "User-Agent": "earlylight-fetch"}
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 - registry hosts
+    with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # nosec B310
+        response.read(1)
+
+
+def check(entry: dict) -> str:
+    """Ask for the licence and for one byte of the first file, so a dead link shows without a download."""
+    _, files = look(entry)
+    if not files:
+        raise ValueError(f"{entry['id']}: the host lists no files")
+    url, note = files[0].url, ""
+    if files[0].every:  # a path for the Hugging Face library: ask for the same file by address
+        url = f"https://huggingface.co/datasets/{entry['ref']}/resolve/{entry['revision']}/data/"
+        url += f"{Path(files[0].path).stem}.parquet"
+    try:
+        _first_byte(url)
+    except OSError:
+        if not files[0].mirror:
+            raise
+        _first_byte(files[0].mirror)
+        note = ", from the copy: the publisher does not answer"
+    return f"{entry['id']}: {len(files)} files, {entry['licence']}{note}"
+
+
+def fetch(entry: dict, data: Path) -> None:
+    credit, files = look(entry)
     folder = data / entry["id"]
     folder.mkdir(parents=True, exist_ok=True)
     total = 0
@@ -330,16 +379,29 @@ def fetch(entry: dict, data: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--data", type=Path, help="where to put them")
+    parser.add_argument("--check", action="store_true", help="only ask whether they can still be downloaded")
     parser.add_argument("ids", nargs="*", help="datasets to fetch (default: all but the excluded ones)")
     args = parser.parse_args()
+    if not (args.check or args.data):
+        parser.error("say where to put them with --data, or ask only with --check")
     registry = {e["id"]: e for e in json.loads(REGISTRY.read_text(encoding="utf-8"))}
     unknown = set(args.ids) - set(registry)
     if unknown:
         parser.error(f"unknown dataset: {', '.join(sorted(unknown))}")
     wanted = [name for name, entry in registry.items() if entry["role"] != "excluded"]
+    failed = []
     for name in args.ids or wanted:
-        fetch(registry[name], args.data)
+        try:
+            if args.check:
+                print("ok   ", check(registry[name]), flush=True)
+            else:
+                fetch(registry[name], args.data)
+        except Exception as error:  # one host being down must not stop the others
+            failed.append(name)
+            print(f"FAIL  {name}: {error}", flush=True)
+    if failed:
+        sys.exit(f"not available: {', '.join(failed)}")
 
 
 if __name__ == "__main__":
