@@ -372,7 +372,10 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
     scores, _ = run(val)
     heat = metrics.temperature(labels[val], scores)
     q = metrics.thresholds(
-        labels[val], metrics.softmax(scores / heat), classes, harmless_first=config.get("harmless_first", False)
+        labels[val],
+        metrics.softmax(scores / heat),
+        classes,
+        harmless_first=config.get("harmless_first", False),
     )
     result = {"temperature": heat, "thresholds": q, "splits": {}}
     cases = []

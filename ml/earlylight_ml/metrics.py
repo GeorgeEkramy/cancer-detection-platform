@@ -40,7 +40,11 @@ def temperature(labels: np.ndarray, scores: np.ndarray) -> float:
 
 
 def thresholds(
-    labels: np.ndarray, probabilities: np.ndarray, classes: list[str], miss: float = 0.05, harmless_first: bool = False
+    labels: np.ndarray,
+    probabilities: np.ndarray,
+    classes: list[str],
+    miss: float = 0.05,
+    harmless_first: bool = False,
 ) -> dict:
     """Split conformal prediction, one quantile per class.
 

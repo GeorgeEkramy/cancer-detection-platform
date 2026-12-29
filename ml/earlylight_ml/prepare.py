@@ -83,7 +83,11 @@ def groups_of(
 
 
 def disputed(
-    groups: np.ndarray, labels: list[str], prints: np.ndarray, small: np.ndarray | None = None, grey: float = 0
+    groups: np.ndarray,
+    labels: list[str],
+    prints: np.ndarray,
+    small: np.ndarray | None = None,
+    grey: float = 0,
 ) -> np.ndarray:
     """Images whose near-copy carries another label: one of the two is wrong and nobody can say which."""
     bad = np.zeros(len(labels), dtype=bool)
