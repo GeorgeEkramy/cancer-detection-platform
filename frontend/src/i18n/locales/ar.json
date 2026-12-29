@@ -536,7 +536,7 @@
  "Melanoma of the eye": "ميلانوما العين",
  "Ultrasound: the grey-scale picture of one lesion.": "الموجات فوق الصوتية: الصورة الرمادية لآفة واحدة.",
  "MRI: one slice.": "الرنين المغناطيسي: مقطع واحد.",
- "Skin: one spot, close up, sharp and in good light.": "الجلد: بقعة واحدة، من قرب، واضحة وفي إضاءة جيدة.",
+ "Skin: one spot, close up, sharp and in good light. Dermoscope pictures are not read.": "الجلد: بقعة واحدة، من قرب، واضحة وفي إضاءة جيدة. لا تُقرأ صور منظار الجلد.",
  "One clear picture of one finding.": "صورة واضحة واحدة لموضع واحد.",
  "Alive": "على قيد الحياة",
  "Age": "العمر",
