@@ -73,7 +73,8 @@ camera.
 
 ![Share of cancers called harmless under each kind of damage](https://raw.githubusercontent.com/GeorgeEkramy/cancer-detection-platform/main/docs/figures/robustness.svg)
 
-Heavy damage is mostly refused. Mild damage is answered, and that is where misses rise:
+Heavy damage is mostly refused, and since a slight blur tripled the breast check's misses it refuses that too. Other
+mild damage is answered, and that is where misses rise:
 [the figures and what to do](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/robustness.md).
 
 ## Against larger models

@@ -6,6 +6,12 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Fixed
+
+- The breast check refuses a picture too blurred to read, and says so. A slight blur had raised cancers called benign
+  at an unseen hospital from 7% to 20% ([#160](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/160),
+  release `models-5`).
+
 ### Added
 
 - What blur, JPEG compression, poor light and grain do to each released check, with a command that reproduces it

@@ -2,7 +2,7 @@
 
 A wrong answer that is believed is the main risk. Three mechanisms make the app hold back instead.
 
-**On this page:** [1. Not sure (split conformal prediction)](Not-sure-and-refusals.md#1-not-sure-split-conformal-prediction) · [2. The kind of picture](Not-sure-and-refusals.md#2-the-kind-of-picture) · [3. The check's own gate](Not-sure-and-refusals.md#3-the-checks-own-gate) · [What still gets through](Not-sure-and-refusals.md#what-still-gets-through)
+**On this page:** [1. Not sure (split conformal prediction)](Not-sure-and-refusals.md#1-not-sure-split-conformal-prediction) · [2. The kind of picture](Not-sure-and-refusals.md#2-the-kind-of-picture) · [3. The check's own gate](Not-sure-and-refusals.md#3-the-checks-own-gate) · [4. Too blurred to read](Not-sure-and-refusals.md#4-too-blurred-to-read) · [What still gets through](Not-sure-and-refusals.md#what-still-gets-through)
 
 ## 1. Not sure (split conformal prediction)
 
@@ -32,6 +32,13 @@ it, so a brain scan sent to the breast check is turned away and the right check 
 Each check compares the picture's texture with its training pictures' (principal components plus what they leave
 over). The limit refuses at most about 1% of real validation pictures, moved halfway to the nearest other kind when
 the others sit far away.
+
+## 4. Too blurred to read
+
+The breast check measures how crisp the picture is: the average strength of its edges over its brightness. Softer than
+99% of its validation pictures, and it is not read; the screen says to use the original file. This was added after
+[a slight blur tripled the missed cancers](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/robustness.md)
+at an unseen hospital.
 
 ## What still gets through
 

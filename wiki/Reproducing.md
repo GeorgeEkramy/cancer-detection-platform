@@ -22,6 +22,7 @@ python -m earlylight_ml.shortcut breast --work data/work
 # either train it again (about an hour on a 2 GB NVIDIA card)...
 python -m earlylight_ml.train breast --work data/work --out runs
 python -m earlylight_ml.gate breast --work data/work --out runs --data data/raw --wrong brisc kather-2016 lbc-cervix
+python -m earlylight_ml.gate breast --work data/work --out runs --blur     # the limit for blurred pictures
 
 # ...or measure the released file, with intervals
 python deploy/get_models.py

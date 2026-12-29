@@ -49,6 +49,7 @@ The clinician decides. The design is meant to keep it that way:
 |---|---|
 | Answers "not sure" when one class cannot be told from another | `ml/earlylight_ml/predict.py`, split conformal thresholds |
 | Refuses a picture that does not look like the kind it was trained on | `ml/earlylight_ml/gate.py` |
+| Refuses a breast ultrasound picture too blurred to read | `ml/earlylight_ml/predict.py` |
 | Lets the clinician record a reading before seeing the answer (optional) | `frontend/src/pages/Check.tsx` |
 | Shows the outline and the heat map, so that they can be checked | `frontend/src/components/ScanView.tsx` |
 | Says next to a harmless answer what it does not rule out | `frontend/src/components/Finding.tsx` |
