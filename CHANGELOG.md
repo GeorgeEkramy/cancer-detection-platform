@@ -8,6 +8,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- BiomedCLIP and DINOv2 adapted with LoRA on the breast data (`earlylight_ml.compare --adapt`): both come close to
+  the released network and neither beats it beyond chance ([#178](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/178)).
 - `/metrics` counts what each check answers, refusals included, and times each check, so a change in the pictures
   being sent can be seen ([#179](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/179)).
 
