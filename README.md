@@ -309,6 +309,18 @@ data exists for only some. The app says which is which for every type.
 | Endocrine | 7 | None ([thyroid ultrasound held back](docs/model-card-thyroid.md)) | Thyroid, adrenal |
 | Bone, soft tissue and eye | 9 | None | Sarcoma, uveal melanoma |
 
+### Not built, and why
+
+A check is built only where its score could be believed.
+
+- **Liver ultrasound.** In the open set ([Zenodo 7272660](https://zenodo.org/records/7272660)) the scanner goes with
+  the diagnosis (308 of 435 malignant pictures share one size, against 44 of 200 benign) and no patient is numbered. A
+  second set with patient numbers ([TCIA](https://doi.org/10.7937/TCIA.2021.v4z7-tc39)) has only 4 purely benign
+  patients in 120, so it could not measure false alarms.
+- **Lung CT.** The set here ([IQ-OTH/NCCD](https://data.mendeley.com/datasets/bhmdr45bh2/4), used only to recognise a
+  chest CT) numbers slices, not patients, so one person's slices would fall on both sides of any split, and there is
+  no second source. LIDC-IDRI is over 100 GB of volumes, mostly rated by radiologists rather than proven by biopsy.
+
 ## How it is built
 
 ```mermaid
