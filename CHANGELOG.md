@@ -46,6 +46,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- The glioma test set downloads: its outlines name no source series, so each is now matched to the post-contrast T1
+  of its own study, and only pre-operative outlines count
+  ([#206](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/206)).
 - In the public demo, one visitor's reused refresh token no longer signs every other visitor out; the token is still
   refused, and real accounts still end every session
   ([#204](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/204)).
