@@ -172,44 +172,16 @@
    "Radiology_hand_drawn_segmentations_v2.csv": "sha256:38f3808f4bc15b3d1fb4ce00f2447e268711ac8d7172c355124c0f647e1dd38b"},
   "urls": ["https://www.cancerimagingarchive.net/wp-content/uploads/Radiology-manual-annotations.xlsx",
    "https://www.cancerimagingarchive.net/wp-content/uploads/Radiology_hand_drawn_segmentations_v2.csv"]},
- {
-  "id": "cyprus-masses",
-  "organ": "breast",
-  "modality": "mammography",
-  "country": "Cyprus",
-  "role": "outside test",
-  "about": "Recent screening mammograms of 100 women: normal, benign, biopsy-confirmed cancer",
-  "mb": 1100,
-  "source": "zenodo",
-  "ref": "11446259",
-  "only": [
-   "Dataset.zip"
-  ],
-  "licence": "CC-BY-4.0",
-  "make": "members",
-  "include": "_recent\\.dcm$",
-  "per_patient": {
-   "other": 2
-  },
-  "shrink": 1280,
-  "cite": "Loizidou K. et al., Breast masses dataset with precisely annotated sequential mammograms. https://doi.org/10.5281/zenodo.11446259"
- },
- {
-  "id": "cmmd",
-  "organ": "breast",
-  "modality": "mammography",
-  "country": "China",
-  "role": "train",
-  "about": "Mammograms of 1,775 women with a diagnosis confirmed by biopsy",
-  "mb": 3500,
-  "source": "tcia",
-  "ref": "CMMD",
-  "page": "https://doi.org/10.7937/tcia.eqde-4b16",
-  "licence": "CC-BY-4.0",
-  "make": "dicom",
-  "shrink": 1280,
+ {"id": "cyprus-masses", "organ": "breast", "modality": "mammography", "country": "Cyprus", "role": "outside test",
+  "about": "Recent screening mammograms of 100 women: normal, benign, biopsy-confirmed cancer", "mb": 1100,
+  "source": "zenodo", "ref": "11446259", "only": ["Dataset.zip"], "licence": "CC-BY-4.0", "make": "members",
+  "include": "_recent\\.dcm$", "per_patient": {"other": 2}, "shrink": 1280,
+  "cite": "Loizidou K. et al., Breast masses dataset with precisely annotated sequential mammograms. https://doi.org/10.5281/zenodo.11446259"},
+ {"id": "cmmd", "organ": "breast", "modality": "mammography", "country": "China", "role": "train",
+  "about": "Mammograms of 1,775 women with a diagnosis confirmed by biopsy", "mb": 22860,
+  "source": "tcia", "ref": "CMMD", "page": "https://doi.org/10.7937/tcia.eqde-4b16", "licence": "CC-BY-4.0",
+  "make": "dicom", "shrink": 1280,
   "table": "https://www.cancerimagingarchive.net/wp-content/uploads/CMMD_clinicaldata_revision.xlsx",
-  "table_sha256": "7242693037bb80738a17ff4dbc8c5624508777ee2cd3aaa958ab1437c091967c",
-  "cite": "Cui C. et al., The Chinese Mammography Database, The Cancer Imaging Archive (2021). https://doi.org/10.7937/tcia.eqde-4b16"
- }
+  "table_sha256": "7242693037bb80738a17ff4dbc8c5624508777ee2cd3aaa958ab1437c091967c", "large": true,
+  "cite": "Cui C. et al., The Chinese Mammography Database, The Cancer Imaging Archive (2021). https://doi.org/10.7937/tcia.eqde-4b16"}
 ]

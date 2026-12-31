@@ -1,6 +1,6 @@
 # Datasets
 
-Every dataset the project was built or tested on: 37 of them, about 18 GB in all. None is stored in the
+Every dataset the project was built or tested on: 37 of them, about 37 GB in all. None is stored in the
 repository; each keeps its own licence. This page is written from
 [`datasets.json`](../ml/earlylight_ml/datasets.json), and a scheduled job asks each host every month whether it still
 serves its set.
@@ -34,7 +34,7 @@ it differs from what the original publisher states.
 | [cdd-cesm](https://www.kaggle.com/datasets/hanaraafatt/cdd-cesm) | Contrast-enhanced mammograms | Egypt | CC-BY-4.0 | 1.5 GB | Training: mammogram | `cdd-cesm` |
 | [cdd-cesm-notes](https://www.cancerimagingarchive.net/collection/cdd-cesm/) | The archive's own labels for CDD-CESM | Egypt | CC-BY-4.0 | 2 MB | Labels for cdd-cesm | `cdd-cesm-notes` |
 | [cyprus-masses](https://zenodo.org/records/11446259) | Recent screening mammograms of 100 women: normal, benign, biopsy-confirmed cancer | Cyprus | CC-BY-4.0 | 1.1 GB | Outside test: mammogram | `cyprus-masses` |
-| [cmmd](https://doi.org/10.7937/tcia.eqde-4b16) | Mammograms of 1,775 women with a diagnosis confirmed by biopsy | China | CC-BY-4.0 | 3.5 GB | Training: mammogram | `cmmd` |
+| [cmmd](https://doi.org/10.7937/tcia.eqde-4b16) | Mammograms of 1,775 women with a diagnosis confirmed by biopsy | China | CC-BY-4.0 | 22.9 GB | Training: mammogram | `cmmd` |
 
 ## Brain
 
