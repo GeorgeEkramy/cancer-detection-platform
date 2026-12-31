@@ -3,6 +3,7 @@ import dicomParser from "dicom-parser";
 import { describe, expect, it } from "vitest";
 import { group, looksDicom, openPicture, preview, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
 import { ascii, dicom, element, jpegDicom, losslessDicom, region } from "./dicom-file";
+import { exampleScans } from "../lib/example-scans";
 
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 
@@ -12,6 +13,25 @@ describe("DICOM folders", () => {
     expect(await readScan(new File(["\x89PNG a screenshot"], "shot.png"))).toMatchObject({ why: "not_dicom" });
     const broken = new File([new Uint8Array([...new Array(128).fill(0), ...ascii("DICM"), 1, 2, 3])], "cut.dcm");
     expect(await readScan(broken)).toMatchObject({ why: "unreadable" });
+  });
+
+  it("has made-up scans to try the page with, whose made-up name can be removed", async () => {
+    const files = exampleScans(() => (x, y) => y === 10 && x < 100); // a line stands in for the written name
+    const rows = group((await Promise.all(files.map(readScan))) as Scan[]);
+    expect(rows.map((row) => [row.date, row.modality, row.files.length, row.burned])).toEqual([
+      ["2026-01-12", "CT", 3, false],
+      ["2026-04-20", "CT", 3, false],
+      ["2026-04-22", "US", 1, true],
+    ]);
+
+    const ultrasound = files.at(-1)!;
+    const { copy, covered } = await withoutDetails(ultrasound, 0.1);
+    expect(covered).toBe(true);
+    const text = new TextDecoder("latin1").decode(await bytes(copy));
+    for (const made of ["Example^Patient", "EXAMPLE-1", "19700101", "Example centre"]) expect(text).not.toContain(made);
+    const line = 10 * 256 * 4; // where the name was
+    expect((await openPicture(ultrasound))?.rgba[line]).toBeGreaterThan(200);
+    expect((await openPicture(copy))?.rgba[line]).toBe(0);
   });
 
   it("marks series that may show a name in the picture itself", async () => {
