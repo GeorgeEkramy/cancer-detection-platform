@@ -19,6 +19,9 @@ All notable changes to EarlyLight are recorded here, in the format of
   called benign, but 24% of benign lumps called malignant, against 7% in Spain
   ([#183](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/183),
   [card](docs/model-card-breast.md#a-second-unseen-country)).
+- `earlylight_ml.confidence --local` measures what re-fitting the thresholds on a site's own cases would give. In
+  Poland it removed the false alarms only by answering "not sure" to half of the cases or more, so the app offers no
+  such option ([#185](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/185)).
 
 ### Fixed
 

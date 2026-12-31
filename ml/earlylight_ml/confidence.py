@@ -13,7 +13,10 @@ add the downloaded pictures to count what the app itself would answer to each on
 
     python -m earlylight_ml.prepare breast --datasets breast-lesions-usg --data data/raw --out data/poland
     python -m earlylight_ml.confidence breast --work data/poland --model artifacts/breast --out docs/results \
-        --name breast-poland --data data/raw --dataset breast-lesions-usg --kinds artifacts/kind
+        --name breast-poland --data data/raw --dataset breast-lesions-usg --kinds artifacts/kind \
+        --local 40 80 120
+
+`--local` asks what a site would get by refitting temperature and thresholds on that many cases of its own.
 """
 
 from __future__ import annotations
@@ -114,7 +117,50 @@ def as_the_app_reads(task: str, data: Path, dataset: str, model: Path, kinds: Pa
     return told
 
 
-def run(task: str, work: Path, model: Path, published: bool = True) -> dict:
+def refitted(labels: np.ndarray, scores: np.ndarray, meta: dict, sizes: list[int], rounds: int = 500) -> dict:
+    """What a site gets by refitting temperature and thresholds on `n` of its own cases, judged on the rest.
+
+    Each size is drawn `rounds` times with the set's class mix, and the released values are judged on the same
+    held-out cases. For each measure: the median, then the 5th and 95th percentile. The model is unchanged.
+    """
+    keys = (
+        "cancers_called_benign",
+        "benign_called_malignant",
+        "unsure",
+        "calibration_error",
+        "accuracy_when_decided",
+    )
+    classes, rng, out = meta["classes"], np.random.default_rng(0), {}
+    by_class = [np.flatnonzero(labels == k) for k in range(len(classes))]
+    for n in sizes:
+        values: dict[str, list] = {"released": [], "refitted": []}
+        for _ in range(rounds):
+            local = np.concatenate(
+                [rng.choice(own, round(n * len(own) / len(labels)), replace=False) for own in by_class]
+            )
+            held = np.setdiff1d(np.arange(len(labels)), local)
+            heat = metrics.temperature(labels[local], scores[local])
+            limits = metrics.thresholds(
+                labels[local],
+                softmax(scores[local] / heat),
+                classes,
+                harmless_first="rest" in meta["thresholds"],
+            )
+            released = (meta["temperature"], meta["thresholds"])
+            for name, (t, q) in (("released", released), ("refitted", (heat, limits))):
+                found = metrics.report(labels[held], softmax(scores[held] / t), classes, q)
+                values[name].append([found[k] for k in keys])
+        out[str(n)] = {
+            name: {
+                k: [float(x) for x in np.percentile(np.array(rows)[:, i], (50, 5, 95))]
+                for i, k in enumerate(keys)
+            }
+            for name, rows in values.items()
+        }
+    return out
+
+
+def run(task: str, work: Path, model: Path, published: bool = True, local: list[int] | None = None) -> dict:
     import onnxruntime as ort
 
     meta = json.loads((model / "meta.json").read_text(encoding="utf-8"))
@@ -145,7 +191,8 @@ def run(task: str, work: Path, model: Path, published: bool = True) -> dict:
                     drawn = np.unpackbits(masks[i], axis=-1)[:, : images.shape[2]] > 0
                     if drawn.any() and rows[i]["outlined"] == "True":
                         overlaps.append(metrics.dice(drawn, found[0] > 0))
-        chances = softmax(np.concatenate(scores) / meta["temperature"])
+        scores = np.concatenate(scores)
+        chances = softmax(scores / meta["temperature"])
         labels = np.array([classes.index(rows[i]["label"]) for i in index])
         groups = np.array([rows[i]["group"] for i in index])
         splits[side] = measure(labels, chances, classes, meta["thresholds"], groups)
@@ -158,6 +205,8 @@ def run(task: str, work: Path, model: Path, published: bool = True) -> dict:
                 print(f"warning: {task} {side} AUC {splits[side]['auc'][0]:.4f}, published {was:.4f}")
         else:  # a set met for the first time has no released figures, so the full report is kept here
             splits[side]["report"] = metrics.report(labels, chances, classes, meta["thresholds"])
+        if local:
+            splits[side]["refitted_locally"] = refitted(labels, scores, meta, local)
     software = {name: metadata.version(name) for name in ("numpy", "onnxruntime", "scikit-learn")}
     return {
         "task": task,
@@ -177,8 +226,9 @@ def main() -> None:
     parser.add_argument("--data", type=Path, help="downloaded sets, to count what the app answers")
     parser.add_argument("--dataset", help="the set to run through the app, with --data")
     parser.add_argument("--kinds", type=Path, help="folder with the kind-of-picture model, with --data")
+    parser.add_argument("--local", type=int, nargs="+", help="numbers of local cases to try refitting on")
     args = parser.parse_args()
-    found = run(args.task, args.work, args.model, published=not args.name)
+    found = run(args.task, args.work, args.model, published=not args.name, local=args.local)
     if args.data:
         found["app"] = as_the_app_reads(args.task, args.data, args.dataset, args.model, args.kinds)
         print(args.task, "app", json.dumps(found["app"]["all"]), flush=True)
