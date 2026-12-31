@@ -6,6 +6,11 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- `/metrics` counts what each check answers, refusals included, and times each check, so a change in the pictures
+  being sent can be seen ([#179](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/179)).
+
 ### Fixed
 
 - The dataset link check asks a busy host again, so one brief server error no longer fails the monthly run.

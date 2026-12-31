@@ -114,7 +114,7 @@ Guideline for trustworthy AI in healthcare (Lekadir et al., *BMJ*, 2025,
 | Universality 4: local clinical validity | Missing | Stage 1 above |
 | Traceability 1: risk management | Partly | [Risk register](risk-register.md); no ISO 14971 process |
 | Traceability 2: documentation | Partly | Model cards and these documents |
-| Traceability 3: continuous quality control | Missing | No monitoring of answers in use |
+| Traceability 3: continuous quality control | Partly | Answers and refusals counted per check ([watching the models](architecture.md#watching-the-models)); no alert rules, no outcomes from real use |
 | Traceability 4: periodic audit and update | Missing | |
 | Traceability 5: AI logging | Partly | A kept case records the model file and the signed answer; nothing else is logged |
 | Traceability 6: AI governance | Missing | |
