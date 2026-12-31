@@ -14,15 +14,41 @@ import urllib.error
 import urllib.request
 import zipfile
 import zlib
+from collections.abc import Iterator
 
 BROKEN = (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError)
 AGENT = {"User-Agent": "earlylight-fetch"}
 PIECE = 8 << 20  # bytes asked for at once
+# A connection slower than this for this long is dropped and taken up again: a new one is usually quick. The
+# figures allow several connections to share a slow link.
+SLOWEST, PATIENCE = 20_000, 60  # bytes a second, seconds
 
 
 def _open(url: str, headers: dict, timeout: int = 300):
     request = urllib.request.Request(url, headers=AGENT | headers)  # noqa: S310 - registry hosts
     return urllib.request.urlopen(request, timeout=timeout)  # noqa: S310  # nosec B310
+
+
+class Pace:
+    """Raises TimeoutError, which the callers retry, once a connection has crawled for PATIENCE seconds."""
+
+    def __init__(self) -> None:
+        self.since, self.got = time.monotonic(), 0
+
+    def add(self, count: int) -> None:
+        self.got += count
+        if (spent := time.monotonic() - self.since) > PATIENCE:
+            if self.got < SLOWEST * spent:
+                raise TimeoutError("the connection slowed to a crawl")
+            self.since, self.got = time.monotonic(), 0
+
+
+def steadily(response) -> Iterator[bytes]:
+    """A response's body as it arrives, unless it arrives too slowly."""
+    pace = Pace()
+    while chunk := response.read1(1 << 16):  # read1: what has arrived, without waiting for more
+        yield chunk
+        pace.add(len(chunk))
 
 
 def span(url: str, start: int, end: int, tries: int = 12) -> tuple[bytes, int]:
@@ -33,7 +59,7 @@ def span(url: str, start: int, end: int, tries: int = 12) -> tuple[bytes, int]:
                 if response.status != 206:
                     raise OSError(f"the host sends the whole file, not a part: {url}")
                 size = int(response.headers["Content-Range"].rsplit("/", 1)[1])
-                body = response.read()
+                body = b"".join(steadily(response))
             if len(body) == min(end, size - 1) - start + 1:
                 return body, size
         except urllib.error.HTTPError as error:
@@ -124,7 +150,9 @@ class ResumingStream(io.RawIOBase):
                     if self.pos and self.response.status != 206:
                         raise OSError(f"the host cannot take up a download: {self.url}")
                     self.size = self.size or self.pos + int(self.response.headers.get("Content-Length") or 0)
-                got = self.response.read(len(buffer))
+                    self.pace = Pace()
+                got = self.response.read1(len(buffer))
+                self.pace.add(len(got))
                 if not got and self.pos < self.size:  # the connection closed early
                     raise ConnectionError("closed early")
                 buffer[: len(got)] = got

@@ -57,3 +57,18 @@ def test_a_stream_is_taken_up_where_the_connection_broke(monkeypatch):
     monkeypatch.setattr(remote.time, "sleep", lambda _: None)
     assert io.BufferedReader(remote.ResumingStream("u"), 16).read() == body
     assert asked[0] == 0 and asked == sorted(asked) and len(asked) > 2
+
+
+def test_a_connection_that_crawls_is_given_up(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(remote.time, "monotonic", lambda: clock[0])
+    pace = remote.Pace()
+    clock[0] = 50
+    pace.add(1)  # not yet long enough to judge
+    clock[0] = 61
+    with pytest.raises(TimeoutError):
+        pace.add(1)
+    pace = remote.Pace()
+    for _ in range(5):  # steady at the floor or above: kept
+        clock[0] += 61
+        pace.add(61 * remote.SLOWEST)

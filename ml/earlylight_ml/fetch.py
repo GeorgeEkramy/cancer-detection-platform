@@ -25,6 +25,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from earlylight_ml import remote
+
 REGISTRY = Path(__file__).with_name("datasets.json")
 ALLOWED = (
     "CC0-1.0",
@@ -318,7 +320,7 @@ def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path
             with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # nosec B310
                 length = int(response.headers.get("Content-Length") or 0)
                 with part.open("ab" if response.status == 206 else "wb") as out:
-                    while chunk := response.read(1 << 20):
+                    for chunk in remote.steadily(response):
                         out.write(chunk)
                     short = length and out.tell() < length + (start if response.status == 206 else 0)
             if not short:
