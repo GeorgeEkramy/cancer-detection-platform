@@ -279,7 +279,8 @@ def fit(
             total += float(loss.detach())
             if step % 20 == 0:
                 cool_down()
-        scores, overlap = predict(model, images, masks, val, device, asked)
+        # no gradients to keep, so twice the training batch fits; more runs out of memory on large pictures
+        scores, overlap = predict(model, images, masks, val, device, asked, size=2 * hp["batch"])
         chances = metrics.softmax(scores)
         # one class against the rest, averaged; with two classes this is the ordinary AUC
         auc = float(np.mean([roc_auc_score(labels[val] == k, p) for k, p in enumerate(chances.T)]))
