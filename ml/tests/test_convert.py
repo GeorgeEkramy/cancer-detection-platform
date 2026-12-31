@@ -47,6 +47,35 @@ def test_a_fixed_sample_is_taken_from_each_patient(served, tmp_path):
     assert len(list(tmp_path.rglob("*.jpg"))) == len(kept)
 
 
+def test_only_the_wanted_members_are_taken_and_dicom_is_shown(served, tmp_path):
+    pydicom = pytest.importorskip("pydicom")
+    frame = pydicom.Dataset()
+    frame.file_meta = pydicom.dataset.FileMetaDataset()
+    frame.file_meta.TransferSyntaxUID = pydicom.uid.ExplicitVRLittleEndian
+    frame.file_meta.MediaStorageSOPClassUID = pydicom.uid.SecondaryCaptureImageStorage
+    frame.file_meta.MediaStorageSOPInstanceUID = pydicom.uid.generate_uid()
+    frame.Rows, frame.Columns, frame.SamplesPerPixel = 30, 20, 1
+    frame.PhotometricInterpretation, frame.PixelRepresentation = "MONOCHROME2", 0
+    frame.BitsAllocated, frame.BitsStored, frame.HighBit = 8, 8, 7
+    frame.PixelData = bytes(range(0, 200, 10)) * 30  # dark to light across
+    written = io.BytesIO()
+    pydicom.dcmwrite(written, frame, enforce_file_format=True)
+    served["d.zip"] = zipped(
+        **{
+            "D__Malignant_cases__1__CC_recent.DCM": written.getvalue(),
+            "D__Malignant_cases__1__CC_prior.DCM": b"not read",
+            "D__Malignant_cases__1__CC_recent_GT.jpg": b"not read",
+        }
+    )
+    entry = {"id": "x", "per_patient": {"other": 9}, "include": r"_recent\.dcm$"}
+    convert.members(entry, tmp_path, [fetch.File("d.zip", "d.zip")])
+    [kept] = tmp_path.rglob("*.jpg")
+    assert kept.relative_to(tmp_path).as_posix() == "pictures/malignant_cases/1/D-CC_recent.jpg"
+    shown = np.asarray(Image.open(kept), dtype=int)
+    assert shown.shape == (30, 20)
+    assert shown[:, 0].mean() < 10 and shown[:, -1].mean() > 245  # over its whole range, as the app shows it
+
+
 def test_pituitary_scans_become_slices(served, tmp_path):
     nib = pytest.importorskip("nibabel")
 
