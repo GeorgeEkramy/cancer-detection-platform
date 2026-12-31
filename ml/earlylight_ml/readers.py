@@ -116,9 +116,24 @@ def ndb_ufes(archive: Folder) -> Iterator[Sample]:
         )
 
 
+def orchid(archive: Folder) -> Iterator[Sample]:
+    """Fields of mouth lining from India, pictures/{class}/{patient sample}/. Normal lining and submucous
+    fibrosis are not carcinoma; the three grades of squamous cell carcinoma are. The publisher's own splits
+    put the same patient on both sides, so they are not used."""
+    for name in sorted(archive.namelist()):
+        parts = name.split("/")
+        if len(parts) == 4 and parts[0] == "pictures":
+            yield Sample(
+                patient=f"orchid:{parts[2]}",
+                label="carcinoma" if parts[1].endswith("oscc") else "no_carcinoma",
+                image=name,
+                extra={"diagnosis": parts[1]},
+            )
+
+
 def oral_histology(archive: Folder) -> Iterator[Sample]:
-    """Mouth slide fields at 100x and 400x, normal or carcinoma by folder. No patients are numbered, so
-    the mouth task only learns from this set."""
+    """Mouth slide fields at 100x and 400x, normal or carcinoma by folder. No patients are numbered, so the
+    mouth task only tests on this set."""
     for name in sorted(n for n in archive.namelist() if n.lower().endswith(".jpg")):
         folder = name.split("/")[-2]
         yield Sample(
@@ -129,14 +144,15 @@ def oral_histology(archive: Folder) -> Iterator[Sample]:
 
 
 def sinaiu_omp(archive: Folder) -> Iterator[Sample]:
-    """Mouth slide photos from Egypt, one folder a diagnosis. Benign tumours are their own label: they are
-    neither normal lining nor carcinoma, so they are counted apart."""
+    """Mouth slide photos from Egypt, one folder a diagnosis. Benign tumours are neither normal lining nor
+    carcinoma, and most of the "Normal" folder is not mouth lining at all: both are labelled apart, so that
+    only its carcinomas are counted."""
     for name in sorted(archive.namelist()):
         folder = name.split("/")[-2] if "/" in name else ""
         if not folder.startswith("Class_"):
             continue
         written = folder.split(" ", 1)[1]
-        label = "no_carcinoma" if written == "Normal" else "benign_tumour"
+        label = "other_tissue" if written == "Normal" else "benign_tumour"
         yield Sample(
             patient=f"sinaiu-omp:{name}",
             label="carcinoma" if "Carcinoma" in written else label,
@@ -422,6 +438,7 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "bus-uclm": bus_uclm,
     "breast-lesions-usg": breast_lesions_usg,
     "ndb-ufes": ndb_ufes,
+    "orchid": orchid,
     "oral-histology": oral_histology,
     "sinaiu-omp": sinaiu_omp,
     "brisc": brisc,

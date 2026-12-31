@@ -52,8 +52,7 @@
   "train": {"epochs": 16, "batch": 12, "lr": 0.0002, "patience": 5, "members": 3, "turn": 360}
  },
  "mouth": {
-  "datasets": ["ndb-ufes", "oral-histology", "sinaiu-omp"],
-  "learn_only": ["oral-histology"],
+  "datasets": ["ndb-ufes", "orchid", "oral-histology", "sinaiu-omp"],
   "classes": ["no_carcinoma", "carcinoma"],
   "colour": true,
   "size": 320,
