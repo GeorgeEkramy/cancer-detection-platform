@@ -46,6 +46,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- A dataset download that slows to a crawl is dropped and taken up again where it stopped; before, a connection
+  trickling a few kilobytes a second could hold `earlylight_ml.fetch` for hours
+  ([#202](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/202)).
 - The dataset link check asks a busy host again, so one brief server error no longer fails the monthly run.
 
 ## [1.3.0] - 2026-12-29
