@@ -188,16 +188,36 @@ def glioma(entry: dict, folder: Path, files: list) -> None:
         if r["Histopathology"] in entry["histology"]
     }
     series = fetch._json(f"{fetch.TCIA}/getSeries?Collection={entry['ref']}")
+    # Some patients were also outlined during surgery; the check is for the scan a diagnosis is made from.
+    before = {
+        s["StudyInstanceUID"]
+        for s in fetch._json(f"{fetch.TCIA}/getPatientStudy?Collection={entry['ref']}")
+        if s.get("StudyDescription") == "Preop"
+    }
+    # An outline names no source series: it was drawn on the post-contrast T1 of its own study.
+    scan = {
+        (s["PatientID"], s["StudyInstanceUID"]): s["SeriesInstanceUID"]
+        for s in series
+        if s.get("SeriesDescription") == "3D_AX_T1_postcontrast"
+    }
     outlines = {
-        s["PatientID"]: s["SeriesInstanceUID"]
+        s["PatientID"]: s
         for s in series
         if s.get("SeriesDescription") == "tumor seg - MR ref: 3D_AX_T1_postcontrast"
+        and s["StudyInstanceUID"] in before
     }
     for patient in sorted(kinds & set(outlines)):
         if _done(folder, patient):
             continue
-        [seg] = _series(outlines[patient], folder)
-        frames = _series(seg.ReferencedSeriesSequence[0].SeriesInstanceUID, folder)
+        outline = outlines[patient]
+        if not (source := scan.get((patient, outline["StudyInstanceUID"]))):
+            print(f"  {folder.name}: {patient} left out: no post-contrast T1 in that study", flush=True)
+            continue
+        [seg] = _series(outline["SeriesInstanceUID"], folder)
+        frames = _series(source, folder)
+        if frames[0].FrameOfReferenceUID != seg.FrameOfReferenceUID:
+            print(f"  {folder.name}: {patient} left out: outline and scan are not aligned", flush=True)
+            continue
         volume, affine = scans.dicom_grid(frames)
         mask, mask_affine = scans.outline_grid(seg)
         mask = scans.onto(mask, mask_affine, volume.shape, affine)

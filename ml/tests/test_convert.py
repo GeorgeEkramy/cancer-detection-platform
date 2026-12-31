@@ -1,6 +1,7 @@
 import gzip
 import io
 import zipfile
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -85,6 +86,49 @@ def test_each_dicom_series_becomes_its_patients_pictures(tmp_path, monkeypatch):
     assert [p.name for p in pictures] == ["L-1_2_3-0.jpg", "L-1_2_3-1.jpg"]
     assert Image.open(pictures[0]).size == (5, 10)
     assert (tmp_path / "done" / "1_2_3").exists()
+
+
+def test_a_glioma_outline_meets_the_scan_of_its_own_study(tmp_path, monkeypatch, capsys):
+    """ReMIND's outline files name no source series, and some patients were also outlined during surgery."""
+    outline = "tumor seg - MR ref: 3D_AX_T1_postcontrast"
+
+    def series(patient, study, uid, description="3D_AX_T1_postcontrast"):
+        return {
+            "PatientID": f"ReMIND-{patient:03d}",
+            "StudyInstanceUID": study,
+            "SeriesInstanceUID": uid,
+            "SeriesDescription": description,
+        }
+
+    listed = [
+        series(1, "during", "t1-during"),
+        series(1, "before", "t1-before"),
+        series(1, "before", "seg-before", outline),
+        series(1, "during", "seg-during", outline),
+        series(2, "other", "seg-without-scan", outline),
+    ]
+    studies = [
+        {"StudyInstanceUID": uid, "StudyDescription": kind}
+        for uid, kind in (("before", "Preop"), ("during", "Intraop"), ("other", "Preop"))
+    ]
+    asked, written = [], []
+    monkeypatch.setattr(
+        convert, "_table", lambda *_: [{"Case Number": n, "Histopathology": "Glioblastoma"} for n in (1, 2)]
+    )
+    monkeypatch.setattr(fetch, "_json", lambda url: studies if "getPatientStudy" in url else listed)
+    one = SimpleNamespace(FrameOfReferenceUID="same")
+    monkeypatch.setattr(convert, "_series", lambda uid, folder: asked.append(uid) or [one])
+    # The geometry is tested with the other scans; here only which files are asked for matters.
+    monkeypatch.setattr(convert.scans, "dicom_grid", lambda frames: (np.zeros(1), None))
+    monkeypatch.setattr(convert.scans, "outline_grid", lambda seg: (None, None))
+    monkeypatch.setattr(convert.scans, "onto", lambda *_: None)
+    monkeypatch.setattr(convert.scans, "axial", lambda *_: (None, None))
+    monkeypatch.setattr(convert, "_write", lambda folder, patient, *_: written.append(patient))
+
+    convert.glioma({"ref": "ReMIND", "histology": ["Glioblastoma"]}, tmp_path, [])
+
+    assert asked == ["seg-before", "t1-before"] and written == ["ReMIND-001"]
+    assert "ReMIND-002 left out" in capsys.readouterr().out
 
 
 def test_a_name_from_a_file_cannot_leave_the_folder():
