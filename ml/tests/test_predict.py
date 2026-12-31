@@ -37,6 +37,17 @@ def test_answer_is_in_the_pictures_own_pixels():
     assert result["lesion"]["short"] < result["lesion"]["long"]
 
 
+def test_a_mammogram_is_read_at_the_breast_and_drawn_back_onto_the_film():
+    film = Image.new("L", (640, 320))
+    film.paste(120, (400, 60, 600, 260))  # the breast; the rest is bare film
+    result = Model(META | {"crop_to_scan": True}, Fake()).answer(film)
+    assert result["outline"].size == result["heat"].size == (640, 320)
+    assert all(390 <= x <= 610 and 50 <= y <= 270 for x, y in result["lesion"]["ends"])
+    assert np.asarray(result["outline"])[:, :380].max() == 0
+    whole = Model(META, Fake()).answer(film)  # without the setting, the whole film is read
+    assert np.asarray(whole["outline"])[:, :380].max() == 255
+
+
 def test_the_scan_is_found_on_a_screen_and_an_ordinary_picture_is_left_alone():
     screen = Image.new("L", (800, 500))
     screen.paste(120, (100, 50, 500, 450))

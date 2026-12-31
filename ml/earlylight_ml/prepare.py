@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold
 
-from earlylight_ml.picture import erase_marks, letterbox
+from earlylight_ml.picture import erase_marks, letterbox, scan_box
 from earlylight_ml.readers import READERS, Sample, open_set
 
 HERE = Path(__file__).parent
@@ -177,6 +177,10 @@ def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None)
                 if sample.crop:
                     left, top = (image.width - sample.crop) // 2, (image.height - sample.crop) // 2
                     image = image.crop((left, top, left + sample.crop, top + sample.crop))
+                full = image.size
+                # the part a check looks at, cut from the picture the same way the app cuts an upload
+                box = (config.get("crop_to_scan") and scan_box(image)) or (0, 0, *full)
+                image = image.crop(box)
                 seen = {}
                 if config.get("erase_marks"):
                     image, count = erase_marks(image)
@@ -188,7 +192,7 @@ def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None)
                 shape = pixels.shape
                 with part.open("ab") as handle:
                     handle.write(pixels.tobytes())
-                drawn = letterbox(outline(archive, sample, image.size), size, Image.Resampling.NEAREST)
+                drawn = letterbox(outline(archive, sample, full).crop(box), size, Image.Resampling.NEAREST)
                 masks.append(np.packbits(np.asarray(drawn) > 127, axis=-1))  # one bit a pixel
                 table.append(
                     {

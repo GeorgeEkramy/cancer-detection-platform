@@ -455,6 +455,7 @@ def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
         # false in tasks.json where the training outlines are only boxes: they guide learning, not shown
         "outlines": config.get("outlines", any(r["outlined"] == "True" for r in rows)),
         **({"erase_marks": True} if config.get("erase_marks") else {}),
+        **({"crop_to_scan": True} if config.get("crop_to_scan") else {}),
         **({"answers": config["answers"]} if asked else {}),
         "members": count,
         "temperature": result["temperature"],
