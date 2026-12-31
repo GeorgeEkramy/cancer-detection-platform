@@ -101,6 +101,27 @@ Where the false alarms are, by the BI-RADS grade the Polish radiologists gave:
 mostly wrong where the radiologists were suspicious too. This set cannot say anything about cancers missed among
 BI-RADS 3 lesions, because it has none.
 
+### Can a site fix this with its own cases?
+
+Only partly. The temperature and thresholds were re-fitted on random samples of the Polish cases and judged on the
+rest, 500 times each (the median is shown, then the 5th to 95th percentile):
+
+| Local cases used | Benign called malignant | Cancers called benign | Answered "not sure" |
+|---|---|---|---|
+| None (as released) | 24% | 2% | 28% |
+| 40 | 3% (0 to 12) | 0% (0 to 0) | 85% (70 to 97) |
+| 80 | 3% (0 to 11) | 2% (0 to 10) | 58% (41 to 79) |
+| 120 | 4% (0 to 10) | 4% (0 to 14) | 51% (39 to 69) |
+
+The false alarms go away because the check stops answering: with 120 local cases it says "not sure" to half of them,
+and with few cases the share of cancers it calls benign can be anywhere up to 14%. New thresholds cannot make a model
+separate better than it does at that place (AUC 0.867), so the app offers no such option. More local cases than this,
+or training on some of them, might do better; neither was measured. `--local 40 80 120` in
+`earlylight_ml.confidence` reproduces the table ([figures](results/breast-poland.json),
+[#185](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/185)).
+
+### What the app would answer
+
 Read through the app's own steps, which also refuse some pictures, 2 of the 256 were turned away as not a breast
 ultrasound (one of them a cancer). The 4 pictures of normal breasts were answered "not sure" (2) or benign (2).
 
