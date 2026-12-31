@@ -265,3 +265,22 @@ def test_the_polish_breast_set_takes_its_answers_from_the_spreadsheet_and_can_be
     assert (first.extra["age"], first.extra["tissue"]) == ("60 and over", "fat")
     assert (second.extra["age"], second.extra["tissue"]) == ("not recorded", "lactating")
     assert split(["malignant", "normal"], np.array([0, 1]), np.array([True, True])) == ["outside", "outside"]
+
+
+def test_a_set_with_no_patient_numbers_is_learnt_from_and_never_tested_on():
+    labels = ["no_carcinoma", "carcinoma"] * 40
+    groups = np.arange(80)
+    groups[70] = 0  # one picture of the set without numbers is a copy of a numbered one
+    only = np.arange(80) >= 60
+    sides = np.array(split(labels, groups, np.zeros(80, dtype=bool), learn_only=only))
+    assert set(sides[only]) <= {"train", "leaked"} and {"val", "test"} <= set(sides[~only])
+    assert (sides[70] == "leaked") == (sides[0] in ("val", "test"))
+
+
+def test_mouth_slides_are_carcinoma_or_not_and_benign_tumours_are_counted_apart(tmp_path):
+    for folder in ("Class_0 Normal", "Class_1 Oral Squamous Cell Carcinoma", "Class_4 Pleomorphic Adenoma"):
+        (tmp_path / folder).mkdir()
+        picture(2).save(tmp_path / folder / "img001.jpg")
+    with Folder(tmp_path) as archive:
+        labels = [sample.label for sample in READERS["sinaiu-omp"](archive)]
+    assert labels == ["no_carcinoma", "carcinoma", "benign_tumour"]
