@@ -591,6 +591,8 @@
  "One-page brief": "Sintesi di una pagina",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "Letto dai documenti qui sopra con regole fisse. Controlla ogni voce sul referto prima di farvi affidamento.",
  "Show the words each was read from": "Mostra le parole da cui è stata letta ogni voce",
+ "Checked against the report": "Controllato sul referto",
+ "Values without a check mark were read by rules and not checked against the report.": "I valori senza spunta sono stati letti da regole e non controllati sul referto.",
  "Timeline": "Cronologia",
  "Out of range at the latest visit": "Fuori intervallo all'ultima visita",
  "Print the brief": "Stampa la sintesi",

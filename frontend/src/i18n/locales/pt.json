@@ -591,6 +591,8 @@
  "One-page brief": "Resumo de uma página",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "Lido dos documentos acima por regras fixas. Confirme cada dado no relatório antes de confiar nele.",
  "Show the words each was read from": "Mostrar de que palavras veio cada dado",
+ "Checked against the report": "Conferido no laudo",
+ "Values without a check mark were read by rules and not checked against the report.": "Os valores sem marca foram lidos por regras e não foram conferidos no laudo.",
  "Timeline": "Cronologia",
  "Out of range at the latest visit": "Fora do intervalo na última consulta",
  "Print the brief": "Imprimir o resumo",

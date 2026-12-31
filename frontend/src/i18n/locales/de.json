@@ -591,6 +591,8 @@
  "One-page brief": "Kurzbericht auf einer Seite",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "Nach festen Regeln aus den obigen Unterlagen gelesen. Prüfen Sie jede Angabe am Befund, bevor Sie sich darauf verlassen.",
  "Show the words each was read from": "Textstellen anzeigen",
+ "Checked against the report": "Am Befund geprüft",
+ "Values without a check mark were read by rules and not checked against the report.": "Werte ohne Häkchen wurden durch Regeln gelesen und nicht am Befund geprüft.",
  "Timeline": "Zeitverlauf",
  "Out of range at the latest visit": "Auffällige Werte beim letzten Besuch",
  "Print the brief": "Kurzbericht drucken",

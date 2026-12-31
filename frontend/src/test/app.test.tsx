@@ -227,6 +227,12 @@ describe("the one-page brief", () => {
     expect(page.getByRole("link", { name: "Find recruiting trials on ClinicalTrials.gov" }).getAttribute("href")).toContain("https://clinicaltrials.gov/search?cond=Lung+cancer&term=PD-L1");
     expect(page.getAllByText("Drug treatment").length).toBeGreaterThan(1);
     expect(page.getByText("Dose change")).toBeInTheDocument();
+    // A value a person has checked is marked, and the mark is what paper shows.
+    const stage = page.getByRole("checkbox", { name: /^Checked against the report\s*: Stage$/ });
+    expect(page.queryByText("✓ Checked against the report")).not.toBeInTheDocument();
+    await userEvent.setup().click(stage);
+    expect(stage).toBeChecked();
+    expect(page.getByText("✓ Checked against the report")).toBeInTheDocument();
     expect(await problems()).toEqual([]);
   });
 });

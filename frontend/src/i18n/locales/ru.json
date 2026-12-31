@@ -591,6 +591,8 @@
  "One-page brief": "Сводка на одной странице",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "Извлечено из документов выше по фиксированным правилам. Прежде чем полагаться, сверьте каждый пункт с заключением.",
  "Show the words each was read from": "Показать, откуда взято каждое значение",
+ "Checked against the report": "Проверено по заключению",
+ "Values without a check mark were read by rules and not checked against the report.": "Значения без отметки прочитаны по правилам и не проверялись по заключению.",
  "Timeline": "Хронология",
  "Out of range at the latest visit": "Вне нормы на последнем приёме",
  "Print the brief": "Распечатать сводку",

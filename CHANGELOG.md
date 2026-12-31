@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The one-page brief lets the doctor mark each value **checked against the report**; a mark belongs to the words
+  the value was read from, and paper shows which values were checked
+  ([#217](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/217)).
 - The patient file records **non-target disease** at each follow-up (gone, still there, clearly worse), so RECIST 1.1
   is judged on all of it, and the printed brief says which visits had new or worse disease
   ([#213](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/213)).
