@@ -6,6 +6,7 @@ torch = pytest.importorskip(
 )  # the training libraries are not installed where only the data is checked
 pytest.importorskip("torchvision")
 
+from earlylight_ml import train  # noqa: E402
 from earlylight_ml.model import Net  # noqa: E402
 from earlylight_ml.train import augment, fit, load, losses  # noqa: E402
 
@@ -88,3 +89,26 @@ def test_a_set_without_outlines_takes_no_memory_for_them(tmp_path):
     masks = load("breast", tmp_path)[3]
 
     assert masks.shape == (3, 1, 64, 64) and masks.strides[0] == 0 and not masks[[0, 2]].any()
+
+
+def test_frozen_norm_keeps_its_statistics_while_the_weights_learn(tmp_path, monkeypatch):
+    (tmp_path / "breast").mkdir()
+    pictures = np.random.default_rng(0).integers(0, 255, (6, 64, 64), dtype=np.uint8)
+    np.save(tmp_path / "breast" / "images.npy", pictures)
+    rows = [f"{'benign' if i % 2 else 'malignant'},False,{'train' if i < 4 else 'val'}" for i in range(6)]
+    (tmp_path / "breast" / "table.csv").write_text("\n".join(["label,outlined,side", *rows]), "utf-8")
+    plain = train.load
+
+    def large(task, work):
+        config, *rest = plain(task, work)
+        config["train"] = {**config["train"], "batch": 2, "freeze_norm": True, "accumulate": 2}
+        return (config, *rest)
+
+    monkeypatch.setattr(train, "load", large)
+    # three epochs: in a two-step run the schedule has decayed to nothing by the first weight update
+    fit("breast", tmp_path, tmp_path / "out", epochs=3, pretrained=False)
+
+    state = torch.load(next((tmp_path / "out").rglob("last.pt")), weights_only=True)["model"]
+    assert not state["encoder.0.1.running_mean"].any()  # as it started: not re-estimated
+    torch.manual_seed(0)  # the weights the run started from
+    assert not torch.equal(state["head.weight"], Net(2, pretrained=False).head.weight)

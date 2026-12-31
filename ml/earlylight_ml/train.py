@@ -242,6 +242,9 @@ def fit(
         if waited >= hp["patience"]:
             break
         model.train()
+        if hp.get("freeze_norm"):  # a few large pictures a step say too little to re-estimate these from
+            model.encoder.apply(lambda m: m.eval() if isinstance(m, torch.nn.BatchNorm2d) else None)
+        accumulate = hp.get("accumulate", 1)  # steps whose gradients add up before the weights move
         order = np.random.default_rng(1000 * seed + epoch).permutation(train)
         total = 0.0
         for step in range(steps):
@@ -263,10 +266,11 @@ def fit(
             )
             parts = (classify, draw) if drawing else (classify,)
             loss = sum(torch.exp(-s) * part + s for s, part in zip(balance, parts, strict=False))
-            optimiser.zero_grad(set_to_none=True)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
-            optimiser.step()
+            (loss / accumulate).backward()
+            if (step + 1) % accumulate == 0 or step + 1 == steps:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+                optimiser.step()
+                optimiser.zero_grad(set_to_none=True)
             schedule.step()
             total += float(loss.detach())
             if step % 20 == 0:
