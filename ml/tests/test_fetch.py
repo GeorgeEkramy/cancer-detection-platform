@@ -2,6 +2,7 @@ import hashlib
 import http.client
 import io
 import json
+import urllib.error
 from pathlib import Path
 
 import numpy as np
@@ -75,6 +76,30 @@ def test_a_connection_that_drops_is_picked_up_where_it_stopped(tmp_path, monkeyp
     monkeypatch.setattr(fetch.urllib.request, "urlopen", urlopen)
     saved = download(File("data.bin", "https://example.invalid/data.bin"), tmp_path / "set")
     assert saved.read_bytes() == b"halfrest" and asked == [None, "bytes=4-"]
+
+
+def test_a_host_that_is_briefly_busy_is_asked_again(monkeypatch):
+    answers = [
+        urllib.error.HTTPError("https://example.invalid/x", 503, "busy", {}, None),
+        http.client.RemoteDisconnected("gone"),
+        io.BytesIO(b"x"),
+    ]
+
+    def urlopen(request, timeout):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(fetch.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", urlopen)
+    fetch._first_byte("https://example.invalid/x")
+    assert not answers
+    refused = urllib.error.HTTPError("https://example.invalid/x", 404, "gone", {}, None)
+    answers = [refused, io.BytesIO(b"x")]
+    with pytest.raises(urllib.error.HTTPError):  # a refusal is not asked about again
+        fetch._first_byte("https://example.invalid/x")
+    assert len(answers) == 1
 
 
 def test_a_publisher_that_does_not_answer_is_replaced_by_the_checked_copy(tmp_path, monkeypatch):

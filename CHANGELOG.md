@@ -6,6 +6,10 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Fixed
+
+- The dataset link check asks a busy host again, so one brief server error no longer fails the monthly run.
+
 ## [1.3.0] - 2026-12-29
 
 Uploads are guarded better, and every dataset can be fetched again by anyone.

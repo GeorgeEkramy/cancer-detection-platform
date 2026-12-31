@@ -54,18 +54,24 @@ def licence_code(label: str) -> str:
     return next((f"CC-BY-{v}" for v in ("4.0", "3.0") if f"cc by {v}" in text), label)
 
 
-def _json(url: str):
-    request = urllib.request.Request(  # noqa: S310 - fixed https hosts
-        url, headers={"Accept": "application/json", "User-Agent": "earlylight-fetch"}
-    )
-    for attempt in range(1, 6):
+def _ask(url: str, headers: dict, read, tries: int = 5):
+    """One request to a host, made again where the failure is the host's and usually brief."""
+    for attempt in range(1, tries + 1):
         try:
+            request = urllib.request.Request(url, headers={"User-Agent": "earlylight-fetch", **headers})  # noqa: S310
             with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # nosec B310
-                return json.load(response)
+                return read(response)
         except urllib.error.HTTPError as error:
-            if error.code < 500 or attempt == 5:
+            if (error.code < 500 and error.code != 429) or attempt == tries:
+                raise  # a refusal: asking again will not change it
+        except BROKEN:
+            if attempt == tries:
                 raise
-            time.sleep(5 * attempt)  # the host's fault and usually brief
+        time.sleep(5 * attempt)
+
+
+def _json(url: str):
+    return _ask(url, {"Accept": "application/json"}, json.load)
 
 
 # Each host answers with: its licence label, who to credit, and the files.
@@ -352,11 +358,8 @@ def look(entry: dict) -> tuple[dict, list[File]]:
     return credit, files
 
 
-def _first_byte(url: str) -> None:
-    headers = {"Range": "bytes=0-0", "User-Agent": "earlylight-fetch"}
-    request = urllib.request.Request(url, headers=headers)  # noqa: S310 - registry hosts
-    with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # nosec B310
-        response.read(1)
+def _first_byte(url: str, tries: int = 5) -> None:
+    _ask(url, {"Range": "bytes=0-0"}, lambda response: response.read(1), tries)
 
 
 def check(entry: dict) -> str:
@@ -369,7 +372,7 @@ def check(entry: dict) -> str:
         url = f"https://huggingface.co/datasets/{entry['ref']}/resolve/{entry['revision']}/data/"
         url += f"{Path(files[0].path).stem}.parquet"
     try:
-        _first_byte(url)
+        _first_byte(url, tries=2 if files[0].mirror else 5)  # where there is a copy, do not wait long
     except BROKEN:
         if not files[0].mirror:
             raise
