@@ -12,6 +12,18 @@
  {"id": "bus-uclm", "organ": "breast", "modality": "ultrasound", "country": "Spain", "role": "outside test",
   "about": "Breast ultrasound with outlines", "mb": 338,
   "source": "mendeley", "ref": "7fvgj4jsp7", "version": 3, "licence": "CC-BY-4.0"},
+ {"id": "breast-lesions-usg", "organ": "breast", "modality": "ultrasound", "country": "Poland", "role": "outside test",
+  "about": "Breast ultrasound with outlines, BI-RADS grades and biopsy or follow-up", "mb": 67,
+  "source": "direct", "licence": "CC-BY-4.0",
+  "page": "https://www.cancerimagingarchive.net/collection/breast-lesions-usg/",
+  "mirror": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/data-3/",
+  "cite": "Pawłowska A et al. Curated benchmark dataset for ultrasound based breast lesion analysis. Scientific Data 11, 148 (2024). https://doi.org/10.1038/s41597-024-02984-z. Data: https://doi.org/10.7937/9WKK-Q141",
+  "urls": [
+   "https://www.cancerimagingarchive.net/wp-content/uploads/BrEaST-Lesions_USG-images_and_masks-Dec-15-2023.zip",
+   "https://www.cancerimagingarchive.net/wp-content/uploads/BrEaST-Lesions-USG-clinical-data-Dec-15-2023.xlsx"],
+  "checksums": {
+   "BrEaST-Lesions_USG-images_and_masks-Dec-15-2023.zip": "sha256:c32e49cdfa54042e065582d0cb35978b5fc5e5b5e461b33bf773fb50cfdad355",
+   "BrEaST-Lesions-USG-clinical-data-Dec-15-2023.xlsx": "sha256:89a8874496a6f1f93960390b963f7369b90f7e72ee08a738f2d17e37f5eff8bf"}},
 
  {"id": "brisc", "organ": "brain", "modality": "mri", "country": "several", "role": "train",
   "about": "Brain MRI slices with tumour outlines", "mb": 262,

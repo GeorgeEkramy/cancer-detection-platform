@@ -14,19 +14,26 @@ import numpy as np
 from PIL import Image
 
 from earlylight_ml.prepare import SAME, copied, fingerprint
-from earlylight_ml.readers import open_set
+from earlylight_ml.readers import READERS, open_set
 
 
 def pictures(data: Path, dataset: str) -> tuple[list[str], np.ndarray]:
     """A checksum and a fingerprint of every picture of a downloaded set, outlines left out."""
     checksums, prints = [], []
     with open_set(data, dataset) as archive:
-        for name in sorted(archive.namelist()):
-            if name.lower().endswith((".png", ".jpg", ".jpeg")) and "mask" not in name.lower():
-                content = archive.read(name)
-                checksums.append(hashlib.sha256(content).hexdigest())
-                with Image.open(io.BytesIO(content)) as image:
-                    prints.append(fingerprint(image))
+        if dataset in READERS:  # the set's own reader knows which files are pictures and which are outlines
+            names = [sample.image for sample in READERS[dataset](archive)]
+        else:
+            names = [
+                n
+                for n in archive.namelist()
+                if n.lower().endswith((".png", ".jpg", ".jpeg")) and "mask" not in n.lower()
+            ]
+        for name in sorted(names):
+            content = archive.read(name)
+            checksums.append(hashlib.sha256(content).hexdigest())
+            with Image.open(io.BytesIO(content)) as image:
+                prints.append(fingerprint(image))
     return checksums, np.stack(prints)
 
 

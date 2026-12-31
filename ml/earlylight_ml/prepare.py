@@ -105,10 +105,11 @@ def split(labels: list[str], groups: np.ndarray, outside: np.ndarray, seed: int 
     """About 70% train, 15% validation, 15% test, by group, with the same label mix. Outside sets stay out."""
     sides = np.where(outside, "outside", "train").astype(object)
     inside = np.flatnonzero(~outside)
-    folds = StratifiedGroupKFold(n_splits=7, shuffle=True, random_state=seed)
-    chosen = folds.split(inside, [labels[i] for i in inside], groups[inside])
-    for side, (_, members) in zip(("test", "val"), chosen, strict=False):
-        sides[inside[members]] = side
+    if len(inside):  # a set prepared on its own, only to test on, has nothing to divide
+        folds = StratifiedGroupKFold(n_splits=7, shuffle=True, random_state=seed)
+        chosen = folds.split(inside, [labels[i] for i in inside], groups[inside])
+        for side, (_, members) in zip(("test", "val"), chosen, strict=False):
+            sides[inside[members]] = side
     # A picture that also sits in an outside set would let the model see the outside test.
     sides[~outside & np.isin(groups, groups[outside])] = "leaked"
     return list(sides)
@@ -142,9 +143,11 @@ def outline(archive: zipfile.ZipFile, sample: Sample, size: tuple[int, int]) -> 
     return Image.fromarray(joined.astype(np.uint8) * 255)
 
 
-def prepare(task: str, data: Path, out: Path) -> dict:
+def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None) -> dict:
+    """`datasets` takes the place of the task's own list, to prepare another set the same way for testing."""
     config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
     registry = {e["id"]: e for e in json.loads((HERE / "datasets.json").read_text(encoding="utf-8"))}
+    config["datasets"] = datasets or config["datasets"]
     size, mode = config["size"], "RGB" if config["colour"] else "L"
     out = out / task
     out.mkdir(parents=True, exist_ok=True)
@@ -244,8 +247,9 @@ def main() -> None:
     parser.add_argument("task")
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--datasets", nargs="+", help="prepare these instead of the task's own, to test on")
     args = parser.parse_args()
-    print(json.dumps(prepare(args.task, args.data, args.out), indent=1))
+    print(json.dumps(prepare(args.task, args.data, args.out, args.datasets), indent=1))
 
 
 if __name__ == "__main__":

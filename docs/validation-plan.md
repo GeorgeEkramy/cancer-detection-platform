@@ -9,7 +9,7 @@ Retrospective measurements on public data, made on the exported model files. Det
 
 | Model | Held-out test | Outside test | Weakest point |
 |---|---|---|---|
-| [Breast ultrasound](model-card-breast.md) | 360 cases, AUC 0.926 | 264 cases, one Spanish hospital, AUC 0.909 | BI-RADS 3: 2 of 7 cancers called benign. Outlines fall from Dice 0.86 to 0.72 |
+| [Breast ultrasound](model-card-breast.md) | 360 cases, AUC 0.926 | 264 cases in Spain, AUC 0.909; 252 in Poland, AUC 0.867 | BI-RADS 3: 2 of 7 cancers called benign. Outlines fall from Dice 0.86 to 0.72 |
 | [Brain MRI](model-card-brain.md) | 853 pictures, AUC 1.000 | 938 pictures, not truly independent | No patient numbers; the scores flatter the model |
 | [Skin spot](model-card-skin.md) | 327 cases, AUC 0.980 | 1,794 crops from another camera, AUC 0.748 | Most harmless test spots never biopsied; darker skin untested |
 | [Survival](model-card-survival.md) | Concordance 0.659 (alive) | 1,521 CPTAC patients, 0.646 | No treatment or molecular markers; patients of 1999 to 2013 |
@@ -66,7 +66,7 @@ Reporting items for AI in medical imaging (Tejani et al., *Radiology: Artificial
 | 7 | Data sources | Done | Model cards, `ml/earlylight_ml/datasets.json` |
 | 8 | Inclusion and exclusion | Partly | Copies and contradicting labels removed; the sources' own patient criteria are not restated |
 | 9 | Preprocessing | Done | Model cards, `ml/earlylight_ml/picture.py` |
-| 10 | Selection of data subsets | Partly | Stated for BUS-UCLM (pictures with a lesion) |
+| 10 | Selection of data subsets | Partly | Stated for BUS-UCLM and BrEaST (pictures with a lesion) |
 | 11 | De-identification | Partly | Relies on the publishers of the data; not checked again here |
 | 12 | Missing data | Partly | Blank fields in the survival form are described in its [model card](model-card-survival.md#fields-left-blank); gaps in the records only in the code |
 | 13 | Image acquisition protocol | Partly | Scanner stated for some sets only: [reference standard](reference-standard.md) |

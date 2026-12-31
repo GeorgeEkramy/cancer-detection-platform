@@ -1,6 +1,6 @@
 # Datasets
 
-Every dataset the project was built or tested on: 32 of them, about 11 GB in all. None is stored in the
+Every dataset the project was built or tested on: 33 of them, about 11 GB in all. None is stored in the
 repository; each keeps its own licence. This page is written from
 [`datasets.json`](../ml/earlylight_ml/datasets.json), and a scheduled job asks each host every month whether it still
 serves its set.
@@ -28,6 +28,7 @@ it differs from what the original publisher states.
 | [bus-bra](https://zenodo.org/records/8231412) | Breast ultrasound with outlines, BI-RADS and tissue diagnosis | Brazil | CC-BY-4.0 | 134 MB | Training: breast | `bus-bra` |
 | [busi](https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset) | Breast ultrasound with outlines, Baheya Hospital | Egypt | CC-BY-4.0 | 204 MB | Training: breast | `busi` |
 | [bus-uclm](https://data.mendeley.com/datasets/7fvgj4jsp7/3) | Breast ultrasound with outlines | Spain | CC-BY-4.0 | 338 MB | Outside test: breast | `bus-uclm` |
+| [breast-lesions-usg](https://www.cancerimagingarchive.net/collection/breast-lesions-usg/) | Breast ultrasound with outlines, BI-RADS grades and biopsy or follow-up | Poland | CC-BY-4.0 | 67 MB | Outside test: no released check | `breast-lesions-usg` |
 | [rodrigues-us](https://data.mendeley.com/datasets/wmy84gzngw/1) | Breast ultrasound pictures | unstated | CC-BY-4.0 | 3 MB | Outside test: kind-of-picture model | `rodrigues-us` |
 | [mammogram-mastery](https://data.mendeley.com/datasets/fvjhtskg93/1) | Mammograms | Iraq | CC-BY-4.0 | 189 MB | Outside test: kind-of-picture model | `mammogram-mastery` |
 | [cdd-cesm](https://www.kaggle.com/datasets/hanaraafatt/cdd-cesm) | Contrast-enhanced mammograms | Egypt | CC-BY-4.0 | 1.5 GB | Training: mammogram | `cdd-cesm` |
@@ -116,6 +117,7 @@ it differs from what the original publisher states.
 ## Citations the publishers ask for
 
 - **busi**: Al-Dhabyani W, Gomaa M, Khaled H, Fahmy A. Dataset of breast ultrasound images. Data in Brief 28 (2020) 104863.
+- **breast-lesions-usg**: Pawłowska A et al. Curated benchmark dataset for ultrasound based breast lesion analysis. Scientific Data 11, 148 (2024). https://doi.org/10.1038/s41597-024-02984-z. Data: https://doi.org/10.7937/9WKK-Q141
 - **brisc**: BRISC, Scientific Data. https://doi.org/10.1038/s41597-026-06753-y
 - **isic2024-permissive**: International Skin Imaging Collaboration. SLICE-3D 2024 Permissive Challenge Dataset. https://doi.org/10.34970/2024-slice-3d-permissive (2024).
 - **isic-dermoscopy**: International Skin Imaging Collaboration. ISIC Archive. https://www.isic-archive.com. The list names whom to credit for each picture.
