@@ -7,7 +7,7 @@ torch = pytest.importorskip(
 pytest.importorskip("torchvision")
 
 from earlylight_ml.model import Net  # noqa: E402
-from earlylight_ml.train import augment, fit, losses  # noqa: E402
+from earlylight_ml.train import augment, fit, load, losses  # noqa: E402
 
 
 def test_one_pass_gives_a_class_an_outline_and_a_heat_map():
@@ -77,3 +77,14 @@ def test_a_saved_run_is_carried_on_only_with_the_same_split(tmp_path, capsys):
     assert "carrying on after epoch 1" in run()
     table(["train"] * 3 + ["val"] * 3)  # the data was prepared again
     assert "starting afresh" in run()
+
+
+def test_a_set_without_outlines_takes_no_memory_for_them(tmp_path):
+    (tmp_path / "breast").mkdir()
+    np.save(tmp_path / "breast" / "images.npy", np.zeros((3, 64, 64), dtype=np.uint8))
+    rows = ["label,outlined,side", *["benign,False,train"] * 3]
+    (tmp_path / "breast" / "table.csv").write_text("\n".join(rows), encoding="utf-8")
+
+    masks = load("breast", tmp_path)[3]
+
+    assert masks.shape == (3, 1, 64, 64) and masks.strides[0] == 0 and not masks[[0, 2]].any()

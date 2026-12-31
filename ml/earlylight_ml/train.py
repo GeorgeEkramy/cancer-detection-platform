@@ -73,7 +73,11 @@ def load(task: str, work: Path) -> tuple[dict, list[dict], np.ndarray, np.ndarra
     # Read from disk as batches ask for them: the skin set alone is 800 MB, a lot for a small laptop.
     images = np.load(work / task / "images.npy", mmap_mode="r")
     images = images[:, None] if images.ndim == 3 else images.transpose(0, 3, 1, 2)
-    masks = np.unpackbits(np.load(work / task / "masks.npy"), axis=-1)[:, None, :, : images.shape[-1]]
+    if any(r["outlined"] == "True" for r in rows):
+        masks = np.unpackbits(np.load(work / task / "masks.npy"), axis=-1)[:, None, :, : images.shape[-1]]
+    else:  # nothing is outlined: one empty picture stands for all, not a gigabyte of zeros
+        blank = np.zeros((1, 1, *images.shape[2:]), np.uint8)
+        masks = np.broadcast_to(blank, (len(rows), *blank.shape[1:]))
     # -1: no class of this task (a picture without a lesion). It still teaches the outline there is nothing.
     labels = np.array(
         [config["classes"].index(r["label"]) if r["label"] in config["classes"] else -1 for r in rows]
