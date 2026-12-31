@@ -61,6 +61,38 @@ biobank in Heidelberg and the university archive in Mannheim
 ([publisher's description](https://zenodo.org/records/1214456)), and its colours were evened out with Macenko's
 method. A slide stained and scanned elsewhere is a harder test that has **not been run**.
 
+## Naming the tissue: tried twice, not released
+
+When the check sees no tumour, could it say what the tile shows
+([#177](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/177))? The bar was written before anything was
+measured: among tiles called `no_tumor` where a type is shown, right at least 90% of the time, each of the five types
+at least 80%, and a type shown for at least 60%.
+
+1. A linear layer on the check's own features, learnt from the Kather 2016 training slides.
+2. A separate EfficientNet-B0, learnt from NCT-CRC-HE-100K-NONORM
+   ([publisher](https://zenodo.org/records/1214456), CC BY 4.0): the first 1,500 files by name of each of eight tissue
+   folders, 1,200 of the 12,000 held out to pick the epoch, with stain augmentation (Tellez et al., arXiv:1808.05896).
+   Nothing from Kather 2016 or CRC-VAL-HE-7K was learnt from.
+
+| Among tiles called `no_tumor` | CRC-VAL-HE-7K, first try | CRC-VAL-HE-7K, second | Kather 2016, second |
+|---|---:|---:|---:|
+| **Type right** | **64.5%** | **85.8%** | **82.4%** |
+| Stroma or muscle | 49.7% | 87.2% | 69.2% |
+| Immune cells | 17.1% | 97.0% | 99.8% |
+| Debris or mucus | 17.9% | 80.9% | 67.8% |
+| Normal lining | 98.5% | 69.5% | 84.3% |
+| Fat | 85.6% | 100% | 99.1% |
+| Type shown for | 83.0% | 98.5% | 98.6% |
+| Tumour tiles shown a harmless type | 6 of 411 | 3 of 411 | 0 of 625 |
+
+Far better the second time, and still short on both sets. Colour alone names the six kinds of tile with a balanced
+accuracy of 0.44 on CRC-VAL-HE-7K and 0.70 on Kather 2016; the second model scores 0.89 and 0.84
+([figures](results/tissue.json)).
+
+The held-out tiles of the training set scored 98%, so the rule fixed beforehand set almost no bar for how sure the
+model must be before it names a type. A higher one might pass, but choosing it now would be choosing on the test sets.
+Both sets have been looked at twice: another try needs labelled tiles from another laboratory.
+
 ## Limits
 
 - One tile. A tile without tumour says nothing about the rest of the slide.
