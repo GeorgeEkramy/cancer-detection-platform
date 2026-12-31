@@ -2,12 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 
 from ...domain.entities import Role
-from ...infrastructure.repositories import SqlAuditLog, SqlUserRepository
+from ...infrastructure.repositories import SqlUserRepository
 from ...services.auth import AuthService
-from ..deps import Admin, DbSession, Reader, auth_service, user_limit
+from ..deps import Admin, DbSession, Reader, audit_log, auth_service, user_limit
 from ..schemas import AuditResponse, UserCreate, UserResponse, UserState
 
 router = APIRouter(tags=["admin"], dependencies=[user_limit("limit_default")])
@@ -38,10 +38,10 @@ def change_user(
 
 @router.get("/audit")
 def audit_trail(
-    reader: Reader, session: DbSession, limit: Annotated[int, Query(ge=1, le=500)] = 100
+    reader: Reader, request: Request, session: DbSession, limit: Annotated[int, Query(ge=1, le=500)] = 100
 ) -> list[AuditResponse]:
     actor = None if reader.role is Role.ADMIN else reader.username
-    events = [AuditResponse.model_validate(e) for e in SqlAuditLog(session).recent(limit, actor)]
+    events = [AuditResponse.model_validate(e) for e in audit_log(request, session).recent(limit, actor)]
     if actor is None:
         return events
     # The demo is shared: visitors must not learn each other's addresses or mistyped sign-ins.

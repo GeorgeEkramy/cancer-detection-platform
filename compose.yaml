@@ -54,6 +54,7 @@ services:
       FORWARDED_ALLOW_IPS: "*"
       EARLYLIGHT_LIMIT_DEFAULT: ${EARLYLIGHT_LIMIT_DEFAULT:-300/minute}
       EARLYLIGHT_LIMIT_ANALYSE: ${EARLYLIGHT_LIMIT_ANALYSE:-120/minute}
+      EARLYLIGHT_AUDIT_RETENTION_DAYS: ${EARLYLIGHT_AUDIT_RETENTION_DAYS:-365} # names and addresses
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }

@@ -61,7 +61,7 @@ reader for photographs is served by the same server.
 | Recovery code, refresh token | Yes | SHA-256 digest only | Refresh token in an `HttpOnly`, `SameSite=Strict` cookie, used once | Account deleted |
 | Authenticator secret | Shown to you once | Encrypted | | Turned off, password reset or account deleted |
 | API key | Shown to you once | Keyed digest, first characters and name | Can analyse and estimate, never read the worklist | Deleted, password reset or account deleted |
-| Audit events: who, what, when, address | | Yes | Administrators read them all; a demo visitor sees the demo's, without addresses | **Never. Nothing expires them** |
+| Audit events: who, what, when, address | | Yes | Administrators read them all; a demo visitor sees the demo's, without addresses | After 365 days (`EARLYLIGHT_AUDIT_RETENTION_DAYS`), when the next event is written |
 | Request log: time, method, path, status, duration, address | | Written to standard output | No bodies, no headers | Up to whoever runs the server |
 | Rate-limit counters: account number or address, sometimes a username | | For the length of the window | | The window passes |
 | Report text, PDFs, lab photographs | **No** | No | Read in the browser | You close the page |

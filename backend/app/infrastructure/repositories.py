@@ -1,6 +1,6 @@
 """SQL implementations of the repository ports."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
@@ -178,10 +178,13 @@ class SqlRefreshTokenStore:
 
 
 class SqlAuditLog:
-    def __init__(self, session: Session):
-        self._session = session
+    def __init__(self, session: Session, keep: timedelta):
+        self._session, self._keep = session, keep
 
     def record(self, event: AuditEvent):
+        # Names and addresses are not kept for ever: expired events go as a new one arrives, with no
+        # scheduled job, so this also works on serverless hosting.
+        self._session.execute(delete(AuditRow).where(AuditRow.at < datetime.now(UTC) - self._keep))
         self._session.add(
             AuditRow(
                 actor=event.actor[:64],
