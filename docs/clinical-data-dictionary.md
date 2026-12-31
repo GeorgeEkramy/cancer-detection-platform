@@ -149,19 +149,19 @@ Lines about urine, free PSA, ratios, ionised, direct or indirect values, HbA1c a
 
 ### RECIST 1.1
 
-The clinician assigns each size found to a target lesion and says whether it is a lymph node (short axis) and
-whether there are new lesions. A visit whose papers hold no sizes is left out of the table, unless new lesions were
-ticked for it.
+The clinician assigns each size found to a target lesion and says whether it is a lymph node (short axis), whether
+there are new lesions, and how non-target disease has done: gone, still there or clearly worse. A visit whose papers
+hold no sizes is left out of the table, unless one of these was recorded for it.
 
 | Response | Rule, on the sum of target lesions |
 |---|---|
-| Progression | New lesions, or a rise of at least 20% **and** 5 mm from the smallest sum so far |
-| Complete | Every target lesion gone, and every node under 10 mm |
+| Progression | New lesions, clearly worse non-target disease, or a rise of at least 20% **and** 5 mm from the smallest sum |
+| Complete | Every target lesion gone, every node under 10 mm, and no non-target disease recorded as still there |
 | Partial | A fall of at least 30% from the first visit |
 | Stable | None of the above |
 
 The app warns about a first visit with more than five target lesions, a lesion under 10 mm or a node under 15 mm.
-It **does not** check the limit of two per organ, and it has no field for non-target disease: judge that yourself.
+It **does not** check the limit of two per organ. Non-target disease left "not recorded" is taken as none.
 
 ### Timeline, pathology and brief
 

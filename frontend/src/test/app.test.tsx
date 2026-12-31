@@ -206,6 +206,10 @@ describe("the patient file", () => {
     expect(response).toHaveTextContent("Partial response"); // 81 mm to 47 mm
     // On paper each size keeps the sentence it was read from.
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(expect.arrayContaining([expect.stringMatching(/Lesion 1: .*mass now 2\.6/)]));
+    // Disease that is followed but not measured counts too, and paper says why the response changed.
+    await user.selectOptions(screen.getAllByRole("combobox", { name: "Non-target disease" }).at(-1)!, "progressed");
+    expect(response).toHaveTextContent("Progressive disease");
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(expect.arrayContaining([expect.stringContaining("Non-target disease: Clearly worse")]));
     expect(sent.filter((s) => s.method === "POST" && !s.url.includes("/auth/"))).toEqual([]);
     expect(await problems()).toEqual([]);
   });
