@@ -279,7 +279,7 @@ def fit(
             total += float(loss.detach())
             if step % 20 == 0:
                 cool_down()
-        # no gradients to keep, so twice as many fit as when learning; more runs out of memory on large pictures
+        # no gradients to keep, so twice the training batch fits; more runs out of memory on large pictures
         scores, overlap = predict(model, images, masks, val, device, asked, size=2 * hp["batch"])
         chances = metrics.softmax(scores)
         # one class against the rest, averaged; with two classes this is the ordinary AUC
