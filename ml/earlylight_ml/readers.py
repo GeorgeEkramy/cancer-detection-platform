@@ -62,6 +62,20 @@ def bus_uclm(archive: zipfile.ZipFile) -> Iterator[Sample]:
         yield Sample(patient=f"bus-uclm:{patient}", label=label, image=name, masks=(mask,))
 
 
+def _age_band(age: object) -> str:
+    if not isinstance(age, int):
+        return "not recorded"
+    return "under 45" if age < 45 else "45 to 59" if age < 60 else "60 and over"
+
+
+def _tissue(written: str) -> str:
+    """What the breast is mostly made of. A lactating breast is its own group, whatever else is written."""
+    for word, group in (("lactating", "lactating"), ("fibroglandular", "fibroglandular"), ("fat", "fat")):
+        if word in written:
+            return group
+    return "not recorded"
+
+
 def breast_lesions_usg(archive: Folder) -> Iterator[Sample]:
     """One scan a patient. A spreadsheet gives the diagnosis (biopsy or follow-up) and BI-RADS."""
     import openpyxl  # only the spreadsheet readers need it
@@ -80,7 +94,12 @@ def breast_lesions_usg(archive: Folder) -> Iterator[Sample]:
             label=row["Classification"],
             image=named[row["Image_filename"]],
             masks=(named[mask],) if mask else (),
-            extra={"birads": str(row["BIRADS"]), "verification": row["Verification"]},
+            extra={
+                "birads": str(row["BIRADS"]),
+                "verification": row["Verification"],
+                "age": _age_band(row["Age"]),
+                "tissue": _tissue(row["Tissue_composition"]),
+            },
         )
 
 

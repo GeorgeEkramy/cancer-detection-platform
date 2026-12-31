@@ -98,7 +98,7 @@ def measure(labels: np.ndarray, chances: np.ndarray, classes: list[str], q: dict
 def as_the_app_reads(task: str, data: Path, dataset: str, model: Path, kinds: Path) -> dict:
     """The released files on the original pictures, through the app's own steps: what a user is told.
 
-    Counts by the true class, for everyone and for each BI-RADS grade where the set gives one.
+    Counts by the true class, for everyone and, where the set records them, by BI-RADS grade, age and tissue.
     """
     from earlylight_ml.predict import Kinds, Model, read
     from earlylight_ml.readers import READERS, open_set
@@ -111,8 +111,10 @@ def as_the_app_reads(task: str, data: Path, dataset: str, model: Path, kinds: Pa
                 picture = ImageOps.exif_transpose(image).convert("RGB")
             found = read(loaded, picture, None, gate, task)[0]
             said = found.get("reason") or found["answer"]
-            grade = sample.extra.get("birads")
-            for group in ("all", *([f"birads_{grade}"] if grade else [])):
+            groups = [
+                f"{key}_{sample.extra[key]}" for key in ("birads", "age", "tissue") if key in sample.extra
+            ]
+            for group in ("all", *groups):
                 told.setdefault(group, {}).setdefault(sample.label, Counter())[said] += 1
     return told
 

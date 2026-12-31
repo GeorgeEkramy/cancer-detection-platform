@@ -619,6 +619,37 @@
     "unsure": 8
    }
   },
+  "age_45 to 59": {
+   "benign": {
+    "malignant": 16,
+    "benign": 18,
+    "unsure": 12,
+    "other_kind": 1
+   },
+   "malignant": {
+    "malignant": 17,
+    "unsure": 3,
+    "other_kind": 1
+   },
+   "normal": {
+    "benign": 1
+   }
+  },
+  "tissue_fat": {
+   "benign": {
+    "malignant": 17,
+    "benign": 20,
+    "unsure": 18,
+    "other_kind": 1
+   },
+   "malignant": {
+    "unsure": 5,
+    "malignant": 40
+   },
+   "normal": {
+    "benign": 2
+   }
+  },
   "birads_4b": {
    "benign": {
     "malignant": 12,
@@ -629,6 +660,20 @@
     "unsure": 5,
     "malignant": 10,
     "benign": 1
+   }
+  },
+  "age_not recorded": {
+   "benign": {
+    "malignant": 7,
+    "unsure": 12,
+    "benign": 10
+   },
+   "malignant": {
+    "malignant": 11,
+    "unsure": 1
+   },
+   "normal": {
+    "unsure": 1
    }
   },
   "birads_4a": {
@@ -647,6 +692,49 @@
     "unsure": 11,
     "other_kind": 1,
     "malignant": 2
+   }
+  },
+  "age_under 45": {
+   "benign": {
+    "benign": 26,
+    "unsure": 16,
+    "malignant": 8
+   },
+   "malignant": {
+    "malignant": 11,
+    "unsure": 2,
+    "benign": 1
+   },
+   "normal": {
+    "unsure": 1
+   }
+  },
+  "tissue_fibroglandular": {
+   "benign": {
+    "benign": 36,
+    "unsure": 22,
+    "malignant": 14
+   },
+   "malignant": {
+    "malignant": 17,
+    "unsure": 6,
+    "other_kind": 1,
+    "benign": 1
+   }
+  },
+  "age_60 and over": {
+   "malignant": {
+    "unsure": 10,
+    "malignant": 40,
+    "benign": 1
+   },
+   "benign": {
+    "unsure": 13,
+    "malignant": 6,
+    "benign": 9
+   },
+   "normal": {
+    "benign": 1
    }
   },
   "birads_5": {
@@ -669,6 +757,28 @@
    },
    "benign": {
     "malignant": 6,
+    "unsure": 2
+   }
+  },
+  "tissue_not recorded": {
+   "malignant": {
+    "malignant": 22,
+    "unsure": 5,
+    "benign": 1
+   },
+   "benign": {
+    "malignant": 5,
+    "unsure": 11,
+    "benign": 5
+   }
+  },
+  "tissue_lactating": {
+   "benign": {
+    "unsure": 2,
+    "benign": 2,
+    "malignant": 1
+   },
+   "normal": {
     "unsure": 2
    }
   },

@@ -5,9 +5,10 @@ Every figure comes from running the released model file again, with 95% interval
 say where each check fails.
 
 "Elsewhere" is a source the model never saw: a Spanish hospital (breast), a Bangladeshi collection (brain), another kind
-of camera (skin), a second tile set from the same research group (colon).
+of camera (skin), a second tile set from the same research group (colon). The breast check has since met a second one,
+in [Poland](Results.md#a-second-country-for-the-breast-check).
 
-**On this page:** [How well it ranks (AUC)](Results.md#how-well-it-ranks-auc) · [The error that matters: cancer called harmless](Results.md#the-error-that-matters-cancer-called-harmless) · [How often it says "not sure"](Results.md#how-often-it-says-not-sure) · [Right when it does answer](Results.md#right-when-it-does-answer) · [Are the probabilities honest](Results.md#are-the-probabilities-honest) · [Read with care](Results.md#read-with-care) · [Damaged pictures](Results.md#damaged-pictures) · [Against larger models](Results.md#against-larger-models)
+**On this page:** [How well it ranks (AUC)](Results.md#how-well-it-ranks-auc) · [The error that matters: cancer called harmless](Results.md#the-error-that-matters-cancer-called-harmless) · [How often it says "not sure"](Results.md#how-often-it-says-not-sure) · [Right when it does answer](Results.md#right-when-it-does-answer) · [Are the probabilities honest](Results.md#are-the-probabilities-honest) · [Read with care](Results.md#read-with-care) · [Damaged pictures](Results.md#damaged-pictures) · [Against larger models](Results.md#against-larger-models) · [A second country](Results.md#a-second-country-for-the-breast-check)
 
 ## How well it ranks (AUC)
 
@@ -87,5 +88,29 @@ mild damage is answered, and that is where misses rise:
 The larger models were not fine-tuned (the laptop card has 2 GB), so this does not say which is better once both are.
 
 ---
+
+## A second country for the breast check
+
+The released model, unchanged, on 252 lesions from Poland. Every diagnosis there rests on a biopsy or more than two
+years of follow-up.
+
+| | Spain | Poland |
+|---|---|---|
+| AUC | 0.909 (0.839–0.957) | 0.867 (0.818–0.908) |
+| Cancers called benign | 6.7% (3.1–13.8) | 2.0% (0.6–7.1) |
+| Benign called malignant | 6.9% | 24.0% (18.0–31.4) |
+| Answered "not sure" | 29.9% | 27.8% |
+
+```mermaid
+xychart-beta
+    title "Benign lumps called malignant (%)"
+    x-axis ["Unseen patients", "Spain", "Poland"]
+    y-axis "per cent" 0 --> 30
+    bar [8.6, 6.9, 24.0]
+```
+
+Few cancers are missed there, and there are many more false alarms: thresholds fitted in one place do not carry over.
+Re-fitting them on 120 local cases removes the false alarms only by answering "not sure" to half of the cases, so it is
+not offered. [Details in the model card](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/model-card-breast.md#a-second-unseen-country).
 
 Next: [Reproducing](Reproducing.md)

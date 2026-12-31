@@ -250,11 +250,11 @@ def test_a_graded_smear_field_is_abnormal_when_any_of_its_cells_is(tmp_path):
 def test_the_polish_breast_set_takes_its_answers_from_the_spreadsheet_and_can_be_prepared_alone(tmp_path):
     openpyxl = pytest.importorskip("openpyxl")
     book = openpyxl.Workbook()
-    book.active.append(
-        ["CaseID", "Image_filename", "Mask_tumor_filename", "BIRADS", "Verification", "Classification"]
-    )
-    book.active.append([1, "case001.png", "case001_tumor.png", "4a", "confirmed by biopsy", "malignant"])
-    book.active.append([2, "case002.png", None, 1, "not applicable", "normal"])
+    columns = ["CaseID", "Image_filename", "Mask_tumor_filename", "BIRADS", "Verification", "Classification"]
+    book.active.append([*columns, "Age", "Tissue_composition"])
+    malignant = [1, "case001.png", "case001_tumor.png", "4a", "confirmed by biopsy", "malignant"]
+    book.active.append([*malignant, 61, "heterogeneous: predominantly fat"])
+    book.active.append([2, "case002.png", None, 1, "not applicable", "normal", "not available", "lactating"])
     book.save(tmp_path / "clinical.xlsx")
     for name in ("case001.png", "case001_tumor.png", "case002.png"):
         picture(1).save(tmp_path / name)
@@ -262,4 +262,6 @@ def test_the_polish_breast_set_takes_its_answers_from_the_spreadsheet_and_can_be
         first, second = READERS["breast-lesions-usg"](archive)
     assert (first.label, first.masks, first.extra["birads"]) == ("malignant", ("case001_tumor.png",), "4a")
     assert (second.label, second.masks) == ("normal", ())
+    assert (first.extra["age"], first.extra["tissue"]) == ("60 and over", "fat")
+    assert (second.extra["age"], second.extra["tissue"]) == ("not recorded", "lactating")
     assert split(["malignant", "normal"], np.array([0, 1]), np.array([True, True])) == ["outside", "outside"]

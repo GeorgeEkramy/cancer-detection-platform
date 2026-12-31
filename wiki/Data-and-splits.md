@@ -50,6 +50,7 @@ flowchart LR
     b1["BUS-BRA 1,875 + BUSI 780"] --> b2["train 1,891"] & b3["validation 359"] & b4["test 360<br/>(with a lesion)"]
     b1 -.-> b5["8 set aside:<br/>copies with two labels"]
     b6["BUS-UCLM 683"] --> b7["outside test 264<br/>(with a lesion)"]
+    b8["BrEaST (Poland) 256"] --> b9["second outside test 252<br/>(with a lesion)"]
   end
 ```
 
