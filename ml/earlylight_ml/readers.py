@@ -433,7 +433,42 @@ def dermoscopy(archive: Folder) -> Iterator[Sample]:
             )
 
 
+def scan_slices(tumour: str) -> Callable[[Folder], Iterator[Sample]]:
+    """Slices convert.py chose from one hospital's volumes, slices/{patient}/{role}-{n}.png. Those chosen away
+    from the tumour ("clear") and from healthy brains ("normal") hold no tumour; see issue #37."""
+
+    def read(archive: Folder) -> Iterator[Sample]:
+        enhancing = {}
+        if tumour == "glioma":  # low-grade gliomas often take up no contrast: worth counting apart
+            import openpyxl
+
+            sheet = openpyxl.load_workbook(archive.root / "clinical.xlsx", read_only=True).worksheets[0]
+            rows = sheet.iter_rows(values_only=True)
+            header = next(rows)
+            for row in (dict(zip(header, values, strict=False)) for values in rows):
+                enhancing[f"ReMIND-{int(row['Case Number']):03d}"] = str(row["Enhancement"]).lower()
+        for name in sorted(archive.namelist()):
+            parts = name.split("/")
+            if len(parts) != 3 or parts[0] != "slices":
+                continue
+            role = parts[2].split("-")[0]
+            extra = {"role": role}
+            if parts[1] in enhancing:
+                extra["enhancement"] = enhancing[parts[1]]
+            yield Sample(
+                patient=f"{archive.root.name}:{parts[1]}",
+                label="no_tumor" if role in ("clear", "normal") else tumour,
+                image=name,
+                extra=extra,
+            )
+
+    return read
+
+
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
+    "brain-meningioma": scan_slices("meningioma"),
+    "brain-pituitary": scan_slices("pituitary"),
+    "brain-glioma": scan_slices("glioma"),
     "isic-dermoscopy": dermoscopy,
     "isic-dermoscopy-outside": dermoscopy,
     "camelyon17": camelyon17,

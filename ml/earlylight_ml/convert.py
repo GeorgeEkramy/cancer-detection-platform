@@ -165,11 +165,16 @@ def _slices(folder: Path, patient: str, t1, mask) -> None:
 
 
 def _write(folder: Path, patient: str, values, outline, spacing) -> None:
+    try:
+        chosen = scans.chosen(values, outline, spacing)
+    except ValueError as error:  # one patient with an unusable outline must not stop the rest
+        print(f"  {folder.name}: {patient} left out: {error}", flush=True)
+        return
     target = folder / "slices" / safe(patient)
     part = target.with_name(target.name + ".part")
     shutil.rmtree(part, ignore_errors=True)
     part.mkdir(parents=True)
-    for role, k in scans.chosen(values, outline, spacing):
+    for role, k in chosen:
         scans.square(values[k], spacing[1:]).save(part / f"{role}-{k:03d}.png")
     part.rename(target)
     print(f"  {folder.name}: {patient}", flush=True)
@@ -247,6 +252,27 @@ def _walk(url: str) -> Iterator[tuple[str, bytes]]:
                 yield member.name, archive.extractfile(member).read()
 
 
+def meningioma(entry: dict, folder: Path, files: list) -> None:
+    """data/{normals or another group}/{patient}/{date}/ with T1CE.nii.gz (T1 with contrast) and truth.nii.gz
+    (the outline), all in one .tar.gz that can only be read in order. One visit a patient is used, the first
+    in the archive."""
+    waiting: dict[str, dict[str, bytes]] = {}
+    for name, data in _walk(files[0].url):
+        parts = name.split("/")
+        if len(parts) != 5 or parts[-1] not in ("T1CE.nii.gz", "truth.nii.gz"):
+            continue
+        group, number, date, leaf = parts[1:]
+        patient = f"{safe(group)}-{safe(number)}"
+        if _done(folder, patient):
+            continue
+        scans_of = waiting.setdefault(f"{patient}/{date}", {})
+        scans_of[leaf] = data
+        if len(scans_of) == 2:
+            mask = None if group == "normals" else _nifti(scans_of["truth.nii.gz"])
+            _slices(folder, patient, _nifti(scans_of["T1CE.nii.gz"]), mask)
+            del waiting[f"{patient}/{date}"]
+
+
 def pcam(entry: dict, folder: Path, files: list) -> None:
     """PatchCamelyon keeps its tiles in one HDF5 file and their labels in another: they become one zip of PNG
     tiles with a table of each tile's label and slide."""
@@ -286,4 +312,11 @@ def pcam(entry: dict, folder: Path, files: list) -> None:
         path.unlink()
 
 
-MAKERS = {"dicom": dicom, "members": members, "pituitary": pituitary, "glioma": glioma, "pcam": pcam}
+MAKERS = {
+    "dicom": dicom,
+    "members": members,
+    "pituitary": pituitary,
+    "meningioma": meningioma,
+    "glioma": glioma,
+    "pcam": pcam,
+}

@@ -28,6 +28,9 @@ OTHER = {
     "tcga-clinical": "Training: survival",
     "tcga-cdr": "Training: survival",
     "cptac-clinical": "Outside test: survival",
+    "brain-meningioma": "Outside test: brain",
+    "brain-pituitary": "Outside test: brain",
+    "brain-glioma": "Outside test: brain",
 }
 INTRO = """# Datasets
 
@@ -44,8 +47,9 @@ or on your own machine, with Python 3.11 or later:
 
 ```bash
 pip install -e ".[data]"
-python -m earlylight_ml.fetch --data data/raw                  # all of them
+python -m earlylight_ml.fetch --data data/raw                  # all of them but the very large
 python -m earlylight_ml.fetch --data data/raw bus-bra busi     # or only some, by the name in the last column
+python -m earlylight_ml.fetch --data data/raw {large}   # the very large, by name
 python -m earlylight_ml.fetch --check                          # are they all still there?
 ```
 
@@ -84,7 +88,8 @@ def page() -> str:
     listed = (name for k in kinds.values() for name in k.get("learn", []) + k.get("outside", []))
     known = {name.split(":")[-1] for name in listed}
     total = sum(e["mb"] for e in entries if e["role"] != "excluded") / 1000
-    lines = [INTRO.format(count=len(entries), total=total)]
+    large = " ".join(e["id"] for e in entries if e.get("large"))
+    lines = [INTRO.format(count=len(entries), total=total, large=large)]
     for organ in dict.fromkeys(e["organ"] for e in entries):  # in the registry's order
         lines.append(f"## {organ.capitalize() if organ not in ('many', 'all') else 'Many cancers'}\n")
         lines.append("| Dataset | What it is | From | Licence | Size | Used for | Name |")

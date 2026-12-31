@@ -1,6 +1,6 @@
 # Datasets
 
-Every dataset the project was built or tested on: 39 of them, about 49 GB in all. None is stored in the
+Every dataset the project was built or tested on: 42 of them, about 86 GB in all. None is stored in the
 repository; each keeps its own licence. This page is written from
 [`datasets.json`](../ml/earlylight_ml/datasets.json), and a scheduled job asks each host every month whether it still
 serves its set.
@@ -13,8 +13,9 @@ or on your own machine, with Python 3.11 or later:
 
 ```bash
 pip install -e ".[data]"
-python -m earlylight_ml.fetch --data data/raw                  # all of them
+python -m earlylight_ml.fetch --data data/raw                  # all of them but the very large
 python -m earlylight_ml.fetch --data data/raw bus-bra busi     # or only some, by the name in the last column
+python -m earlylight_ml.fetch --data data/raw brain-meningioma brain-pituitary brain-glioma orchid cmmd   # the very large, by name
 python -m earlylight_ml.fetch --check                          # are they all still there?
 ```
 
@@ -44,6 +45,9 @@ it differs from what the original publisher states.
 | [bdneuro](https://data.mendeley.com/datasets/zwr4ntf94j/9) | Brain MRI, four classes | Bangladesh | CC-BY-4.0 | 112 MB | **Left out.** 47% of its files are byte for byte files of BRISC and 55% near copies: no test of anything. | `bdneuro` |
 | [brain-multiclass-2026](https://data.mendeley.com/datasets/82mtzd8x72/3) | Brain MRI | unstated | CC-BY-4.0 | 18 MB | **Left out.** 54% of its pictures are near copies of BRISC pictures, and it does not name its sources. | `brain-multiclass-2026` |
 | [pmram](https://data.mendeley.com/datasets/m7w55sw88b/2) | Brain MRI, four classes | Bangladesh | CC-BY-4.0 | 627 MB | Outside test: brain | `pmram` |
+| [brain-meningioma](https://zenodo.org/records/5945963) | MRI volumes: 91 people with meningioma and 10 with a healthy brain, one hospital | South Korea | CC-BY-4.0 | 20.9 GB | Outside test: brain | `brain-meningioma` |
+| [brain-pituitary](https://doi.org/10.6084/m9.figshare.27894084) | MRI volumes of pituitary tumours, one London hospital; every second patient is used | United Kingdom | CC-BY-4.0 | 14.0 GB | Outside test: brain | `brain-pituitary` |
+| [brain-glioma](https://doi.org/10.7937/3RAG-D070) | MRI before surgery (ReMIND, Boston): the patients whose pathology is a glioma | United States | CC-BY-4.0 | 2.0 GB | Outside test: brain | `brain-glioma` |
 
 ## Skin
 
@@ -125,6 +129,9 @@ it differs from what the original publisher states.
 - **busi**: Al-Dhabyani W, Gomaa M, Khaled H, Fahmy A. Dataset of breast ultrasound images. Data in Brief 28 (2020) 104863.
 - **breast-lesions-usg**: Pawłowska A et al. Curated benchmark dataset for ultrasound based breast lesion analysis. Scientific Data 11, 148 (2024). https://doi.org/10.1038/s41597-024-02984-z. Data: https://doi.org/10.7937/9WKK-Q141
 - **brisc**: BRISC, Scientific Data. https://doi.org/10.1038/s41597-026-06753-y
+- **brain-meningioma**: Kim M. et al., Journal of Imaging (2022). https://doi.org/10.3390/jimaging8120327
+- **brain-pituitary**: Figshare 27894084. https://doi.org/10.6084/m9.figshare.27894084
+- **brain-glioma**: Juvekar P. et al., ReMIND, The Cancer Imaging Archive (2023). https://doi.org/10.7937/3RAG-D070
 - **isic2024-permissive**: International Skin Imaging Collaboration. SLICE-3D 2024 Permissive Challenge Dataset. https://doi.org/10.34970/2024-slice-3d-permissive (2024).
 - **isic-dermoscopy**: International Skin Imaging Collaboration. ISIC Archive. https://www.isic-archive.com. The list names whom to credit for each picture.
 - **isic-dermoscopy-outside**: International Skin Imaging Collaboration. ISIC Archive. https://www.isic-archive.com. The list names whom to credit for each picture.
