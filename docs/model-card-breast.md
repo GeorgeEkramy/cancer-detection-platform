@@ -68,7 +68,8 @@ thresholds below that, biopsy everyone.
 | BI-RADS 3 "probably benign" | 81 (7) | 0.743 | **28.6%** | 30% |
 | BI-RADS 4 "suspicious" | 105 (55) | 0.857 | 3.6% | 30% |
 
-The sets do not record age or ethnicity, so fairness across them **could not be measured**.
+These sets do not record age or ethnicity. The Polish set records age and breast tissue
+([below](#by-age-and-breast-tissue-poland)); fairness across ethnicity **could not be measured**.
 
 **What colour alone does.** A logistic regression that sees only the mean and spread of each channel, fitted on the
 same training pictures (`python -m earlylight_ml.shortcut breast --work data/work`), scores AUC 0.46 on the
@@ -100,6 +101,23 @@ Where the false alarms are, by the BI-RADS grade the Polish radiologists gave:
 30 of the 87 benign lumps graded 4a or higher were called malignant, against 7 of 67 graded 2 or 3: the model is
 mostly wrong where the radiologists were suspicious too. This set cannot say anything about cancers missed among
 BI-RADS 3 lesions, because it has none.
+
+### By age and breast tissue (Poland)
+
+What the app answered, by what the set records about each patient. The age bands were fixed
+[before counting](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/186).
+
+| Group | Benign lumps | Called malignant (95% interval) | Cancers | Called benign (95% interval) | Not sure |
+|---|---:|---|---:|---|---:|
+| Under 45 | 50 | 16% (8 to 29) | 14 | 1, 7% (1 to 31) | 28% |
+| 45 to 59 | 47 | 34% (22 to 48) | 21 | 0, 0% (0 to 15) | 22% |
+| 60 and over | 28 | 21% (10 to 40) | 51 | 1, 2% (0 to 10) | 29% |
+| Mostly fat | 56 | 30% (20 to 43) | 45 | 0, 0% (0 to 8) | 23% |
+| Mostly fibroglandular | 72 | 19% (12 to 30) | 25 | 1, 4% (1 to 20) | 29% |
+
+Every pair of intervals overlaps, so no group is shown to fare worse. With 14 to 51 cancers a group, a real difference
+could easily hide here. Age was not recorded for 42 patients and tissue for 49; 7 were lactating (5 benign lumps, no
+cancers).
 
 ### Can a site fix this with its own cases?
 
