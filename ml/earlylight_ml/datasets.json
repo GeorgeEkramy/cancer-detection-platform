@@ -16,6 +16,7 @@
   "about": "Breast ultrasound with outlines, BI-RADS grades and biopsy or follow-up", "mb": 67,
   "source": "direct", "licence": "CC-BY-4.0",
   "page": "https://www.cancerimagingarchive.net/collection/breast-lesions-usg/",
+  "mirror": "https://github.com/GeorgeEkramy/cancer-detection-platform/releases/download/data-3/",
   "cite": "Pawłowska A et al. Curated benchmark dataset for ultrasound based breast lesion analysis. Scientific Data 11, 148 (2024). https://doi.org/10.1038/s41597-024-02984-z. Data: https://doi.org/10.7937/9WKK-Q141",
   "urls": [
    "https://www.cancerimagingarchive.net/wp-content/uploads/BrEaST-Lesions_USG-images_and_masks-Dec-15-2023.zip",
