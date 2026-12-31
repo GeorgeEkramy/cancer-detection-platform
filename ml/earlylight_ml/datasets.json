@@ -129,34 +129,12 @@
  {"id": "oral-histology", "organ": "mouth", "modality": "histology", "country": "unstated", "role": "outside test",
   "about": "Mouth tissue slides: normal and carcinoma, no patient numbers. Never learnt from", "mb": 279,
   "source": "mendeley", "ref": "ftmp4cvtmb", "version": 2, "shrink": 768, "licence": "CC-BY-4.0"},
- {
-  "id": "orchid",
-  "organ": "mouth",
-  "modality": "histology",
-  "country": "India",
-  "role": "train",
-  "about": "Fields of mouth lining from 150 patient samples: normal, submucous fibrosis, three grades of carcinoma",
-  "mb": 11000,
-  "source": "zenodo",
-  "ref": "12636426",
-  "also": [
-   "12646943"
-  ],
-  "only": [
-   "train.zip",
-   "val.zip",
-   "test.zip"
-  ],
-  "licence": "CC-BY-4.0",
-  "make": "members",
-  "per_patient": {
-   "normal": 45,
-   "other": 16
-  },
-  "shrink": 768,
+ {"id": "orchid", "organ": "mouth", "modality": "histology", "country": "India", "role": "train",
+  "about": "Fields of mouth lining from 150 patient samples: normal, submucous fibrosis, three grades of carcinoma", "mb": 11000,
+  "source": "zenodo", "ref": "12636426", "also": ["12646943"], "only": ["train.zip", "val.zip", "test.zip"],
+  "licence": "CC-BY-4.0", "make": "members", "per_patient": {"normal": 45, "other": 16}, "shrink": 768,
   "large": true,
-  "cite": "Chaudhary N. et al., ORCHID, Scientific Data (2024). https://doi.org/10.1038/s41597-024-03836-6"
- },
+  "cite": "Chaudhary N. et al., ORCHID, Scientific Data (2024). https://doi.org/10.1038/s41597-024-03836-6"},
  {"id": "ndb-ufes", "organ": "mouth", "modality": "histology", "country": "Brazil", "role": "train",
   "about": "Mouth tissue slide photos: carcinoma and leukoplakia, patients numbered", "mb": 1738,
   "source": "mendeley", "ref": "bbmmm4wgr8", "version": 4, "only": ["images.zip", "ndb-ufes.csv"],
