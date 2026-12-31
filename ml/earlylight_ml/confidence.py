@@ -7,21 +7,32 @@ are too few groups) 2,000 times; shares of cases get Wilson's score interval, wh
 and 100%.
 
     python -m earlylight_ml.confidence breast --work data/work --model artifacts/breast --out docs/results
+
+A set the model has never met is measured the same way: prepare it on its own, give the result a name, and
+add the downloaded pictures to count what the app itself would answer to each one.
+
+    python -m earlylight_ml.prepare breast --datasets breast-lesions-usg --data data/raw --out data/poland
+    python -m earlylight_ml.confidence breast --work data/poland --model artifacts/breast --out docs/results \
+        --name breast-poland --data data/raw --dataset breast-lesions-usg --kinds artifacts/kind
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import math
 import platform
+from collections import Counter
 from importlib import metadata
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageOps
 from sklearn.metrics import roc_auc_score, roc_curve
 
+from earlylight_ml import metrics
 from earlylight_ml.picture import answers, encode, softmax
 
 RESAMPLES = 2000
@@ -81,7 +92,29 @@ def measure(labels: np.ndarray, chances: np.ndarray, classes: list[str], q: dict
     }
 
 
-def run(task: str, work: Path, model: Path) -> dict:
+def as_the_app_reads(task: str, data: Path, dataset: str, model: Path, kinds: Path) -> dict:
+    """The released files on the original pictures, through the app's own steps: what a user is told.
+
+    Counts by the true class, for everyone and for each BI-RADS grade where the set gives one.
+    """
+    from earlylight_ml.predict import Kinds, Model, read
+    from earlylight_ml.readers import READERS, open_set
+
+    loaded, gate = Model.load(model), Kinds.load(kinds)
+    told: dict[str, dict[str, Counter]] = {}
+    with open_set(data, dataset) as archive:
+        for sample in READERS[dataset](archive):
+            with Image.open(io.BytesIO(archive.read(sample.image))) as image:
+                picture = ImageOps.exif_transpose(image).convert("RGB")
+            found = read(loaded, picture, None, gate, task)[0]
+            said = found.get("reason") or found["answer"]
+            grade = sample.extra.get("birads")
+            for group in ("all", *([f"birads_{grade}"] if grade else [])):
+                told.setdefault(group, {}).setdefault(sample.label, Counter())[said] += 1
+    return told
+
+
+def run(task: str, work: Path, model: Path, published: bool = True) -> dict:
     import onnxruntime as ort
 
     meta = json.loads((model / "meta.json").read_text(encoding="utf-8"))
@@ -90,12 +123,14 @@ def run(task: str, work: Path, model: Path) -> dict:
         rows = list(csv.DictReader(handle))
     images = np.load(work / task / "images.npy", mmap_mode="r")
     session = ort.InferenceSession(str(model / "model.onnx"), providers=["CPUExecutionProvider"])
+    outlines = meta.get("outlines", True) and (work / task / "masks.npy").exists()
+    masks = np.load(work / task / "masks.npy") if outlines else None
     splits = {}
     for side in ("test", "outside"):
         index = [i for i, r in enumerate(rows) if r["side"] == side and r["label"] in classes]
         if not index:
             continue
-        scores = []
+        scores, overlaps = [], []
         for start in range(0, len(index), 16):
             part = index[start : start + 16]
             pictures = np.asarray(images[part], dtype=np.float32) / 255
@@ -103,15 +138,26 @@ def run(task: str, work: Path, model: Path) -> dict:
             feed = {"images": pictures.transpose(0, 3, 1, 2) if colour else pictures[:, None]}
             if "answers" in meta:
                 feed["answers"] = np.stack([encode(meta["answers"], rows[i]) for i in part])
-            scores.append(session.run(["scores"], feed)[0])
+            score, outline = session.run(["scores", "outline"], feed)
+            scores.append(score)
+            if masks is not None:
+                for i, found in zip(part, outline, strict=True):
+                    drawn = np.unpackbits(masks[i], axis=-1)[:, : images.shape[2]] > 0
+                    if drawn.any() and rows[i]["outlined"] == "True":
+                        overlaps.append(metrics.dice(drawn, found[0] > 0))
         chances = softmax(np.concatenate(scores) / meta["temperature"])
         labels = np.array([classes.index(rows[i]["label"]) for i in index])
         groups = np.array([rows[i]["group"] for i in index])
         splits[side] = measure(labels, chances, classes, meta["thresholds"], groups)
-        published = meta["results"][side]["auc"]
-        splits[side]["published_auc"] = published
-        if abs(splits[side]["auc"][0] - published) > 0.002:
-            print(f"warning: {task} {side} AUC {splits[side]['auc'][0]:.4f}, published {published:.4f}")
+        if overlaps:
+            splits[side]["dice"] = float(np.mean(overlaps))
+        if published:  # the figures the model was released with: this run should give them again
+            was = meta["results"][side]["auc"]
+            splits[side]["published_auc"] = was
+            if abs(splits[side]["auc"][0] - was) > 0.002:
+                print(f"warning: {task} {side} AUC {splits[side]['auc'][0]:.4f}, published {was:.4f}")
+        else:  # a set met for the first time has no released figures, so the full report is kept here
+            splits[side]["report"] = metrics.report(labels, chances, classes, meta["thresholds"])
     software = {name: metadata.version(name) for name in ("numpy", "onnxruntime", "scikit-learn")}
     return {
         "task": task,
@@ -127,10 +173,18 @@ def main() -> None:
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True, help="folder with model.onnx and meta.json")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--name", help="for a set the model was not released with: the name of its figures")
+    parser.add_argument("--data", type=Path, help="downloaded sets, to count what the app answers")
+    parser.add_argument("--dataset", help="the set to run through the app, with --data")
+    parser.add_argument("--kinds", type=Path, help="folder with the kind-of-picture model, with --data")
     args = parser.parse_args()
-    found = run(args.task, args.work, args.model)
+    found = run(args.task, args.work, args.model, published=not args.name)
+    if args.data:
+        found["app"] = as_the_app_reads(args.task, args.data, args.dataset, args.model, args.kinds)
+        print(args.task, "app", json.dumps(found["app"]["all"]), flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / f"{args.task}.json").write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
+    path = args.out / f"{args.name or args.task}.json"
+    path.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
     for side, part in found["splits"].items():
         brief = {
             k: [round(x, 3) for x in v]

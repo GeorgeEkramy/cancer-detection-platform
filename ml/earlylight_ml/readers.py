@@ -62,6 +62,28 @@ def bus_uclm(archive: zipfile.ZipFile) -> Iterator[Sample]:
         yield Sample(patient=f"bus-uclm:{patient}", label=label, image=name, masks=(mask,))
 
 
+def breast_lesions_usg(archive: Folder) -> Iterator[Sample]:
+    """One scan a patient. A spreadsheet gives the diagnosis (biopsy or follow-up) and BI-RADS."""
+    import openpyxl  # only the spreadsheet readers need it
+
+    listed = next(n for n in archive.namelist() if n.endswith(".xlsx"))
+    book = openpyxl.load_workbook(io.BytesIO(archive.read(listed)), read_only=True)
+    sheet = book.worksheets[0].iter_rows(values_only=True)
+    header = next(sheet)
+    named = {Path(n).name: n for n in archive.namelist() if n.endswith(".png")}
+    for row in (dict(zip(header, values, strict=False)) for values in sheet):
+        if not row["Image_filename"]:
+            continue
+        mask = row["Mask_tumor_filename"]  # a normal breast has none
+        yield Sample(
+            patient=f"breast-lesions-usg:{row['CaseID']}",
+            label=row["Classification"],
+            image=named[row["Image_filename"]],
+            masks=(named[mask],) if mask else (),
+            extra={"birads": str(row["BIRADS"]), "verification": row["Verification"]},
+        )
+
+
 def brisc(archive: zipfile.ZipFile) -> Iterator[Sample]:
     """Class folders give the labels; a second folder holds the tumour outlines under the same file names."""
     names = set(archive.namelist())
@@ -299,6 +321,7 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "bus-bra": bus_bra,
     "busi": busi,
     "bus-uclm": bus_uclm,
+    "breast-lesions-usg": breast_lesions_usg,
     "brisc": brisc,
     "tn5000": tn5000,
     "cdd-cesm": cdd_cesm,
