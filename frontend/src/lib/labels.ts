@@ -76,6 +76,13 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
     limit: msg("A normal answer does not replace reading the whole slide."),
     wrong: msg("This does not look like a cervix smear, so no answer is given."),
   },
+  mouth: {
+    name: msg("Mouth tissue slide"),
+    picture: msg("Mouth tissue: one stained (H&E) field from a microscope slide, not a photograph of the mouth."),
+    of: msg("Probability of carcinoma: {chance}"),
+    limit: msg("No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here."),
+    wrong: msg("This does not look like a stained tissue tile, so no answer is given."),
+  },
 };
 export const CHECKS: Record<string, string> = Object.fromEntries(Object.entries(CHECK_WORDS).map(([task, words]) => [task, words.name]));
 
@@ -93,6 +100,8 @@ export const ANSWERS: Record<string, string> = {
   glioma: msg("Glioma"),
   meningioma: msg("Meningioma"),
   pituitary: msg("Pituitary tumour"),
+  carcinoma: msg("Carcinoma"),
+  no_carcinoma: msg("No carcinoma seen"),
   unsure: msg("Not sure"),
 };
 

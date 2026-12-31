@@ -12,6 +12,7 @@ TASKS = {
     "colon": ("Colon tissue slide", "tumour tissue"),
     "lymph": ("Lymph node tissue", "tumour tissue"),
     "cervix": ("Cervix smear", "cancer or precancer"),
+    "mouth": ("Mouth tissue slide", "carcinoma"),
 }
 ANSWERS = {
     "benign": "likely benign",
@@ -27,6 +28,8 @@ ANSWERS = {
     "glioma": "appearance of a glioma",
     "meningioma": "appearance of a meningioma",
     "pituitary": "appearance of a pituitary tumour",
+    "carcinoma": "carcinoma seen",
+    "no_carcinoma": "no carcinoma seen",
     "unsure": "uncertain",
 }
 
@@ -37,7 +40,7 @@ def report(case: Case) -> dict:
     if case.reading:
         said.append(f"Clinician's own reading: {ANSWERS[case.reading]}.")
     if case.outcome:
-        said.append(f"Confirmed outcome: {case.outcome.replace('no_tumor', 'no tumour')}.")
+        said.append(f"Confirmed outcome: {case.outcome.replace('no_tumor', 'no tumour').replace('_', ' ')}.")
     if case.model:
         said.append(f"Model file {case.model}.")
     said.append("Software decision support, not a diagnosis.")

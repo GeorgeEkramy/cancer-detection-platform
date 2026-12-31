@@ -775,5 +775,11 @@
  "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "皮肤镜：通过皮肤镜观察的单个皮损，而不是手机照片。",
  "This does not look like a dermoscope picture, so no answer is given.": "这看起来不像皮肤镜图像，因此不给出结果。",
  "Melanoma": "黑色素瘤",
- "Squamous cell carcinoma": "鳞状细胞癌"
+ "Squamous cell carcinoma": "鳞状细胞癌",
+ "Mouth tissue slide": "口腔组织切片",
+ "Mouth tissue: one stained (H&E) field from a microscope slide, not a photograph of the mouth.": "口腔组织：显微镜切片上的一个染色（H&E）视野，而不是口腔照片。",
+ "Probability of carcinoma: {chance}": "癌的概率：{chance}",
+ "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "“未见癌”不等于健康：异型增生等预警征象在这里也归为未见癌。",
+ "Carcinoma": "癌",
+ "No carcinoma seen": "未见癌"
 }

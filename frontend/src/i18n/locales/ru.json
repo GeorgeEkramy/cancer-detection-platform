@@ -775,5 +775,11 @@
  "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "Дерматоскоп: одно образование, увиденное через дерматоскоп, а не фото с телефона.",
  "This does not look like a dermoscope picture, so no answer is given.": "Это не похоже на дерматоскопический снимок, поэтому ответ не даётся.",
  "Melanoma": "Меланома",
- "Squamous cell carcinoma": "Плоскоклеточный рак"
+ "Squamous cell carcinoma": "Плоскоклеточный рак",
+ "Mouth tissue slide": "Гистологический препарат ткани полости рта",
+ "Mouth tissue: one stained (H&E) field from a microscope slide, not a photograph of the mouth.": "Ткань полости рта: одно окрашенное (H&E) поле гистологического препарата, а не фотография рта.",
+ "Probability of carcinoma: {chance}": "Вероятность карциномы: {chance}",
+ "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "«Нет карциномы» не значит «здоров»: тревожный признак, например дисплазия, здесь считается отсутствием карциномы.",
+ "Carcinoma": "Карцинома",
+ "No carcinoma seen": "Карцинома не видна"
 }

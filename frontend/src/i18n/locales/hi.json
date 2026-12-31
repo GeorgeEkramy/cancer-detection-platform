@@ -775,5 +775,11 @@
  "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "डर्मोस्कोप: डर्मोस्कोप से देखा गया एक दाग, फ़ोन की फ़ोटो नहीं।",
  "This does not look like a dermoscope picture, so no answer is given.": "यह डर्मोस्कोप तस्वीर जैसी नहीं लगती, इसलिए कोई उत्तर नहीं दिया गया।",
  "Melanoma": "मेलेनोमा",
- "Squamous cell carcinoma": "स्क्वैमस सेल कार्सिनोमा"
+ "Squamous cell carcinoma": "स्क्वैमस सेल कार्सिनोमा",
+ "Mouth tissue slide": "मुख ऊतक स्लाइड",
+ "Mouth tissue: one stained (H&E) field from a microscope slide, not a photograph of the mouth.": "मुख ऊतक: माइक्रोस्कोप स्लाइड का एक अभिरंजित (H&E) क्षेत्र, मुँह की तस्वीर नहीं।",
+ "Probability of carcinoma: {chance}": "कार्सिनोमा की संभावना: {chance}",
+ "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "कार्सिनोमा न होने का अर्थ स्वस्थ होना नहीं है: डिस्प्लेसिया जैसा चेतावनी संकेत यहाँ 'कार्सिनोमा नहीं' में गिना जाता है।",
+ "Carcinoma": "कार्सिनोमा",
+ "No carcinoma seen": "कोई कार्सिनोमा नहीं दिखा"
 }
