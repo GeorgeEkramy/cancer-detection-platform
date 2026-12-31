@@ -32,9 +32,13 @@ score on the publisher's split was a perfect measure of the wrong thing.
 
 - **Thyroid ultrasound:** AUC 0.958 on its own test pictures, 0.755 on a second collection, 38% of cancers called
   benign.
-- **Mammogram:** AUC 0.914 on its own test, "not sure" to 98.5% of a second collection.
-- Both are held back. Colour alone does poorly on them (0.58 and 0.63), so their failure is one of too little, too
-  narrow data rather than a single give-away.
+- **Mammogram:** trained on two hospitals, AUC 0.89 on two outside collections, yet 43% of the cancers of one of
+  them called benign ([model card](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/model-card-mammogram.md)).
+- **Mouth slides:** 1.3% of carcinomas missed on unseen patients of the collection it mostly learnt from, 65% and 61%
+  on two others. Its validation patients came from the training collections and scored AUC 0.97 to 0.99
+  ([model card](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/model-card-mouth.md)).
+- All three are held back. Colour alone does poorly on the thyroid and mammogram tests (0.58 and 0.54), so their
+  failure is one of too little, too narrow data rather than a single give-away.
 
 ## The rule that follows
 
