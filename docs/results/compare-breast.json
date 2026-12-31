@@ -1,0 +1,90 @@
+{
+ "EfficientNet-B0, fine-tuned (ours)": {
+  "test": {
+   "auc": 0.9258555801765679,
+   "sensitivity_at_95_specificity": 0.6153846153846154,
+   "balanced_accuracy": 0.8637226970560303
+  },
+  "outside": {
+   "auc": 0.9085568326947637,
+   "sensitivity_at_95_specificity": 0.6222222222222222,
+   "balanced_accuracy": 0.8199233716475096
+  }
+ },
+ "DINOv2 ViT-S/14": {
+  "test": {
+   "auc": 0.775737751046393,
+   "sensitivity_at_95_specificity": 0.3418803418803419,
+   "balanced_accuracy": 0.6864514086736309
+  },
+  "outside": {
+   "auc": 0.7759897828863347,
+   "sensitivity_at_95_specificity": 0.3888888888888889,
+   "balanced_accuracy": 0.67183908045977
+  }
+ },
+ "BiomedCLIP ViT-B/16": {
+  "test": {
+   "auc": 0.8368330343638986,
+   "sensitivity_at_95_specificity": 0.452991452991453,
+   "balanced_accuracy": 0.7367837923393479
+  },
+  "outside": {
+   "auc": 0.7694763729246489,
+   "sensitivity_at_95_specificity": 0.3,
+   "balanced_accuracy": 0.6881226053639846
+  }
+ },
+ "DINOv2 ViT-S/14, LoRA": {
+  "test": {
+   "auc": 0.8997221342900354,
+   "sensitivity_at_95_specificity": 0.7094017094017094,
+   "balanced_accuracy": 0.8301677746122191,
+   "auc_minus_ours": [
+    -0.026133445886532436,
+    -0.06664372413063847,
+    0.011338808209313244
+   ],
+   "validation_auc": 0.9384312473392934,
+   "rate": 0.0001
+  },
+  "outside": {
+   "auc": 0.8858556832694764,
+   "sensitivity_at_95_specificity": 0.5888888888888889,
+   "balanced_accuracy": 0.7731800766283525,
+   "auc_minus_ours": [
+    -0.022701149425287337,
+    -0.05384893604780071,
+    0.011113358922352348
+   ],
+   "validation_auc": 0.9384312473392934,
+   "rate": 0.0001
+  }
+ },
+ "BiomedCLIP ViT-B/16, LoRA": {
+  "test": {
+   "auc": 0.9148640568393654,
+   "sensitivity_at_95_specificity": 0.6068376068376068,
+   "balanced_accuracy": 0.8296929408040519,
+   "auc_minus_ours": [
+    -0.010991523337202436,
+    -0.03925636390125041,
+    0.014916885085545107
+   ],
+   "validation_auc": 0.9404533844189018,
+   "rate": 0.0005
+  },
+  "outside": {
+   "auc": 0.8806194125159642,
+   "sensitivity_at_95_specificity": 0.43333333333333335,
+   "balanced_accuracy": 0.7455938697318008,
+   "auc_minus_ours": [
+    -0.02793742017879952,
+    -0.0776837809792608,
+    0.00975863054269059
+   ],
+   "validation_auc": 0.9404533844189018,
+   "rate": 0.0005
+  }
+ }
+}

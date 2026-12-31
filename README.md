@@ -226,19 +226,24 @@ calls **9.1% of cancers harmless**, past the 5% limit: at one of them 36 of 75 m
 
 ### Would a larger model do better?
 
-Two large models trained on other pictures were tried as they are: a logistic regression on their frozen features,
-on the same splits (`python -m earlylight_ml.compare`).
+Two large models trained on other pictures were tried on the same splits (`python -m earlylight_ml.compare`): as they
+are, with a logistic regression on their frozen features, and for breast also adapted with LoRA (`--adapt`, Hu et al.,
+2021), which trains small additions inside them.
 
-| AUC · balanced accuracy | Ours: EfficientNet-B0, fine-tuned | BiomedCLIP ViT-B/16, frozen | DINOv2 ViT-S/14, frozen |
-|---|---|---|---|
-| Breast, unseen patients | **0.926 · 86%** | 0.837 · 74% | 0.776 · 69% |
-| Breast, unseen hospital | **0.909 · 82%** | 0.769 · 69% | 0.776 · 67% |
-| Brain, unseen pictures | **1.000 · 99%** | 0.997 · 96% | 0.999 · 91% |
-| Brain, outside collection | **0.996 · 97%** | 0.973 · 80% | 0.954 · 76% |
+| AUC · balanced accuracy (parameters) | Breast, unseen patients | Breast, unseen hospital | Brain, unseen pictures | Brain, outside collection |
+|---|---|---|---|---|
+| **Ours: EfficientNet-B0, fine-tuned** (4M) | **0.926 · 86%** | **0.909 · 82%** | **1.000 · 99%** | **0.996 · 97%** |
+| BiomedCLIP ViT-B/16, adapted with LoRA (86M) | 0.915 · 83% | 0.881 · 75% | not run | not run |
+| BiomedCLIP ViT-B/16, frozen | 0.837 · 74% | 0.769 · 69% | 0.997 · 96% | 0.973 · 80% |
+| DINOv2 ViT-S/14, adapted with LoRA (22M) | 0.900 · 83% | 0.886 · 77% | not run | not run |
+| DINOv2 ViT-S/14, frozen | 0.776 · 69% | 0.776 · 67% | 0.999 · 91% | 0.954 · 76% |
 
-Training the small network on the scans beats borrowing a large one without training it. It does not show which
-network is better once both are fine-tuned: the larger ones were not fine-tuned here (the laptop card has 2 GB). On
-the brain sets part of the lead may also come from learning the look of the collections.
+Adapting closes most of the gap. The adapted models' AUC is 0.011 to 0.028 below ours, and all four 95% intervals of
+that difference include zero (patients resampled 2,000 times,
+[figures](docs/results/compare-breast.json)), so these numbers do not show that either is better. One figure goes the
+other way: at 95% specificity, DINOv2 with LoRA finds 71% of cancers in unseen patients against our 62%. Settings were
+chosen on validation patients; each adapted model is a single run, ours is three averaged and also draws the outline.
+On the brain sets part of our lead may come from learning the look of the collections.
 
 ### Survival
 
