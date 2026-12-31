@@ -73,7 +73,8 @@ reader, which nobody has done yet.
 ## Scan folders
 
 Scans arrive on discs from different places. Add the folders one after another and get one list by date, type and body
-part, with screenshots and other files named apart. A zip of sorted copies can be made with names, numbers, dates of
+part, with screenshots and other files named apart. **Try an example** fills the page with made-up scans, one of them
+with a made-up name written into the picture. A zip of sorted copies can be made with names, numbers, dates of
 birth and the makers' private fields written over, each at its own length so that nothing else in the file moves. It
 all happens in the browser, and the files chosen are never changed.
 

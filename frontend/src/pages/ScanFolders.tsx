@@ -1,9 +1,10 @@
 /** Scans from several discs in one list by date, type and body part, with copies that do not name the patient. */
-import { Download, FolderOpen } from "lucide-react";
+import { Download, FolderOpen, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge, Button, Card, Empty, PageHeader, Select, Table, Warning } from "../components/ui";
 import { msg, t } from "../i18n";
 import { group, preview, readScan, type Scan, type Skipped, sortedPaths, withoutDetails, zip } from "../lib/dicom";
+import { exampleScans } from "../lib/example-scans";
 import { dayOf, percent, whole } from "../lib/format";
 import { notify } from "../lib/notify";
 
@@ -49,8 +50,7 @@ export default function ScanFolders() {
   const [cover, setCover] = useState(0);
   const [missed, setMissed] = useState(0); // files the last copies could not black out
 
-  async function add(list: FileList) {
-    const files = [...list];
+  async function add(files: File[]) {
     setLeft(files.length);
     for (const file of files) {
       const read = await readScan(file);
@@ -99,7 +99,7 @@ export default function ScanFolders() {
         className="sr-only"
         {...(folder && { webkitdirectory: "" })}
         onChange={(event) => {
-          if (event.target.files) void add(event.target.files);
+          if (event.target.files) void add([...event.target.files]);
         }}
       />
     </label>
@@ -112,6 +112,11 @@ export default function ScanFolders() {
         <div className="flex flex-wrap gap-2">
           {picker(t("Add a folder"), true)}
           {picker(t("Add files"), false)}
+          {scans.length + skipped.length + left === 0 && (
+            <Button onClick={() => void add(exampleScans())}>
+              <Sparkles aria-hidden className="size-4" /> {t("Try an example")}
+            </Button>
+          )}
           {scans.length + skipped.length > 0 && (
             <Button
               onClick={() => {

@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- **Try an example** on the Scan folders page: made-up scans from two visits and an ultrasound with a made-up name
+  written into the picture, built in the browser, to see the sorting, the name removal and the cover without a disc
+  ([#208](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/208)).
 - Audit events, which hold names and addresses, are now removed after 365 days
   (`EARLYLIGHT_AUDIT_RETENTION_DAYS`) instead of being kept for ever
   ([#200](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/200)).

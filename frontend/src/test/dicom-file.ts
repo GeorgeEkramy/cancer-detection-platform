@@ -1,15 +1,7 @@
 /** A small DICOM file made by hand, with identifying fields in the usual places and in awkward ones. */
-export const ascii = (text: string) => [...new TextEncoder().encode(text)];
-const u16 = (n: number) => [n & 255, (n >> 8) & 255];
-const u32 = (n: number) => [...u16(n & 0xffff), ...u16(n >>> 16)];
+import { ascii, dicomFile, element, u16, u32 } from "../lib/example-scans";
 
-/** One element in explicit little endian, padded to an even length as the standard asks. */
-export function element(tag: string, vr: string, value: string | number[]) {
-  const bytes = typeof value === "string" ? ascii(value) : [...value];
-  if (bytes.length % 2) bytes.push(vr === "UI" ? 0 : 32);
-  const long = ["OB", "OW", "SQ", "UN"].includes(vr);
-  return [...u16(Number.parseInt(tag.slice(0, 4), 16)), ...u16(Number.parseInt(tag.slice(4), 16)), ...ascii(vr), ...(long ? [0, 0, ...u32(bytes.length)] : u16(bytes.length)), ...bytes];
-}
+export { ascii, element };
 
 // Pixel data as a compressed file holds it: of unstated length, in items, closed by a delimiter.
 const item = (bytes: number[]) => [...u16(0xfffe), ...u16(0xe000), ...u32(bytes.length), ...bytes];
@@ -60,6 +52,5 @@ function build(name: string, date: string, modality: string, burned: string, pix
     ...element("00400275", "SQ", item(nested)),
     ...pixels,
   ];
-  const meta = element("00020010", "UI", syntax);
-  return new File([new Uint8Array([...new Array(128).fill(0), ...ascii("DICM"), ...element("00020000", "UL", u32(meta.length)), ...meta, ...body])], name);
+  return dicomFile(name, syntax, body);
 }
