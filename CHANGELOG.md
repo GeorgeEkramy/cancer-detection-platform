@@ -64,6 +64,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- Training validated 32 pictures at once whatever their size, which ran a 2 GB card out of memory on 512-pixel
+  pictures; it now takes twice the training batch.
 - The glioma test set downloads: its outlines name no source series, so each is now matched to the post-contrast T1
   of its own study, and only pre-operative outlines count
   ([#206](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/206)).
