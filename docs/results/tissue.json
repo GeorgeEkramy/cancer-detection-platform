@@ -1,0 +1,65 @@
+{
+ "limit": 0.3,
+ "CRC-VAL-HE-7K": {
+  "tiles": 2111,
+  "called_no_tumour": 1085,
+  "shown": 0.9852534562211982,
+  "right": 0.8578110383536015,
+  "by_type": {
+   "stroma_muscle": [
+    125,
+    0.872
+   ],
+   "immune_cells": [
+    33,
+    0.9696969696969697
+   ],
+   "debris_mucus": [
+    278,
+    0.8093525179856115
+   ],
+   "normal_lining": [
+    269,
+    0.6951672862453532
+   ],
+   "fat": [
+    364,
+    1.0
+   ]
+  },
+  "tumour_tiles_shown_a_harmless_type": 3,
+  "six_classes_balanced_accuracy_all_tiles": 0.8858709159504562,
+  "colour_alone_balanced_accuracy": 0.43683268357124455
+ },
+ "Kather 2016": {
+  "tiles": 3750,
+  "called_no_tumour": 2805,
+  "shown": 0.986096256684492,
+  "right": 0.824295010845987,
+  "by_type": {
+   "stroma_muscle": [
+    714,
+    0.6918767507002801
+   ],
+   "immune_cells": [
+    426,
+    0.9976525821596244
+   ],
+   "debris_mucus": [
+    475,
+    0.6778947368421052
+   ],
+   "normal_lining": [
+    689,
+    0.8432510885341074
+   ],
+   "fat": [
+    462,
+    0.9913419913419913
+   ]
+  },
+  "tumour_tiles_shown_a_harmless_type": 0,
+  "six_classes_balanced_accuracy_all_tiles": 0.8423999999999999,
+  "colour_alone_balanced_accuracy": 0.6986666666666667
+ }
+}
