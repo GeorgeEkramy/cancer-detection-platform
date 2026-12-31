@@ -204,8 +204,9 @@ check like that is not offered. [Model card](docs/model-card-thyroid.md).
 
 ### Mammogram: trained, not released
 
-AUC 0.914 on its own test pictures, where it still says "not sure" to half. On a second collection it says "not sure"
-to 98.5%. [Model card](docs/model-card-mammogram.md).
+Trained again on 3,377 mammograms from two hospitals, it ranks cancers well elsewhere (AUC 0.97 on an Iraqi
+collection, 0.73 on a Cypriot one) but misses the limits fixed before training: it calls 43% of the Cypriot cancers
+benign and says "not sure" to 71% of its CMMD test pictures. [Model card](docs/model-card-mammogram.md).
 
 ### Cervical smear: trained, not released
 
