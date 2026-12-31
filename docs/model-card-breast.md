@@ -25,6 +25,7 @@ per class, set to leave out a true class about 5% of the time. Both are fitted o
 | BUS-BRA | 1,875 (1,064 patients) | Brazil | Training, validation, test |
 | BUSI | 780 (no patient numbers) | Egypt | Training, validation, test |
 | BUS-UCLM | 683, of which 264 have a lesion | Spain | Outside test only |
+| BrEaST-Lesions-USG | 256 (one a patient), of which 252 have a lesion | Poland | Outside test only, added after release |
 
 All CC BY 4.0. A patient's pictures, and near copies of a picture, are all on one side of the split. Eight pictures
 whose near copies carry a different label were set aside. Training: 1,891 pictures; validation: 359; test: 360 with
@@ -34,23 +35,24 @@ a lesion.
 
 Measured on the exported file.
 
-| | Unseen patients | Unseen hospital |
-|---|---|---|
-| Cases (malignant) | 360 (117) | 264 (90) |
-| AUC | 0.926 | 0.909 |
-| Average precision | 0.863 | 0.847 |
-| Cancers found at 95% specificity | 62% | 62% |
-| Answered "not sure" | 26% | 30% |
-| Cancers called benign | 4.3% | 6.7% |
-| Benign called malignant | 8.6% | 6.9% |
-| Accuracy when it does answer | 90.3% | 90.3% |
-| Brier score (lower is better) | 0.108 | 0.117 |
-| Calibration error (lower is better) | 0.056 | 0.060 |
-| Outline overlap (Dice) | 0.861 | 0.719 |
+| | Unseen patients | Unseen hospital, Spain | Unseen centres, Poland |
+|---|---|---|---|
+| Cases (malignant) | 360 (117) | 264 (90) | 252 (98) |
+| AUC | 0.926 | 0.909 | 0.867 |
+| Average precision | 0.863 | 0.847 | 0.807 |
+| Cancers found at 95% specificity | 62% | 62% | 45% |
+| Answered "not sure" | 26% | 30% | 28% |
+| Cancers called benign | 4.3% | 6.7% | 2.0% |
+| Benign called malignant | 8.6% | 6.9% | **24.0%** |
+| Accuracy when it does answer | 90.3% | 90.3% | 78.6% |
+| Brier score (lower is better) | 0.108 | 0.117 | 0.190 |
+| Calibration error (lower is better) | 0.056 | 0.060 | 0.175 |
+| Outline overlap (Dice) | 0.861 | 0.719 | 0.767 |
 
-**95% intervals.** AUC 0.926 (0.889 to 0.957) on the test set and 0.909 (0.839 to 0.957) on the unseen hospital;
-cancers called benign 4.3% (1.8 to 9.6) and 6.7% (3.1 to 13.8). AUC intervals resample patients (near-copy groups for
-BUSI, which numbers none) 2,000 times; shares use Wilson's score interval. [Every figure](results/breast.json).
+**95% intervals.** AUC 0.926 (0.889 to 0.957) on the test set, 0.909 (0.839 to 0.957) in Spain and 0.867 (0.818 to
+0.908) in Poland; cancers called benign 4.3% (1.8 to 9.6), 6.7% (3.1 to 13.8) and 2.0% (0.6 to 7.1). AUC intervals
+resample patients (near-copy groups for BUSI, which numbers none) 2,000 times; shares use Wilson's score interval.
+Every figure: [test and Spain](results/breast.json), [Poland](results/breast-poland.json).
 
 ![ROC, calibration, decision curve and learning curve](breast-results.png)
 
@@ -71,6 +73,36 @@ The sets do not record age or ethnicity, so fairness across them **could not be 
 **What colour alone does.** A logistic regression that sees only the mean and spread of each channel, fitted on the
 same training pictures (`python -m earlylight_ml.shortcut breast --work data/work`), scores AUC 0.46 on the
 test pictures and 0.65 on the other hospital's (the model: 0.93 and 0.91). Brightness is no shortcut here.
+
+### A second unseen country
+
+The released model read BrEaST-Lesions-USG once, unchanged: same size, temperature and thresholds. The rules were
+written down [before the files were downloaded](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/183).
+Five radiologists or oncologists collected the pictures in Poland in 2019 to 2022 on Hitachi, Esaote, Samsung and
+Philips scanners; every diagnosis rests on a core needle biopsy or more than two years of follow-up
+([paper](https://doi.org/10.1038/s41597-024-02984-z)). No picture is a near copy of one in a training set.
+
+**It missed few cancers and raised many false alarms.** 2 of 98 cancers were called benign, but 37 of 154 benign
+lumps were called malignant, and the probabilities were much further from the truth (calibration error 0.175 against
+0.060 in Spain). The thresholds were fitted on Brazilian and Egyptian patients and did not carry over.
+
+Where the false alarms are, by the BI-RADS grade the Polish radiologists gave:
+
+| BI-RADS | Benign lumps | Called malignant | Cancers | Called benign |
+|---|---:|---:|---:|---:|
+| 2 "benign" | 30 | 5 | 0 | |
+| 3 "probably benign" | 37 | 2 | 0 | |
+| 4a "low suspicion" | 43 | 8 | 1 | 0 |
+| 4b "moderate suspicion" | 30 | 12 | 16 | 1 |
+| 4c "high suspicion" | 8 | 6 | 41 | 1 |
+| 5 "highly suggestive of malignancy" | 6 | 4 | 40 | 0 |
+
+30 of the 87 benign lumps graded 4a or higher were called malignant, against 7 of 67 graded 2 or 3: the model is
+mostly wrong where the radiologists were suspicious too. This set cannot say anything about cancers missed among
+BI-RADS 3 lesions, because it has none.
+
+Read through the app's own steps, which also refuse some pictures, 2 of the 256 were turned away as not a breast
+ultrasound (one of them a cancer). The 4 pictures of normal breasts were answered "not sure" (2) or benign (2).
 
 ## Tried and not adopted
 
@@ -94,11 +126,14 @@ noise.
 
 - **It is weakest where it would matter most.** Among lesions radiologists rated "probably benign", 2 of 7 cancers
   were called benign. A benign answer must not be used to cancel follow-up.
-- **Outlines are clearly worse on a new hospital** (0.72 against 0.86). Check the outline before using a diameter.
+- **False alarms can be far more frequent elsewhere.** 24% of benign lumps were called malignant in Poland, against
+  7% in Spain. A malignant answer means the lesion needs a closer look, not that it is cancer.
+- **Outlines are clearly worse on a new hospital** (0.72 in Spain, 0.77 in Poland, against 0.86). Check the outline
+  before using a diameter.
 - **Slightly optimistic thresholds.** The validation patients chose the best epoch and then set the thresholds, so
-  the 5% promise is a little generous: test cancers were called benign 4.3% of the time here, but 6.7% at the other
-  hospital.
-- **Only the kinds of picture seen.** Three countries, a handful of scanners. Colour Doppler, elastography and
+  the 5% promise is a little generous, and it moved between places: cancers were called benign 4.3% of the time on
+  the test patients, 6.7% in Spain and 2.0% in Poland.
+- **Only the kinds of picture seen.** Four countries, a handful of scanners. Colour Doppler, elastography and
   handheld probes were not measured.
 - **BUSI gives no patient numbers**, so two different views of one Egyptian patient could be on both sides.
 

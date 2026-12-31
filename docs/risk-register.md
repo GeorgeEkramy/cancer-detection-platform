@@ -11,7 +11,8 @@ remaining harm is limited.
 
 | ID | Hazard | Cause | What stands against it | Left over |
 |---|---|---|---|---|
-| C1 | A breast cancer is read as benign and follow-up is dropped | 4.3% of test cancers, 6.7% at the outside hospital; 2 of 7 among BI-RADS 3 | "Not sure" answers (`ml/earlylight_ml/picture.py`); warning beside a benign answer (`frontend/src/components/Finding.tsx`); outcomes recorded | **High**. [#59](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/59) |
+| C1 | A breast cancer is read as benign and follow-up is dropped | 4.3% of test cancers, 6.7% in Spain, 2.0% in Poland; 2 of 7 among BI-RADS 3 | "Not sure" answers (`ml/earlylight_ml/picture.py`); warning beside a benign answer (`frontend/src/components/Finding.tsx`); outcomes recorded | **High**. [#59](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/59) |
+| C19 | A benign breast lump is read as malignant: worry, and a biopsy that was not needed | 8.6% on test patients and 6.9% in Spain, but 24% in Poland | "Not sure" answers; the answer says to see a doctor, never that it is cancer; optional own reading first | **High** where the check has not been measured locally |
 | C2 | A brain lesion is read as "no tumour seen" | Metastases, lymphoma, stroke and abscess were never shown to the model; one slice only | Warning beside that answer | **High** |
 | C3 | Worse performance at another site | Other scanners and settings. Breast outlines fall from Dice 0.86 to 0.72; one in five outside brain slices is refused | Outside results published; wrong-picture gate (`ml/earlylight_ml/gate.py`) | **High** until checked at the site. [#66](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66) |
 | C4 | The brain scores are believed | No patient numbers in the public data; the outside set shares a source | Said in the [model card](model-card-brain.md) and README | **High** |

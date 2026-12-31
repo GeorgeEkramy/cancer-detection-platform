@@ -122,22 +122,24 @@ How each set's labels were made: [reference standard](docs/reference-standard.md
 
 ### Breast ultrasound
 
-Trained on patients from Brazil and Egypt, then tested on patients it had not seen and on a Spanish hospital.
-[Model card](docs/model-card-breast.md).
+Trained on patients from Brazil and Egypt, then tested on patients it had not seen, on a Spanish hospital and, after
+release, on centres in Poland. [Model card](docs/model-card-breast.md).
 
-| | Unseen patients | Unseen hospital |
-|---|---|---|
-| Cases (malignant) | 360 (117) | 264 (90) |
-| AUC | 0.926 | 0.909 |
-| Accuracy when it does answer | 90.3% | 90.3% |
-| Answered "not sure" | 26% | 30% |
-| Cancers called benign | 4.3% | 6.7% |
-| Outline overlap (Dice) | 0.861 | 0.719 |
+| | Unseen patients | Unseen hospital, Spain | Unseen centres, Poland |
+|---|---|---|---|
+| Cases (malignant) | 360 (117) | 264 (90) | 252 (98) |
+| AUC | 0.926 | 0.909 | 0.867 |
+| Accuracy when it does answer | 90.3% | 90.3% | 78.6% |
+| Answered "not sure" | 26% | 30% | 28% |
+| Cancers called benign | 4.3% | 6.7% | 2.0% |
+| Benign called malignant | 8.6% | 6.9% | 24.0% |
+| Outline overlap (Dice) | 0.861 | 0.719 | 0.767 |
 
 ![ROC, calibration, decision curve and learning curve](docs/breast-results.png)
 
 **Where it fails:** among lesions radiologists rate "probably benign" (BI-RADS 3), it called 2 of 7 cancers benign.
-Its outlines are clearly worse at the new hospital. A benign answer is never a reason to skip follow-up.
+In Poland it called a quarter of the benign lumps malignant. Its outlines are clearly worse at new hospitals. A benign
+answer is never a reason to skip follow-up, and a malignant one is not a diagnosis.
 
 ### Brain MRI
 
@@ -340,6 +342,7 @@ in Colab. The main ones:
 | [BUS-BRA](https://zenodo.org/records/8231412) | 1,875 breast ultrasound images with outlines, 1,064 patients | Brazil | CC BY 4.0 | Training |
 | [BUSI](https://doi.org/10.1016/j.dib.2019.104863) | 780 breast ultrasound images with outlines | **Egypt** | CC BY 4.0 | Training |
 | [BUS-UCLM](https://data.mendeley.com/datasets/7fvgj4jsp7) | 683 breast ultrasound images with outlines | Spain | CC BY 4.0 | Outside test |
+| [BrEaST-Lesions-USG](https://www.cancerimagingarchive.net/collection/breast-lesions-usg/) | 256 breast ultrasound images with BI-RADS grades, one a patient | Poland | CC BY 4.0 | Outside test |
 | [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training |
 | [PMRAM](https://data.mendeley.com/datasets/m7w55sw88b) | Brain MRI images, 938 used after removing copies | Bangladesh | CC BY 4.0 | Outside test |
 | [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
