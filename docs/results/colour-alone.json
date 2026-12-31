@@ -7,5 +7,5 @@
  "cervix": {"test": [1.0, 1.0], "outside": [0.625, null]},
  "thyroid": {"test": [0.958, 0.576], "outside": [0.755, null]},
  "mammogram": {"test": [0.843, 0.544], "outside": [0.891, 0.63]},
- "mouth": {"test": [0.986, 0.633], "outside": [0.427, 0.626]}
+ "mouth": {"test": [0.877, 0.642], "outside": [0.613, 0.401]}
 }

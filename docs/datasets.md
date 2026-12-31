@@ -1,6 +1,6 @@
 # Datasets
 
-Every dataset the project was built or tested on: 37 of them, about 37 GB in all. None is stored in the
+Every dataset the project was built or tested on: 38 of them, about 48 GB in all. None is stored in the
 repository; each keeps its own licence. This page is written from
 [`datasets.json`](../ml/earlylight_ml/datasets.json), and a scheduled job asks each host every month whether it still
 serves its set.
@@ -100,7 +100,8 @@ it differs from what the original publisher states.
 
 | Dataset | What it is | From | Licence | Size | Used for | Name |
 |---|---|---|---|---:|---|---|
-| [oral-histology](https://data.mendeley.com/datasets/ftmp4cvtmb/2) | Mouth tissue slides: normal and carcinoma | unstated | CC-BY-4.0 | 279 MB | Training: mouth | `oral-histology` |
+| [oral-histology](https://data.mendeley.com/datasets/ftmp4cvtmb/2) | Mouth tissue slides: normal and carcinoma, no patient numbers. Never learnt from | unstated | CC-BY-4.0 | 279 MB | Outside test: mouth | `oral-histology` |
+| [orchid](https://zenodo.org/records/12636426) | Fields of mouth lining from 150 patient samples: normal, submucous fibrosis, three grades of carcinoma | India | CC-BY-4.0 | 11.0 GB | Training: mouth | `orchid` |
 | [ndb-ufes](https://data.mendeley.com/datasets/bbmmm4wgr8/4) | Mouth tissue slide photos: carcinoma and leukoplakia, patients numbered | Brazil | CC-BY-4.0 | 1.7 GB | Training: mouth | `ndb-ufes` |
 | [sinaiu-omp](https://data.mendeley.com/datasets/y9cjhmf8rz/1) | Mouth tissue slide photos: carcinoma and benign tumours. Its normal folder is mostly not mouth lining | Egypt | CC-BY-4.0 | 595 MB | Outside test: mouth | `sinaiu-omp` |
 
@@ -133,6 +134,7 @@ it differs from what the original publisher states.
 - **tcga-cdr**: Liu J et al. An integrated TCGA pan-cancer clinical data resource. Cell 173 (2018) 400-416.
 - **tcga-reports**: Kefeli J, Tatonetti N. TCGA-Reports: a machine-readable pathology report resource. Patterns 5 (2024) 100933.
 - **apcdata-cervix**: Cuña Cabrera P. et al., APCData cervical cytology cells, Mendeley Data (2024). https://doi.org/10.17632/ytd568rh3p.1
+- **orchid**: Chaudhary N. et al., ORCHID, Scientific Data (2024). https://doi.org/10.1038/s41597-024-03836-6
 - **tn5000**: Zhang H. et al., TN5000: an ultrasound image dataset for thyroid nodule detection and classification, Scientific Data 12, 1437 (2025). https://doi.org/10.6084/m9.figshare.28455641
 - **liver-us**: Xu Y. et al., Annotated Ultrasound Liver images, Zenodo (2022). https://doi.org/10.5281/zenodo.7272660
 - **thyroid-ptc-us**: Construction of a Multimodal Machine Learning Model for Papillary Thyroid Carcinoma Based on Pathomics and Ultrasound Radiomics Data, Mendeley Data. https://doi.org/10.17632/dp7zp2pb2v.1

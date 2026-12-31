@@ -98,7 +98,7 @@ def augment(
     `extra` adds what differs between the machines and laboratories the model has not seen (tasks.json
     "augment"): stretch, width against height; speckle, ultrasound's grain; gain, brighter or darker with
     depth; shadow, the dark strip behind a dense lesion; tint, each colour channel on its own, as stains
-    differ.
+    differ; soften, a smaller picture or softer lens.
     """
     extra = extra or {}
     n, device = images.shape[0], images.device
@@ -124,6 +124,10 @@ def scanner_changes(images: torch.Tensor, extra: dict) -> torch.Tensor:
     """What changes a picture's grey levels and colours from one machine to the next, never its shapes."""
     (n, channels, height, width), device = images.shape, images.device
     some = lambda *shape: torch.rand(*shape, device=device)  # noqa: E731
+    if "soften" in extra:  # shrunk by up to 1 + soften, then grown back
+        scale = 1 / (1 + extra["soften"] * some(1).item())
+        small = F.interpolate(images, scale_factor=scale, mode="bilinear", antialias=True)
+        images = F.interpolate(small, size=(height, width), mode="bilinear")
     if "tint" in extra:
         images = images * (1 + (some(n, channels, 1, 1) - 0.5) * extra["tint"])
     if "gain" in extra:
