@@ -58,7 +58,7 @@
   "size": 320,
   "outlines": false,
   "train": {"epochs": 20, "batch": 8, "lr": 2e-4, "patience": 6, "members": 3, "turn": 360,
-   "augment": {"tint": 0.4, "stretch": 0.1}}
+   "augment": {"tint": 0.4, "stretch": 0.1, "soften": 1.0}}
  },
  "colon": {
   "datasets": ["kather-2016", "crc-val-7k"],
