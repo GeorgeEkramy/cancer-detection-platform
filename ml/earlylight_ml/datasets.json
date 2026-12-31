@@ -134,7 +134,7 @@
   "source": "mendeley", "ref": "bbmmm4wgr8", "version": 4, "only": ["images.zip", "ndb-ufes.csv"],
   "licence": "CC-BY-4.0"},
  {"id": "sinaiu-omp", "organ": "mouth", "modality": "histology", "country": "Egypt", "role": "outside test",
-  "about": "Mouth tissue slide photos: normal, carcinoma and benign tumours", "mb": 595,
+  "about": "Mouth tissue slide photos: carcinoma and benign tumours. Its normal folder is mostly not mouth lining", "mb": 595,
   "source": "mendeley", "ref": "y9cjhmf8rz", "version": 1, "shrink": 1536, "under": ["SinaiU-OMP Dataset/Images/"],
   "licence": "CC-BY-4.0"},
  {"id": "tn5000", "organ": "thyroid", "modality": "ultrasound", "country": "China", "role": "train",

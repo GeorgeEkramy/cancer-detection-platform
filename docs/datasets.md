@@ -100,7 +100,7 @@ it differs from what the original publisher states.
 |---|---|---|---|---:|---|---|
 | [oral-histology](https://data.mendeley.com/datasets/ftmp4cvtmb/2) | Mouth tissue slides: normal and carcinoma | unstated | CC-BY-4.0 | 279 MB | Training: mouth | `oral-histology` |
 | [ndb-ufes](https://data.mendeley.com/datasets/bbmmm4wgr8/4) | Mouth tissue slide photos: carcinoma and leukoplakia, patients numbered | Brazil | CC-BY-4.0 | 1.7 GB | Training: mouth | `ndb-ufes` |
-| [sinaiu-omp](https://data.mendeley.com/datasets/y9cjhmf8rz/1) | Mouth tissue slide photos: normal, carcinoma and benign tumours | Egypt | CC-BY-4.0 | 595 MB | Outside test: mouth | `sinaiu-omp` |
+| [sinaiu-omp](https://data.mendeley.com/datasets/y9cjhmf8rz/1) | Mouth tissue slide photos: carcinoma and benign tumours. Its normal folder is mostly not mouth lining | Egypt | CC-BY-4.0 | 595 MB | Outside test: mouth | `sinaiu-omp` |
 
 ## Thyroid
 

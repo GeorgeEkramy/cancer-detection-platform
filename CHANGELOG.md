@@ -8,6 +8,11 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A mouth tissue slide check was trained on newly added patient-numbered data and **held back**: "not sure" to 66% of
+  unseen Brazilian slides, and never "no carcinoma" on Egyptian ones. Found on the way: an outside set whose "normal"
+  folder is mostly not mouth lining, and 16 pictures in an older set filed as both normal and carcinoma
+  ([#191](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/191),
+  [card](docs/model-card-mouth.md)).
 - Naming the tissue of a colon tile with no tumour was tried twice and **held back**: right 86% and 82% of the time
   on tiles never learnt from, under the 90% bar ([#177](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/177),
   [card](docs/model-card-colon.md#naming-the-tissue-tried-twice-not-released)).
