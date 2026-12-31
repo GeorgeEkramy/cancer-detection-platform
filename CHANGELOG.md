@@ -8,6 +8,11 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The mouth slide check was trained again with [ORCHID](https://zenodo.org/records/12636426) (150 numbered patients,
+  normal lining included) and stays **held back**: it misses 1.3% of carcinomas on unseen ORCHID patients but 65% on
+  unseen Brazilian ones and 61% on another laboratory's slides
+  ([#193](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/193),
+  [card](docs/model-card-mouth.md)).
 - A mammogram check was trained again on seven times more pictures (CMMD with CDD-CESM, cropped to the breast) and
   tested on a second outside set from Cyprus. It reads elsewhere far better than before (AUC 0.89, up from 0.78) and is
   **held back**: it calls 43% of the Cyprus cancers benign and says "not sure" to 71% of the CMMD test pictures
