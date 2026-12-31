@@ -16,7 +16,7 @@
   "train": {"epochs": 20, "batch": 8, "lr": 2e-4, "patience": 6, "members": 3}
  },
  "mammogram": {
-  "datasets": ["cdd-cesm"],
+  "datasets": ["cmmd", "cdd-cesm", "mammogram-mastery", "cyprus-masses"],
   "classes": ["benign", "malignant"],
   "colour": false,
   "size": 320,
