@@ -2,7 +2,7 @@
 import dicomParser from "dicom-parser";
 import { describe, expect, it } from "vitest";
 import { group, looksDicom, openPicture, preview, readScan, type Scan, sortedPaths, withoutDetails, zip } from "../lib/dicom";
-import { ascii, dicom, element, jpegDicom, region } from "./dicom-file";
+import { ascii, dicom, element, jpegDicom, losslessDicom, region } from "./dicom-file";
 
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 
@@ -104,5 +104,18 @@ it("opens a file's picture for checking, with its scale where the file gives one
   expect([shot.mm, ...shot.rgba.filter((_, i) => i % 4 === 0)]).toEqual([0.5, 0, 128, 255, 255]);
   expect((await openPicture(dicom("u.dcm", "20260105", "US", "", false, region(0.02))))!.mm).toBeCloseTo(0.2);
   expect(await openPicture(dicom("c.dcm", "20260105", "US", "", true))).toBeNull(); // compressed some other way
+});
+
+
+
+it("opens a lossless JPEG picture, signed values read from the bits the file uses", async () => {
+  // 2 by 2 frames encoded by GDCM from [0, 1000, 2000, 4095], [-1024, 0, 1000, 3000] and [-1000, 0, 500, 1000]
+  const u12 = [255, 216, 255, 195, 0, 11, 16, 0, 2, 0, 2, 1, 1, 17, 0, 255, 196, 0, 23, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 11, 12, 16, 255, 218, 0, 8, 1, 1, 0, 1, 0, 0, 199, 208, 253, 10, 11, 255, 0, 255, 217, 0];
+  const s16 = [255, 216, 255, 195, 0, 11, 16, 0, 2, 0, 2, 1, 1, 17, 0, 255, 196, 0, 21, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 15, 255, 218, 0, 8, 1, 1, 0, 1, 0, 0, 190, 0, 32, 3, 244, 62, 135, 255, 217, 0];
+  const s12 = [255, 216, 255, 195, 0, 11, 16, 0, 2, 0, 2, 1, 1, 17, 0, 255, 196, 0, 23, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 10, 11, 15, 255, 218, 0, 8, 1, 1, 0, 1, 0, 0, 223, 6, 31, 162, 187, 135, 211, 255, 217, 0];
+  const greys = async (frame: number[], stored: number, signed: boolean) => (await openPicture(losslessDicom(frame, stored, signed)))!.rgba.filter((_, i) => i % 4 === 0);
+  expect([...(await greys(u12, 12, false))]).toEqual([0, 62, 125, 255]);
+  expect([...(await greys(s16, 16, true))]).toEqual([0, 65, 128, 255]);
+  expect([...(await greys(s12, 12, true))]).toEqual([0, 128, 191, 255]);
 });
 

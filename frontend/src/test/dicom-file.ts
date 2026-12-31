@@ -32,7 +32,14 @@ export function jpegDicom() {
   return build("us.dcm", "20260105", "US", "", [...COMPRESSED, ...element("fffcfffc", "OB", [9, 9])], "1.2.840.10008.1.2.4.50", colour);
 }
 
-function build(name: string, date: string, modality: string, burned: string, pixels: number[], syntax: string, colour: number[]) {
+/** A 2 by 2 grey picture of 16 bits as hospital archives often store it: lossless JPEG (from GDCM). */
+export function losslessDicom(frame: number[], stored: number, signed: boolean) {
+  const pixels = [...u16(0x7fe0), ...u16(0x0010), ...ascii("OB"), 0, 0, ...u32(0xffffffff), ...item([]), ...item(frame), ...u16(0xfffe), ...u16(0xe0dd), ...u32(0)];
+  const grey = [...element("00280002", "US", u16(1)), ...element("00280101", "US", u16(stored)), ...element("00280103", "US", u16(signed ? 1 : 0))];
+  return build("ct.dcm", "20260105", "CT", "", pixels, "1.2.840.10008.1.2.4.70", grey, 16);
+}
+
+function build(name: string, date: string, modality: string, burned: string, pixels: number[], syntax: string, colour: number[], bits = 8) {
   const nested = element("00400006", "PN", "Nested^Name");
   const body = [
     ...element("00080020", "DA", date),
@@ -48,7 +55,7 @@ function build(name: string, date: string, modality: string, burned: string, pix
     ...colour,
     ...element("00280010", "US", u16(2)),
     ...element("00280011", "US", u16(2)),
-    ...element("00280100", "US", u16(8)),
+    ...element("00280100", "US", u16(bits)),
     ...(burned ? element("00280301", "CS", burned) : []),
     ...element("00400275", "SQ", item(nested)),
     ...pixels,

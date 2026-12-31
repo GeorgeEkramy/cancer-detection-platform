@@ -59,7 +59,8 @@ nobody can say which one is urgent.
 <img src="docs/app-check.png" width="72%" alt="A brain MRI checked: the answer, how likely, and the tumour outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
 
 **Check a scan** takes PNG, JPEG or DICOM. The picture is taken out of a DICOM file in the browser, so nothing else
-in the file is sent, and the file's pixel spacing gives sizes in millimetres. An ultrasound uploaded as a capture of the
+in the file is sent, and the file's pixel spacing gives sizes in millimetres. Uncompressed, baseline JPEG and
+lossless JPEG files open, the last being how many hospital archives store them. An ultrasound uploaded as a capture of the
 whole scanner screen is read from its scan ([measured](docs/model-card-breast.md#whole-screen-captures)).
 
 The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. Four

@@ -26,6 +26,7 @@
     "@tesseract.js-data/rus": "^1.0.0",
     "@tesseract.js-data/spa": "^1.0.0",
     "dicom-parser": "^1.8.21",
+    "jpeg-lossless-decoder-js": "^2.1.2",
     "lucide-react": "^1.96.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
