@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- Audit events, which hold names and addresses, are now removed after 365 days
+  (`EARLYLIGHT_AUDIT_RETENTION_DAYS`) instead of being kept for ever
+  ([#200](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/200)).
 - DICOM pictures compressed with **lossless JPEG**, common in hospital archives, open in the check, decoded in the
   browser by a small decoder loaded only when such a file is chosen
   ([#198](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/198)).

@@ -39,7 +39,7 @@ remaining harm is limited.
 | P2 | A name is typed as a case label | Free text | Hint; encrypted; only the owner reads it | Medium: not enforced |
 | P3 | A "de-identified" copy still identifies | Text in pixels or descriptions; dates and unique identifiers kept | Identifying tags and private tags written over (`frontend/src/lib/dicom.ts`); series likely to show a name in the pixels are marked, and their top can be blacked out; the page says what stays | Medium |
 | P4 | Real patient data goes into the public demo | The demo is open to anyone | Demo saves nothing; example pictures offered | Medium: a picture checked is still sent |
-| P5 | Audit entries keep usernames and addresses for ever | No retention rule | Administrators only | Medium |
+| P5 | Audit entries keep usernames and addresses longer than needed | A log nobody prunes | Removed after 365 days, adjustable per deployment; only administrators read them all | Low: copies in database backups last as long as the backups |
 
 ## Integrity and operation
 
