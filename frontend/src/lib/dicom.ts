@@ -117,12 +117,13 @@ const repaint: Repaint = async (jpeg, share) => {
   return { jpeg: await bytesOf(blob), rgba: data, width: bitmap.width, height: bitmap.height };
 };
 
-const BASELINE_JPEG = "1.2.840.10008.1.2.4.50";
+const BASELINE_JPEG = ["1.2.840.10008.1.2.4.50"]; // a browser reads this itself
+const LOSSLESS_JPEG = ["1.2.840.10008.1.2.4.57", "1.2.840.10008.1.2.4.70"]; // common in hospital archives
 
-/** The frames of a picture stored as ordinary (baseline) JPEG, which a browser can read. Null otherwise. */
-function jpegFrames(data: dicomParser.DataSet): Uint8Array[] | null {
+/** The frames of a picture stored as one of these kinds of JPEG. Null otherwise. */
+function jpegFrames(data: dicomParser.DataSet, kinds = BASELINE_JPEG): Uint8Array[] | null {
   const pieces = data.elements[PIXELS]?.fragments;
-  if (data.string("x00020010")?.replace(/\0/g, "").trim() !== BASELINE_JPEG || !pieces?.length) return null;
+  if (!kinds.includes(data.string("x00020010")?.replace(/\0/g, "").trim() ?? "") || !pieces?.length) return null;
   const parts = pieces.map(({ position, length }) => data.byteArray.subarray(position, position + length));
   const count = Number(data.string("x00280008") || 1);
   if (parts.length === count) return parts;
@@ -159,18 +160,34 @@ function withFrames(data: dicomParser.DataSet, frames: Uint8Array[]): BlobPart[]
   return [whole.subarray(0, dataOffset), item(0xe000, 0), ...(items as Uint8Array<ArrayBuffer>[]), item(0xe0dd, 0), whole.subarray(dataOffset + length)];
 }
 
-/** How the pixels lie in the file. Null when they are compressed, or are not a picture this can rewrite. */
-function frames(data: dicomParser.DataSet) {
-  const pixels = data.elements[PIXELS];
+/** The shape of one frame once it is unpacked. Null when it is not a picture this can read. */
+function layout(data: dicomParser.DataSet) {
   const rows = data.uint16("x00280010");
   const columns = data.uint16("x00280011");
   const bits = data.uint16("x00280100");
   const samples = data.uint16("x00280002") ?? 1;
-  if (!pixels || pixels.encapsulatedPixelData || !rows || !columns || (bits !== 8 && bits !== 16)) return null;
+  if (!rows || !columns || (bits !== 8 && bits !== 16)) return null;
   // Colour may be stored one plane after another: a plane, not a whole frame, is then what repeats.
   const planar = samples > 1 && data.uint16("x00280006") === 1;
   const row = columns * (bits / 8) * (planar ? 1 : samples);
-  return { pixels, rows, columns, bits, samples, planar, row, plane: rows * row };
+  return { rows, columns, bits, samples, planar, row, plane: rows * row };
+}
+
+/** How the pixels lie in the file. Null when they are compressed, or are not a picture this can rewrite. */
+function frames(data: dicomParser.DataSet) {
+  const pixels = data.elements[PIXELS];
+  const shape = layout(data);
+  return pixels && !pixels.encapsulatedPixelData && shape ? { pixels, ...shape } : null;
+}
+
+/** The first frame of a grey lossless-JPEG picture, unpacked by a decoder fetched only when one is met. */
+async function unpacked(data: dicomParser.DataSet) {
+  const shape = layout(data);
+  const frame = jpegFrames(data, LOSSLESS_JPEG)?.[0];
+  if (!frame || shape?.samples !== 1) return null;
+  const { Decoder } = await import("jpeg-lossless-decoder-js");
+  const out = new Decoder().decompress(frame.buffer as ArrayBuffer, frame.byteOffset, frame.byteLength);
+  return out.byteLength === shape.plane ? new DataView(out) : null; // 16-bit values in this machine's order
 }
 
 /** Blacks out the top `share` of every frame, where burnt-in names usually sit. False when it cannot. */
@@ -206,15 +223,18 @@ export async function withoutDetails(file: Blob, cover = 0, paint = repaint): Pr
   return { copy: new Blob(parts, { type: "application/dicom" }), covered };
 }
 
-/** The first uncompressed frame as a screen shows it, as RGBA. */
-function shown(data: dicomParser.DataSet) {
-  const { pixels, rows, columns, bits, samples, planar } = frames(data)!;
-  const view = new DataView(data.byteArray.buffer, data.byteArray.byteOffset + pixels.dataOffset, pixels.length);
+/** The first frame as a screen shows it, as RGBA: the file's own pixels, or those unpacked from it. */
+function shown(data: dicomParser.DataSet, unpackedPixels?: DataView) {
+  const { rows, columns, bits, samples, planar } = layout(data)!;
+  const stored = data.elements[PIXELS]!;
+  const view = unpackedPixels ?? new DataView(data.byteArray.buffer, data.byteArray.byteOffset + stored.dataOffset, stored.length);
   const signed = data.uint16("x00280103") === 1;
+  // A signed value's sign sits at the top of the bits the file uses (Bits Stored), not of the 16 it takes.
+  const unused = 32 - (data.uint16("x00280101") || bits);
   const value = (i: number, s: number) => {
     const at = planar ? s * rows * columns + i : i * samples + s;
-    if (bits === 8) return signed ? view.getInt8(at) : view.getUint8(at);
-    return signed ? view.getInt16(at * 2, true) : view.getUint16(at * 2, true);
+    const raw = bits === 8 ? view.getUint8(at) : view.getUint16(at * 2, true);
+    return signed ? (raw << unused) >> unused : raw;
   };
   // Grey pictures are shown over the window the file asks for, else from their darkest to their brightest.
   let [low, high] = [0, bits === 8 ? 255 : 65535];
@@ -258,7 +278,8 @@ function millimetres(data: dicomParser.DataSet): number | null {
 export async function openPicture(file: Blob, paint = repaint) {
   const data = dicomParser.parseDicom(await bytesOf(file));
   const jpeg = jpegFrames(data)?.[0];
-  const shot = jpeg ? await paint(jpeg, 0) : frames(data) ? shown(data) : null;
+  const lossless = jpeg || frames(data) ? null : await unpacked(data);
+  const shot = jpeg ? await paint(jpeg, 0) : frames(data) ? shown(data) : lossless && shown(data, lossless);
   return shot && { rgba: shot.rgba, width: shot.width, height: shot.height, mm: millimetres(data) };
 }
 

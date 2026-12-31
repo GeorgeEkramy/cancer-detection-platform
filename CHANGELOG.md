@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- DICOM pictures compressed with **lossless JPEG**, common in hospital archives, open in the check, decoded in the
+  browser by a small decoder loaded only when such a file is chosen
+  ([#198](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/198)).
 - `earlylight_ml.confidence` also measures each dataset on its own wherever a side holds several, so a set the
   model fails on cannot hide behind a larger one it passes; a set of cancers only reports what was missed
   ([#196](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/196)).
