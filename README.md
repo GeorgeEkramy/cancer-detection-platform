@@ -228,9 +228,9 @@ calls **9.1% of cancers harmless**, past the 5% limit: at one of them 36 of 75 m
 
 ### Mouth tissue slide: trained, not released
 
-AUC 0.986 on Brazilian patients it never saw, but it says "not sure" to 66% of their slides, past the 50% limit. On
-slides from Egypt it never answers "no carcinoma" (AUC 0.43, below colour alone). That set's "normal" folder turned out
-to hold mostly tissue other than mouth lining. [Model card](docs/model-card-mouth.md).
+Trained again with 150 more patients, it misses 1.3% of carcinomas on unseen patients of the Indian collection it
+mostly learnt from, but calls 65% of unseen Brazilian carcinomas and 61% of another laboratory's "no carcinoma".
+[Model card](docs/model-card-mouth.md).
 
 **Before trusting a picture model here**, it is scored on a collection from somewhere else, and compared with what
 [colour alone](ml/earlylight_ml/shortcut.py) can do. Each model card gives both.
@@ -359,7 +359,9 @@ in Colab. The main ones:
 | [Kather 2016](https://zenodo.org/records/53169) | 4,121 of 5,000 colon tissue tiles from 10 slides | Germany | CC BY 4.0 | Training |
 | [CRC-VAL-HE-7K](https://zenodo.org/records/1214456) | Colon tissue tiles from 50 patients, every third one used | Germany | CC BY 4.0 | Second test |
 | [Camelyon17](https://camelyon17.grand-challenge.org/Data/) | Lymph node tiles, a sample by hospital | Netherlands | CC0 | Training and outside test (model held back) |
+| [ORCHID](https://zenodo.org/records/12636426) | Mouth slide fields from 150 patients: normal, fibrosis, carcinoma | India | CC BY 4.0 | Training and test (model held back) |
 | [NDB-UFES](https://doi.org/10.17632/bbmmm4wgr8.4) | 237 mouth slide photos of carcinoma and leukoplakia, 69 patients | Brazil | CC BY 4.0 | Training and test (model held back) |
+| [Rahman et al.](https://data.mendeley.com/datasets/ftmp4cvtmb/2) | 1,224 mouth slide pictures, no patient numbers | Not stated | CC BY 4.0 | Outside test (model held back) |
 | [SinaiU-OMP](https://doi.org/10.17632/y9cjhmf8rz.1) | 300 mouth slide photos | **Egypt** | CC BY 4.0 | Outside test (model held back) |
 | [TCGA-CDR](https://doi.org/10.1016/j.cell.2018.02.052) | Curated outcomes of TCGA patients, 33 cancer types | United States mostly | NIH open access | Survival |
 | [CPTAC](https://proteomics.cancer.gov/programs/cptac) through the GDC | Clinical records of 2,208 patients | Several | NIH open access | Outside test |

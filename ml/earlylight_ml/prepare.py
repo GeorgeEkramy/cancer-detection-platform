@@ -106,15 +106,10 @@ def split(
     groups: np.ndarray,
     outside: np.ndarray,
     seed: int = 0,
-    learn_only: np.ndarray | None = None,
 ) -> list[str]:
-    """About 70% train, 15% validation, 15% test, by group, with the same label mix. Outside sets stay out.
-
-    `learn_only` marks pictures that can never be tested on, such as those of a set that numbers no patients.
-    """
+    """About 70% train, 15% validation, 15% test, by group, with the same label mix. Outside sets stay out."""
     sides = np.where(outside, "outside", "train").astype(object)
-    only = np.zeros(len(labels), dtype=bool) if learn_only is None else learn_only
-    inside = np.flatnonzero(~outside & ~only)
+    inside = np.flatnonzero(~outside)
     if len(inside):  # a set prepared on its own, only to test on, has nothing to divide
         folds = StratifiedGroupKFold(n_splits=7, shuffle=True, random_state=seed)
         chosen = folds.split(inside, [labels[i] for i in inside], groups[inside])
@@ -122,7 +117,6 @@ def split(
             sides[inside[members]] = side
     # A picture that also sits in an outside set would let the model see the outside test.
     sides[~outside & np.isin(groups, groups[outside])] = "leaked"
-    sides[only & np.isin(groups, groups[np.isin(sides, ["val", "test"])])] = "leaked"
     return list(sides)
 
 
@@ -228,10 +222,7 @@ def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None)
         groups = np.unique(patients, return_inverse=True)[1]
         bad = np.zeros(len(table), dtype=bool)
     named = config.get("split")
-    only = np.array([r["dataset"] in config.get("learn_only", []) for r in table])
-    sides = (
-        named_split(patients, outside, named) if named else split(labels, groups, outside, learn_only=only)
-    )
+    sides = named_split(patients, outside, named) if named else split(labels, groups, outside)
     for row, group, side, is_bad in zip(table, groups, sides, bad, strict=True):
         row["group"], row["side"] = int(group), "disputed" if is_bad else side
 
