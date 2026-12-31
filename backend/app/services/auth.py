@@ -57,7 +57,9 @@ class AuthService:
         if not user or not user.active:
             raise AuthenticationError("Your session has ended. Please sign in again.")
         if reused:
-            self._refresh.revoke_all(user.id)
+            # Demo visitors share one account with nothing private: one replay must not sign out the rest.
+            if user.username != DEMO_USERNAME:
+                self._refresh.revoke_all(user.id)
             self._audit.record(AuditEvent(user.username, "refresh_token_reuse", ip=ip))
             raise AuthenticationError("Your session has ended. Please sign in again.")
         return self.open_session(user)

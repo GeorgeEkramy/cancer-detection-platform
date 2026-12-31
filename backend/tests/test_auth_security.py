@@ -9,9 +9,11 @@ from pathlib import Path
 import jwt
 import pytest
 from conftest import ADMIN_PASSWORD, CSRF, TEST_KEY, login
+from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.infrastructure.db import AuditRow
+from app.main import create_app
 
 LOGIN = "/api/v1/auth/login"
 ADMIN_ONLY = ["/api/v1/users", "/api/v1/audit", "/api/v1/auth/me"]
@@ -133,6 +135,25 @@ def test_reusing_a_refresh_token_ends_every_session(client):
         client.cookies.clear()
         client.cookies.set("refresh_token", token)
         assert client.post("/api/v1/auth/refresh", headers=CSRF).status_code == 401
+
+
+def test_a_reused_demo_token_ends_no_one_elses_visit(settings):
+    with TestClient(create_app(settings.model_copy(update={"demo": True}))) as demo:
+
+        def enter():
+            demo.cookies.clear()
+            assert demo.post("/api/v1/auth/demo", headers=CSRF).status_code == 200
+            return demo.cookies.get("refresh_token")
+
+        def refresh(token):
+            demo.cookies.clear()
+            demo.cookies.set("refresh_token", token)
+            return demo.post("/api/v1/auth/refresh", headers=CSRF).status_code
+
+        mine, theirs = enter(), enter()
+        assert refresh(mine) == 200
+        assert refresh(mine) == 401  # used already: still refused
+        assert refresh(theirs) == 200
 
 
 def test_logout_revokes_the_session(client):
