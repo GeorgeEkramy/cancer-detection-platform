@@ -93,6 +93,22 @@ sure"). The limits for the last two are chosen on validation pictures and stored
 
 The [threat model](security/threat-model.md) names the test behind each.
 
+## Watching the models
+
+`/metrics` also counts what each check answers (`earlylight_answers_total`) and times it
+(`earlylight_inference_seconds`). A check cannot know it is wrong, but a new scanner, camera or laboratory usually
+shows first as more doubt and more refused pictures.
+
+| To see | PromQL |
+|---|---|
+| Share answered "not sure", by check, over a day | `sum by (check) (rate(earlylight_answers_total{answer="unsure"}[1d])) / sum by (check) (rate(earlylight_answers_total[1d]))` |
+| Share of pictures refused | `sum by (check) (rate(earlylight_answers_total{answer=~"other_kind\|blurred"}[1d])) / sum by (check) (rate(earlylight_answers_total[1d]))` |
+| Slowest answers, 95th percentile | `histogram_quantile(0.95, sum by (check, le) (rate(earlylight_inference_seconds_bucket[5m])))` |
+
+Compare the shares with what the model card measured, and with your own first weeks. A change says something is
+different, not what: look at the pictures, and compare the clinicians' readings on the worklist. The counts are per
+process and hold nothing about a person or a picture. The single-container public demo does not serve `/metrics`.
+
 ## Running it, and under load
 
 | Where | Shape | Rate limits counted in |

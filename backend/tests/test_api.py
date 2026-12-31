@@ -115,6 +115,18 @@ def test_nobody_analyses_without_signing_in(client):
     assert send(client, {}).status_code == 401
 
 
+def test_each_answer_is_counted_for_the_check_that_gave_it(client, analyst):
+    def counted() -> float:
+        line = 'earlylight_answers_total{answer="malignant",check="breast"} '
+        rows = client.get("/metrics").text.splitlines()
+        return next((float(row.removeprefix(line)) for row in rows if row.startswith(line)), 0.0)
+
+    before = counted()
+    assert send(client, analyst).status_code == 200
+    assert counted() == before + 1
+    assert 'earlylight_inference_seconds_count{check="breast"}' in client.get("/metrics").text
+
+
 def test_a_check_that_is_not_installed_says_so(client, admin):
     response = send(client, admin, address="/api/v1/analyse/brain")
     assert response.status_code == 503 and "not installed" in response.json()["detail"]
