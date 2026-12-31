@@ -46,6 +46,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- In the public demo, one visitor's reused refresh token no longer signs every other visitor out; the token is still
+  refused, and real accounts still end every session
+  ([#204](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/204)).
 - A dataset download that slows to a crawl is dropped and taken up again where it stopped; before, a connection
   trickling a few kilobytes a second could hold `earlylight_ml.fetch` for hours
   ([#202](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/202)).

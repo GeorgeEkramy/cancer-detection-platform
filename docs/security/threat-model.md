@@ -55,7 +55,7 @@ case stays open until a person records what it turned out to be.
 | A crafted PDF or scan folder | Read in the browser only; the page policy forbids `eval` | code review, `npm audit` |
 | Patient details leaving in a shared scan folder | Identifiers, private tags included, are written over in the copy | web test "writes over the patient's details, also private and nested ones, and nothing else" |
 | Forged or altered tokens | Fixed algorithm; issuer, audience and expiry checked | `test_forged_tokens_are_rejected` |
-| Stolen refresh token | Single use, stored hashed; reuse ends every session | `test_reusing_a_refresh_token_ends_every_session` |
+| Stolen refresh token | Single use, stored hashed; reuse ends every session, except in the shared demo, where one visitor would sign out all the rest | `test_reusing_a_refresh_token_ends_every_session`, `test_a_reused_demo_token_ends_no_one_elses_visit` |
 | Password guessing | Argon2id; limits per address and account, shared by replicas; identical errors | `test_login_is_rate_limited`, `test_unknown_user_and_wrong_password_look_the_same`, `test_every_instance_counts_sign_in_attempts_together` |
 | Stolen password | Optional authenticator code (TOTP), each used once; secret encrypted at rest | `test_sign_in_asks_for_a_code_and_takes_each_once`, `test_the_secret_is_encrypted_at_rest_and_the_demo_cannot_use_it` |
 | Leaked API key | Can only analyse and estimate, never read the worklist; stored as a keyed hash; deletable at once | `test_a_key_is_shown_once_and_cannot_manage_the_account`, `test_an_api_key_can_analyse_but_not_read_the_worklist` |
