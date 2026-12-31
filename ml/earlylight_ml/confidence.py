@@ -72,15 +72,17 @@ def measure(labels: np.ndarray, chances: np.ndarray, classes: list[str], q: dict
     decided, names = said != "unsure", np.array(classes)[labels]
     number = len(np.unique(groups))
     by_group = number >= FEW
-    false_alarms, found, _ = roc_curve(truth, worry)
-    keep = np.unique(np.linspace(0, len(found) - 1, 120).astype(int))  # enough points to draw the curve
+    both = 0 < truth.sum() < len(truth)  # a set of cancers only has no AUC, just what it missed
+    false_alarms, found, _ = roc_curve(truth, worry) if both else (np.empty(0), np.empty(0), None)
+    # enough points to draw the curve
+    keep = np.unique(np.linspace(0, len(found) - 1, 120).astype(int)) if both else []
     bins = np.minimum((worry * 10).astype(int), 9)
     return {
         "pictures": len(labels),
         "groups": number,
         "harmful": int(truth.sum()),
         "resampled": "groups" if by_group else "pictures",
-        "auc": auc_interval(truth, worry, groups if by_group else np.arange(len(labels))),
+        "auc": auc_interval(truth, worry, groups if by_group else np.arange(len(labels))) if both else None,
         "harmful_called_harmless": wilson(int((said[truth] == classes[0]).sum()), int(truth.sum())),
         "harmless_called_harmful": wilson(
             int((~np.isin(said[~truth], (classes[0], "unsure"))).sum()), int((~truth).sum())
@@ -178,7 +180,7 @@ def run(task: str, work: Path, model: Path, published: bool = True, local: list[
         index = [i for i, r in enumerate(rows) if r["side"] == side and r["label"] in classes]
         if not index:
             continue
-        scores, overlaps = [], []
+        scores, overlaps = [], {}
         for start in range(0, len(index), 16):
             part = index[start : start + 16]
             pictures = np.asarray(images[part], dtype=np.float32) / 255
@@ -192,23 +194,34 @@ def run(task: str, work: Path, model: Path, published: bool = True, local: list[
                 for i, found in zip(part, outline, strict=True):
                     drawn = np.unpackbits(masks[i], axis=-1)[:, : images.shape[2]] > 0
                     if drawn.any() and rows[i]["outlined"] == "True":
-                        overlaps.append(metrics.dice(drawn, found[0] > 0))
+                        overlaps[i] = metrics.dice(drawn, found[0] > 0)
         scores = np.concatenate(scores)
         chances = softmax(scores / meta["temperature"])
         labels = np.array([classes.index(rows[i]["label"]) for i in index])
         groups = np.array([rows[i]["group"] for i in index])
-        splits[side] = measure(labels, chances, classes, meta["thresholds"], groups)
-        if overlaps:
-            splits[side]["dice"] = float(np.mean(overlaps))
-        if published:  # the figures the model was released with: this run should give them again
-            was = meta["results"][side]["auc"]
-            splits[side]["published_auc"] = was
-            if abs(splits[side]["auc"][0] - was) > 0.002:
-                print(f"warning: {task} {side} AUC {splits[side]['auc'][0]:.4f}, published {was:.4f}")
-        else:  # a set met for the first time has no released figures, so the full report is kept here
-            splits[side]["report"] = metrics.report(labels, chances, classes, meta["thresholds"])
-        if local:
-            splits[side]["refitted_locally"] = refitted(labels, scores, meta, local)
+        sets = np.array([rows[i]["dataset"] for i in index])
+        # release limits hold on every set on its own, so each is measured too where a side has several
+        parts = {side: np.ones(len(index), dtype=bool)}
+        if len(set(sets)) > 1:
+            parts.update({f"{side}:{name}": sets == name for name in sorted(set(sets))})
+        for name, mine in parts.items():
+            splits[name] = measure(labels[mine], chances[mine], classes, meta["thresholds"], groups[mine])
+            drawn = [overlaps[i] for i, ours in zip(index, mine, strict=True) if ours and i in overlaps]
+            if drawn:
+                splits[name]["dice"] = float(np.mean(drawn))
+            if splits[name]["auc"] is None:
+                continue
+            if published and name == side:  # the released figures: this run should give them again
+                was = meta["results"][side]["auc"]
+                splits[side]["published_auc"] = was
+                if abs(splits[side]["auc"][0] - was) > 0.002:
+                    print(f"warning: {task} {side} AUC {splits[side]['auc'][0]:.4f}, published {was:.4f}")
+            elif not published:  # a set met for the first time has no released figures: keep the full report
+                splits[name]["report"] = metrics.report(
+                    labels[mine], chances[mine], classes, meta["thresholds"]
+                )
+            if local and name == side:
+                splits[side]["refitted_locally"] = refitted(labels, scores, meta, local)
     software = {name: metadata.version(name) for name in ("numpy", "onnxruntime", "scikit-learn")}
     return {
         "task": task,
@@ -241,7 +254,7 @@ def main() -> None:
         brief = {
             k: [round(x, 3) for x in v]
             for k, v in part.items()
-            if k in ("auc", "harmful_called_harmless", "unsure")
+            if k in ("auc", "harmful_called_harmless", "unsure") and v
         }
         print(args.task, side, brief, flush=True)
 

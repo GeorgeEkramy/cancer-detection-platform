@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- `earlylight_ml.confidence` also measures each dataset on its own wherever a side holds several, so a set the
+  model fails on cannot hide behind a larger one it passes; a set of cancers only reports what was missed
+  ([#196](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/196)).
 - `earlylight_ml.fetch` can take a set that is too large to keep: scans from The Cancer Imaging Archive, MRI
   volumes, and single pictures out of very large zips are turned into the pictures a check reads as they arrive
   ([#194](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/194)).

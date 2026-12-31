@@ -46,3 +46,11 @@ def test_refitting_on_local_cases_takes_back_false_alarms_from_scores_that_have_
     found = refitted(labels, scores, meta, [80], rounds=20)["80"]
     assert found["released"]["benign_called_malignant"][0] > 0.3
     assert found["refitted"]["benign_called_malignant"][0] < 0.1
+
+
+def test_a_set_of_cancers_only_counts_what_was_missed_and_has_no_auc():
+    classes, q = ["benign", "malignant"], {"benign": 0.3, "malignant": 0.3}
+    chances = np.array([[0.9, 0.1], [0.05, 0.95]])
+    found = measure(np.array([1, 1]), chances, classes, q, np.array(["a", "b"]))
+    assert found["auc"] is None and found["roc"] == []
+    assert found["harmful_called_harmless"][0] == 0.5 and found["harmless_called_harmful"] is None
