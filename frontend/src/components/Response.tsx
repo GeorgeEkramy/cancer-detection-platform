@@ -1,5 +1,5 @@
 /** Sizes written in each visit's report, matched by the clinician to lesions, and judged by RECIST 1.1. */
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { msg, t } from "../i18n";
 import { dayOf, decimal, percent, whole } from "../lib/format";
 import { findMeasurements } from "../lib/patient/measurements";
@@ -16,6 +16,8 @@ const SAID: Record<string, string> = {
   progression: msg("Progressive disease"),
 };
 const TONES = { baseline: "neutral", complete: "ok", partial: "ok", stable: "warn", progression: "danger" } as const;
+/** Disease that is followed but not measured. */
+const OTHERS = { gone: msg("Gone"), present: msg("Still there"), progressed: msg("Clearly worse") };
 
 /** Matching already made, for a made-up patient. */
 export interface Matching {
@@ -30,14 +32,16 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
   const [chosen, setChosen] = useState<Record<string, string>>(start?.chosen ?? {});
   const [nodes, setNodes] = useState<Record<string, boolean>>(start?.nodes ?? {});
   const [fresh, setFresh] = useState<Record<string, boolean>>(start?.fresh ?? {});
+  const [others, setOthers] = useState<Record<string, Measured["others"]>>({});
   if (!found.some((list) => list.length)) return null;
 
-  // A visit with no sizes at all is not a scan (a lab slip, an operation note), so it is not judged; unless new
-  // lesions were ticked for it, which must not be dropped without a word.
-  const scans = visits.map((visit, i) => ({ visit, sizes: found[i]! })).filter(({ visit, sizes }) => sizes.length || fresh[visit.id]);
+  // A visit with no sizes at all is not a scan (a lab slip, an operation note), so it is not judged; unless something
+  // was recorded for it, which must not be dropped without a word.
+  const scans = visits.map((visit, i) => ({ visit, sizes: found[i]! })).filter(({ visit, sizes }) => sizes.length || fresh[visit.id] || others[visit.id]);
   const measured: Measured[] = scans.map(({ visit, sizes }) => ({
     date: visit.date,
     newLesions: fresh[visit.id],
+    others: others[visit.id],
     lesions: LESIONS.flatMap((id) => {
       const at = sizes.findIndex((_, j) => chosen[`${visit.id}:${j}`] === id);
       if (at < 0) return [];
@@ -83,10 +87,27 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
             ))}
           </ul>
           {i > 0 && (
-            <label className="mt-1 flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" className="size-5" checked={!!fresh[visit.id]} onChange={(event) => setFresh((all) => ({ ...all, [visit.id]: event.target.checked }))} />
-              {t("New lesions seen at this visit")}
-            </label>
+            <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2">
+                <input type="checkbox" className="size-5" checked={!!fresh[visit.id]} onChange={(event) => setFresh((all) => ({ ...all, [visit.id]: event.target.checked }))} />
+                {t("New lesions seen at this visit")}
+              </label>
+              <label className="flex min-h-11 flex-wrap items-center gap-2">
+                {t("Non-target disease")}
+                <select
+                  className="min-h-11 rounded-lg border border-line bg-surface px-2 text-base sm:text-sm"
+                  value={others[visit.id] ?? ""}
+                  onChange={(event) => setOthers((all) => ({ ...all, [visit.id]: (event.target.value || undefined) as Measured["others"] }))}
+                >
+                  <option value="">{t("Not recorded")}</option>
+                  {Object.entries(OTHERS).map(([value, said]) => (
+                    <option key={value} value={value}>
+                      {t(said)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           )}
         </fieldset>
       ))}
@@ -128,10 +149,21 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
               </li>
             )),
           )}
+          {/* Paper has no controls, so it says what was recorded that the sizes cannot show. */}
+          {scans.slice(1).map(({ visit }) => (
+            <Fragment key={visit.id}>
+              {fresh[visit.id] && <li>{dayOf(new Date(visit.date))}: {t("New lesions seen at this visit")}</li>}
+              {others[visit.id] && (
+                <li>
+                  {dayOf(new Date(visit.date))}: {t("Non-target disease")}: {t(OTHERS[others[visit.id]!])}
+                </li>
+              )}
+            </Fragment>
+          ))}
         </ul>
       )}
       {results.length > 0 && scans.length < visits.length && <p className="mt-2 text-sm text-ink-soft">{t("Visits with no sizes in their papers are left out of the table.")}</p>}
-      <p className="mt-3 text-xs text-ink-soft">{t("A calculator, not a report: check each size against the images, and judge non-target disease yourself.")}</p>
+      <p className="mt-3 text-xs text-ink-soft">{t("A calculator, not a report: check each size and the non-target disease against the images.")}</p>
     </Card>
   );
 }

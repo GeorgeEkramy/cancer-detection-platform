@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The patient file records **non-target disease** at each follow-up (gone, still there, clearly worse), so RECIST 1.1
+  is judged on all of it, and the printed brief says which visits had new or worse disease
+  ([#213](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/213)).
 - The mouth slide check was trained again with [ORCHID](https://zenodo.org/records/12636426) (150 numbered patients,
   normal lining included) and stays **held back**: it misses 1.3% of carcinomas on unseen ORCHID patients but 65% on
   unseen Brazilian ones and 61% on another laboratory's slides
