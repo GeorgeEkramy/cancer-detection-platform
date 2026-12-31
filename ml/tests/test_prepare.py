@@ -229,6 +229,22 @@ def test_a_second_thyroid_collection_is_labelled_by_its_folder(tmp_path):
         assert [sample.label for sample in READERS["thyroid-ptc-us"](archive)] == ["benign", "malignant"]
 
 
+def test_mammograms_are_cut_to_the_breast_before_they_are_resized(tmp_path, monkeypatch):
+    monkeypatch.setattr("earlylight_ml.prepare.FREE_DISK_GB", 0)
+    folder = tmp_path / "raw" / "mammogram-mastery"
+    for k, kind in enumerate(["Cancer", "Non-Cancer"]):
+        film = Image.new("L", (400, 400))
+        film.paste(150 + k, (250, 100, 350, 300))  # a breast at one side of the film
+        (folder / kind).mkdir(parents=True)
+        film.save(folder / kind / f"{k}.jpg")
+    (folder / "source.json").write_text("{}")
+    prepare("mammogram", tmp_path / "raw", tmp_path / "work", datasets=["mammogram-mastery"])
+    images = np.load(tmp_path / "work" / "mammogram" / "images.npy")
+    assert images.shape == (2, 384, 384)
+    # cut to the breast, half as wide as tall: it fills the middle half of the square
+    assert images[0][:, 150:230].mean() > 100 and images[0][:, :80].max() < 20
+
+
 def test_mastery_mammograms_are_cancer_or_not_by_their_folder(tmp_path):
     for folder in ("Cancer", "Non-Cancer"):
         (tmp_path / "Original Dataset" / folder).mkdir(parents=True)

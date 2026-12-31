@@ -311,6 +311,44 @@ def cdd_cesm(archive: Folder) -> Iterator[Sample]:
         )
 
 
+def cmmd(archive: Folder) -> Iterator[Sample]:
+    """Mammograms from China. A biopsy gives each diagnosed breast's label; both its views are read, and the
+    other breast, which has none, is left out."""
+    import openpyxl  # only this reader needs it
+
+    sheet = openpyxl.load_workbook(archive.root / "clinical.xlsx", read_only=True).worksheets[0]
+    rows = sheet.iter_rows(values_only=True)
+    header = next(rows)
+    told = {}
+    for row in (dict(zip(header, values, strict=False)) for values in rows):
+        told[row["ID1"], row["LeftRight"]] = row
+    for name in sorted(archive.namelist()):
+        parts = name.split("/")  # pictures/{patient}/{side}-{series}-{number}.jpg
+        if len(parts) != 3 or parts[0] != "pictures" or (row := told.get((parts[1], parts[2][0]))) is None:
+            continue
+        label = str(row["classification"]).strip().lower()
+        yield Sample(
+            patient=f"cmmd:{parts[1]}",
+            label=label,
+            image=name,
+            extra={"diagnosis": f"{label} {row['abnormality']}"},
+        )
+
+
+def cyprus_masses(archive: Folder) -> Iterator[Sample]:
+    """Recent screening mammograms from Cyprus, pictures/{group}/{woman}/: a malignant mass was confirmed by
+    biopsy; the normal and benign groups (BI-RADS 1 and 2) are both "no cancer"."""
+    for name in sorted(archive.namelist()):
+        parts = name.split("/")
+        if len(parts) == 4 and parts[0] == "pictures":
+            yield Sample(
+                patient=f"cyprus-masses:{parts[1]}/{parts[2]}",
+                label="malignant" if parts[1].startswith("malignant") else "benign",
+                image=name,
+                extra={"diagnosis": parts[1].split("_")[0]},
+            )
+
+
 def thyroid_ptc(archive: Folder) -> Iterator[Sample]:
     """Thyroid ultrasound from another place than any training set: benign nodules and papillary carcinomas,
     told apart by folder."""
@@ -389,6 +427,8 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "brisc": brisc,
     "tn5000": tn5000,
     "cdd-cesm": cdd_cesm,
+    "cmmd": cmmd,
+    "cyprus-masses": cyprus_masses,
     "thyroid-ptc-us": thyroid_ptc,
     "mammogram-mastery": mammogram_mastery,
     "apcdata-cervix": apcdata,

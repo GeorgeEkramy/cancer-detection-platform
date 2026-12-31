@@ -128,6 +128,12 @@ class Model:
 
     def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
         """`given` holds the patient's answers, for the checks that ask questions."""
+        # a mammogram is mostly black film: the model looks at the breast, and what it draws is put back
+        if self.meta.get("crop_to_scan") and (box := scan_box(picture)):
+            return placed(self._look(picture.crop(box), given), box, picture.size)
+        return self._look(picture, given)
+
+    def _look(self, picture: Image.Image, given: dict | None) -> dict:
         frame = Frame.of(picture.size, self.meta["size"])
         colour = self.meta.get("colour", False)
         if colour and grey(picture):  # surer than texture: a grey picture is not what a colour check reads

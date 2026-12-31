@@ -73,7 +73,11 @@ def load(task: str, work: Path) -> tuple[dict, list[dict], np.ndarray, np.ndarra
     # Read from disk as batches ask for them: the skin set alone is 800 MB, a lot for a small laptop.
     images = np.load(work / task / "images.npy", mmap_mode="r")
     images = images[:, None] if images.ndim == 3 else images.transpose(0, 3, 1, 2)
-    masks = np.unpackbits(np.load(work / task / "masks.npy"), axis=-1)[:, None, :, : images.shape[-1]]
+    if any(r["outlined"] == "True" for r in rows):
+        masks = np.unpackbits(np.load(work / task / "masks.npy"), axis=-1)[:, None, :, : images.shape[-1]]
+    else:  # nothing is outlined: one empty picture stands for all, not a gigabyte of zeros
+        blank = np.zeros((1, 1, *images.shape[2:]), np.uint8)
+        masks = np.broadcast_to(blank, (len(rows), *blank.shape[1:]))
     # -1: no class of this task (a picture without a lesion). It still teaches the outline there is nothing.
     labels = np.array(
         [config["classes"].index(r["label"]) if r["label"] in config["classes"] else -1 for r in rows]
@@ -238,6 +242,9 @@ def fit(
         if waited >= hp["patience"]:
             break
         model.train()
+        if hp.get("freeze_norm"):  # a few large pictures a step say too little to re-estimate these from
+            model.encoder.apply(lambda m: m.eval() if isinstance(m, torch.nn.BatchNorm2d) else None)
+        accumulate = hp.get("accumulate", 1)  # steps whose gradients add up before the weights move
         order = np.random.default_rng(1000 * seed + epoch).permutation(train)
         total = 0.0
         for step in range(steps):
@@ -259,10 +266,11 @@ def fit(
             )
             parts = (classify, draw) if drawing else (classify,)
             loss = sum(torch.exp(-s) * part + s for s, part in zip(balance, parts, strict=False))
-            optimiser.zero_grad(set_to_none=True)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
-            optimiser.step()
+            (loss / accumulate).backward()
+            if (step + 1) % accumulate == 0 or step + 1 == steps:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+                optimiser.step()
+                optimiser.zero_grad(set_to_none=True)
             schedule.step()
             total += float(loss.detach())
             if step % 20 == 0:
@@ -358,8 +366,8 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
 
     def run(index: np.ndarray, told: bool = True):
         class_scores, overlaps = [], []
-        for start in range(0, len(index), 16):
-            part = index[start : start + 16]
+        for start in range(0, len(index), 4):  # sixteen large pictures through three models ran out of memory
+            part = index[start : start + 4]
             feed = {"images": images[part].astype(np.float32) / 255}
             if asked is not None:
                 feed["answers"] = asked[part] * told
@@ -455,6 +463,7 @@ def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained:
         # false in tasks.json where the training outlines are only boxes: they guide learning, not shown
         "outlines": config.get("outlines", any(r["outlined"] == "True" for r in rows)),
         **({"erase_marks": True} if config.get("erase_marks") else {}),
+        **({"crop_to_scan": True} if config.get("crop_to_scan") else {}),
         **({"answers": config["answers"]} if asked else {}),
         "members": count,
         "temperature": result["temperature"],

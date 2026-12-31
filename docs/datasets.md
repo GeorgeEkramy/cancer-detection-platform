@@ -1,6 +1,6 @@
 # Datasets
 
-Every dataset the project was built or tested on: 35 of them, about 13 GB in all. None is stored in the
+Every dataset the project was built or tested on: 37 of them, about 37 GB in all. None is stored in the
 repository; each keeps its own licence. This page is written from
 [`datasets.json`](../ml/earlylight_ml/datasets.json), and a scheduled job asks each host every month whether it still
 serves its set.
@@ -30,9 +30,11 @@ it differs from what the original publisher states.
 | [bus-uclm](https://data.mendeley.com/datasets/7fvgj4jsp7/3) | Breast ultrasound with outlines | Spain | CC-BY-4.0 | 338 MB | Outside test: breast | `bus-uclm` |
 | [breast-lesions-usg](https://www.cancerimagingarchive.net/collection/breast-lesions-usg/) | Breast ultrasound with outlines, BI-RADS grades and biopsy or follow-up | Poland | CC-BY-4.0 | 67 MB | Outside test: no released check | `breast-lesions-usg` |
 | [rodrigues-us](https://data.mendeley.com/datasets/wmy84gzngw/1) | Breast ultrasound pictures | unstated | CC-BY-4.0 | 3 MB | Outside test: kind-of-picture model | `rodrigues-us` |
-| [mammogram-mastery](https://data.mendeley.com/datasets/fvjhtskg93/1) | Mammograms | Iraq | CC-BY-4.0 | 189 MB | Outside test: kind-of-picture model | `mammogram-mastery` |
+| [mammogram-mastery](https://data.mendeley.com/datasets/fvjhtskg93/1) | Mammograms | Iraq | CC-BY-4.0 | 189 MB | Outside test: mammogram | `mammogram-mastery` |
 | [cdd-cesm](https://www.kaggle.com/datasets/hanaraafatt/cdd-cesm) | Contrast-enhanced mammograms | Egypt | CC-BY-4.0 | 1.5 GB | Training: mammogram | `cdd-cesm` |
 | [cdd-cesm-notes](https://www.cancerimagingarchive.net/collection/cdd-cesm/) | The archive's own labels for CDD-CESM | Egypt | CC-BY-4.0 | 2 MB | Labels for cdd-cesm | `cdd-cesm-notes` |
+| [cyprus-masses](https://zenodo.org/records/11446259) | Recent screening mammograms of 100 women: normal, benign, biopsy-confirmed cancer | Cyprus | CC-BY-4.0 | 1.1 GB | Outside test: mammogram | `cyprus-masses` |
+| [cmmd](https://doi.org/10.7937/tcia.eqde-4b16) | Mammograms of 1,775 women with a diagnosis confirmed by biopsy | China | CC-BY-4.0 | 22.9 GB | Training: mammogram | `cmmd` |
 
 ## Brain
 
@@ -137,5 +139,7 @@ it differs from what the original publisher states.
 - **liver-byra**: Byra M. et al., Transfer learning with deep convolutional neural network for liver steatosis assessment in ultrasound images, IJCARS (2018). https://doi.org/10.5281/zenodo.1009146
 - **mammogram-mastery**: Aqdar et al., Mammogram Mastery, Mendeley Data. https://doi.org/10.17632/fvjhtskg93.1
 - **cdd-cesm**: Khaled R. et al., CDD-CESM, The Cancer Imaging Archive (2021). https://doi.org/10.7937/29kw-ae92
+- **cyprus-masses**: Loizidou K. et al., Breast masses dataset with precisely annotated sequential mammograms. https://doi.org/10.5281/zenodo.11446259
+- **cmmd**: Cui C. et al., The Chinese Mammography Database, The Cancer Imaging Archive (2021). https://doi.org/10.7937/tcia.eqde-4b16
 
 BibTeX for the datasets and methods is in [`references.bib`](references.bib).

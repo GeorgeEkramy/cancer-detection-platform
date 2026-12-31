@@ -8,6 +8,13 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A mammogram check was trained again on seven times more pictures (CMMD with CDD-CESM, cropped to the breast) and
+  tested on a second outside set from Cyprus. It reads elsewhere far better than before (AUC 0.89, up from 0.78) and is
+  **held back**: it calls 43% of the Cyprus cancers benign and says "not sure" to 71% of the CMMD test pictures
+  ([#133](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/133),
+  [card](docs/model-card-mammogram.md)).
+- `earlylight_ml.train` can keep a pretrained encoder's batch statistics and add up gradients over several steps
+  (`freeze_norm`, `accumulate`), for pictures too large for many at a time on a small card.
 - **Try an example** on the Scan folders page: made-up scans from two visits and an ultrasound with a made-up name
   written into the picture, built in the browser, to see the sorting, the name removal and the cover without a disc
   ([#208](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/208)).

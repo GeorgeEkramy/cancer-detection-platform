@@ -97,18 +97,30 @@ def dicom(entry: dict, folder: Path, files: list) -> None:
                 print(f"  {entry['id']}: {number}/{len(files)} series", flush=True)
 
 
+def _picture(data: bytes, name: str) -> Image.Image:
+    """A member of a zip as a picture, a DICOM one as the app shows it."""
+    if name.lower().endswith(".dcm"):
+        import pydicom
+
+        return Image.fromarray(scans.as_shown(pydicom.dcmread(io.BytesIO(data))))
+    with Image.open(io.BytesIO(data)) as picture:
+        return picture.convert("RGB")
+
+
 def members(entry: dict, folder: Path, files: list) -> None:
     """A fixed sample of pictures from very large zips laid out as split/class/patient/file.
 
     `per_patient` says how many to keep of each patient, by class, "other" for the classes it does not name.
+    `include` is a pattern a member's path must match, for zips that hold more than pictures to learn from.
     The split folder is part of the file name only: the publisher's splits share patients.
     """
+    include = re.compile(entry.get("include", r"\.(png|jpe?g|tif)$"), re.IGNORECASE)
     found: dict[tuple[str, str], list] = {}
     for file in files:
         archive = remote.RangeZip(file.url)
         for name in archive.members:
             parts = name.split("/")
-            if len(parts) >= 4 and name.lower().endswith((".png", ".jpg", ".jpeg", ".tif")):
+            if len(parts) >= 4 and include.search(name):
                 split, kind, patient = parts[-4], parts[-3].lower(), parts[-2]
                 found.setdefault((kind, patient), []).append((name, split, archive))
     wanted = entry["per_patient"]
@@ -123,8 +135,7 @@ def members(entry: dict, folder: Path, files: list) -> None:
     def one(item) -> None:
         archive, name, target = item
         if not target.exists():
-            with Image.open(io.BytesIO(archive.read(name))) as picture:
-                _save(picture.convert("RGB"), target, entry.get("shrink", 0))
+            _save(_picture(archive.read(name), name), target, entry.get("shrink", 0))
 
     with ThreadPoolExecutor(4) as threads:
         for number, _ in enumerate(threads.map(one, chosen), 1):

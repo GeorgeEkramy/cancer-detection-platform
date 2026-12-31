@@ -16,11 +16,13 @@
   "train": {"epochs": 20, "batch": 8, "lr": 2e-4, "patience": 6, "members": 3}
  },
  "mammogram": {
-  "datasets": ["cdd-cesm"],
+  "datasets": ["cmmd", "cdd-cesm", "mammogram-mastery", "cyprus-masses"],
   "classes": ["benign", "malignant"],
   "colour": false,
-  "size": 320,
-  "train": {"epochs": 30, "batch": 8, "lr": 2e-4, "patience": 8, "members": 3}
+  "size": 384,
+  "crop_to_scan": true,
+  "outlines": false,
+  "train": {"epochs": 30, "batch": 6, "lr": 2e-4, "patience": 6, "members": 3}
  },
  "brain": {
   "datasets": ["brisc", "pmram"],
