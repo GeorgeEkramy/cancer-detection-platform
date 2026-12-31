@@ -366,8 +366,8 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
 
     def run(index: np.ndarray, told: bool = True):
         class_scores, overlaps = [], []
-        for start in range(0, len(index), 16):
-            part = index[start : start + 16]
+        for start in range(0, len(index), 4):  # sixteen large pictures through three models ran out of memory
+            part = index[start : start + 4]
             feed = {"images": images[part].astype(np.float32) / 255}
             if asked is not None:
                 feed["answers"] = asked[part] * told

@@ -181,8 +181,8 @@ def run(task: str, work: Path, model: Path, published: bool = True, local: list[
         if not index:
             continue
         scores, overlaps = [], {}
-        for start in range(0, len(index), 16):
-            part = index[start : start + 16]
+        for start in range(0, len(index), 4):  # as train.evaluate: large pictures need the memory
+            part = index[start : start + 4]
             pictures = np.asarray(images[part], dtype=np.float32) / 255
             colour = pictures.ndim == 4
             feed = {"images": pictures.transpose(0, 3, 1, 2) if colour else pictures[:, None]}
