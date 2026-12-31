@@ -45,7 +45,7 @@ class File:
 
 def licence_code(label: str) -> str:
     """One spelling for the ways hosts write a licence. One with extra conditions is returned unchanged."""
-    text = label.lower().replace("-", " ")
+    text = label.lower().replace("-", " ").replace("creative commons attribution", "cc by")
     if text.startswith("cc0"):
         return "CC0-1.0"
     words = set(text.replace("(", " ").replace(")", " ").split())
@@ -76,15 +76,18 @@ def _json(url: str):
 
 # Each host answers with: its licence label, who to credit, and the files.
 def zenodo(entry: dict) -> tuple[str, dict, list[File]]:
-    record = _json(f"https://zenodo.org/api/records/{entry['ref']}")
-    meta = record["metadata"]
+    """One record, or several parts of one set: `also` names the further ones."""
+    refs = [entry["ref"], *entry.get("also", [])]
+    records = [_json(f"https://zenodo.org/api/records/{ref}") for ref in refs]
+    meta = records[0]["metadata"]
     credit = {
         "title": meta["title"],
         "authors": [a["name"] for a in meta["creators"]],
-        "doi": record.get("doi"),
+        "doi": records[0].get("doi"),
     }
-    files = [File(f["key"], f["links"]["self"], f["checksum"]) for f in record["files"]]
-    return meta["license"]["id"], credit, files
+    files = [File(f["key"], f["links"]["self"], f["checksum"]) for r in records for f in r["files"]]
+    licences = {r["metadata"]["license"]["id"] for r in records}
+    return ", ".join(sorted(licences)), credit, files
 
 
 def mendeley(entry: dict) -> tuple[str, dict, list[File]]:
@@ -212,7 +215,22 @@ def isic(entry: dict) -> tuple[str, dict, list[File]]:
     return label, {"url": entry["page"]}, [*files, listed]
 
 
+TCIA = "https://services.cancerimagingarchive.net/nbia-api/services/v1"
+
+
+def tcia(entry: dict) -> tuple[str, dict, list[File]]:
+    """A collection of The Cancer Imaging Archive: each series is served as a zip of DICOM files."""
+    series = _json(f"{TCIA}/getSeries?Collection={entry['ref']}")
+    licences = {s.get("LicenseName") or "none given" for s in series}
+    files = [
+        File(f"{s['SeriesInstanceUID']}.zip", f"{TCIA}/getImage?SeriesInstanceUID={s['SeriesInstanceUID']}")
+        for s in sorted(series, key=lambda s: s["SeriesInstanceUID"])
+    ]
+    return ", ".join(sorted(licences)), {"url": entry["page"]}, files
+
+
 HOSTS = {
+    "tcia": tcia,
     "zenodo": zenodo,
     "mendeley": mendeley,
     "kaggle": kaggle,
@@ -274,6 +292,9 @@ def download(file: File, folder: Path, tries: int = 12, shrink: int = 0) -> Path
     `shrink` keeps a picture no longer than that on its longer side, for sets published far larger than the
     models read.
     """
+    folder.mkdir(
+        parents=True, exist_ok=True
+    )  # before resolving: Windows can resolve a folder being made wrongly
     target = (folder / file.path).resolve()
     if not target.is_relative_to(folder.resolve()):
         raise ValueError(f"file name leaves the dataset folder: {file.path}")
@@ -386,14 +407,21 @@ def fetch(entry: dict, data: Path) -> None:
     folder = data / entry["id"]
     folder.mkdir(parents=True, exist_ok=True)
     total = 0
-    with ThreadPoolExecutor(8) as threads:  # sets of thousands of small files wait on the network, not on us
-        done = threads.map(lambda file: download(file, folder, shrink=entry.get("shrink", 0)), files)
-        for number, got in enumerate(done, 1):
-            total += got.stat().st_size
-            if got.suffix == ".mat":
-                from_matlab(got)
-            if number % 100 == 0:
-                print(f"  {entry['id']}: {number}/{len(files)} files", flush=True)
+    if "make" in entry:  # turned into pictures as it arrives; the reading libraries come with the data extra
+        from earlylight_ml import convert
+
+        convert.MAKERS[entry["make"]](entry, folder, files)
+        files = [path for path in folder.rglob("*") if path.is_file() and path.name != "source.json"]
+        total = sum(path.stat().st_size for path in files)
+    else:
+        with ThreadPoolExecutor(8) as threads:  # sets of thousands of small files wait on the network
+            done = threads.map(lambda file: download(file, folder, shrink=entry.get("shrink", 0)), files)
+            for number, got in enumerate(done, 1):
+                total += got.stat().st_size
+                if got.suffix == ".mat":
+                    from_matlab(got)
+                if number % 100 == 0:
+                    print(f"  {entry['id']}: {number}/{len(files)} files", flush=True)
     credit |= {"licence": entry["licence"], "cite": entry.get("cite"), "bytes": total, "files": len(files)}
     if entry["source"] == "kaggle":
         credit["sha256"] = _digest(folder / files[0].path, "sha256")
@@ -418,6 +446,10 @@ def main() -> None:
     if unknown:
         parser.error(f"unknown dataset: {', '.join(sorted(unknown))}")
     wanted = [name for name, entry in registry.items() if entry["role"] != "excluded"]
+    large = [name for name in wanted if registry[name].get("large")]
+    if large and not (args.ids or args.check):  # tens of gigabytes of transfer: only when asked for by name
+        wanted = [name for name in wanted if name not in large]
+        print(f"left out, ask for them by name: {' '.join(large)}", flush=True)
     failed = []
     for name in args.ids or wanted:
         try:
