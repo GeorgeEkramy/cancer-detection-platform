@@ -591,6 +591,8 @@
  "One-page brief": "एक पन्ने का सार",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "ऊपर के कागज़ों से तय नियमों द्वारा पढ़ा गया। भरोसा करने से पहले हर बात रिपोर्ट से मिलाएँ।",
  "Show the words each was read from": "हर बात किन शब्दों से पढ़ी गई, दिखाएँ",
+ "Checked against the report": "रिपोर्ट से मिलाकर जाँचा गया",
+ "Values without a check mark were read by rules and not checked against the report.": "बिना निशान वाले मान नियमों से पढ़े गए हैं और रिपोर्ट से नहीं जाँचे गए।",
  "Timeline": "समय-रेखा",
  "Out of range at the latest visit": "पिछली मुलाक़ात में सीमा से बाहर",
  "Print the brief": "सार प्रिंट करें",

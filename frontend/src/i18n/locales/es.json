@@ -591,6 +591,8 @@
  "One-page brief": "Resumen de una página",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "Extraído de los documentos anteriores con reglas fijas. Contrasta cada dato con el informe antes de fiarte.",
  "Show the words each was read from": "Mostrar de qué palabras sale cada dato",
+ "Checked against the report": "Comprobado con el informe",
+ "Values without a check mark were read by rules and not checked against the report.": "Los valores sin marca se leyeron con reglas y no se han comprobado con el informe.",
  "Timeline": "Cronología",
  "Out of range at the latest visit": "Fuera de rango en la última visita",
  "Print the brief": "Imprimir el resumen",

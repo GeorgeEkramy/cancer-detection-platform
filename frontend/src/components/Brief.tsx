@@ -1,5 +1,6 @@
 /** One page to hand over: what the tumour is, what happened and when, and the latest values out of range. */
 import { ExternalLink, Printer } from "lucide-react";
+import { useState } from "react";
 import { msg, t } from "../i18n";
 import { dayOf, decimal } from "../lib/format";
 import { type Kind, readEvents } from "../lib/patient/events";
@@ -19,7 +20,15 @@ const KINDS: Record<Kind, string> = {
 };
 const MARGINS: Record<string, string> = { clear: msg("Clear"), involved: msg("Involved") };
 
-function Facts({ facts }: { facts: Fact[] }) {
+interface Checks {
+  checked: ReadonlySet<string>;
+  onCheck: (key: string, on: boolean) => void;
+}
+
+/** A mark belongs to the words a value was read from: another report, or other words, and it is gone. */
+const markOf = (site: string | null, label: string, { value, from }: Fact["values"][number]) => `${site}|${label}|${value}|${from}`;
+
+function Facts({ facts, site, checked, onCheck }: { facts: Fact[]; site: string | null } & Checks) {
   const show = (label: string, value: string) => (label === "Margins" ? t(MARGINS[value]!) : value);
   return (
     <>
@@ -38,6 +47,18 @@ function Facts({ facts }: { facts: Fact[] }) {
               <dd className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                 <Badge tone="warn">{t("Reports differ")}</Badge>
                 {t("Also written: {values}", { values: others.map((other) => show(label, other.value)).join(", ") })}
+              </dd>
+            )}
+            {first && (
+              <dd className="text-xs">
+                <label className="flex min-h-11 items-center gap-2 print:hidden">
+                  <input type="checkbox" className="size-5" checked={checked.has(markOf(site, label, first))} onChange={(event) => onCheck(markOf(site, label, first), event.target.checked)} />
+                  <span>
+                    {t("Checked against the report")}
+                    <span className="sr-only">: {t(label)}</span>
+                  </span>
+                </label>
+                {checked.has(markOf(site, label, first)) && <span className="hidden print:inline">✓ {t("Checked against the report")}</span>}
               </dd>
             )}
           </div>
@@ -63,6 +84,14 @@ function Facts({ facts }: { facts: Fact[] }) {
 }
 
 export function Brief({ visits }: { visits: Visit[] }) {
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const onCheck = (key: string, on: boolean) =>
+    setChecked((old) => {
+      const next = new Set(old);
+      if (on) next.add(key);
+      else next.delete(key);
+      return next;
+    });
   const tumours = tumoursIn(visits.map((v) => v.text))
     .map((tumour) => ({ site: tumour.site, facts: factsOf(tumour.reports), trials: trialsSearch(tumour) }))
     .filter((tumour) => tumour.facts.some((fact) => fact.values.length));
@@ -81,7 +110,7 @@ export function Brief({ visits }: { visits: Visit[] }) {
       {tumours.map(({ site, facts, trials }) => (
         <section key={site ?? "apart"} className="not-first:mt-4">
           {several && <h3 className="mb-2 font-medium">{site ? t("Tumour: {organ}", { organ: t(site) }) : t("Not tied to one tumour")}</h3>}
-          <Facts facts={facts} />
+          <Facts facts={facts} site={site} checked={checked} onCheck={onCheck} />
           {trials && (
             <div className="mt-2 text-sm print:hidden">
               <a className="inline-flex min-h-11 items-center gap-2 text-brand underline" href={trials} target="_blank" rel="noopener noreferrer">
@@ -92,6 +121,9 @@ export function Brief({ visits }: { visits: Visit[] }) {
           )}
         </section>
       ))}
+      {tumours.some(({ site, facts }) => facts.some(({ label, values: [first] }) => first && !checked.has(markOf(site, label, first)))) && (
+        <p className="mt-3 hidden text-xs print:block">{t("Values without a check mark were read by rules and not checked against the report.")}</p>
+      )}
       {events.length > 0 && (
         <>
           <h3 className="mt-4 font-medium">{t("Timeline")}</h3>

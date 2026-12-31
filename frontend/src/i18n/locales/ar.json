@@ -591,6 +591,8 @@
  "One-page brief": "ملخص من صفحة واحدة",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "استُخرجت من الأوراق أعلاه بقواعد ثابتة. تحقق من كل بند مقابل التقرير قبل الاعتماد عليه.",
  "Show the words each was read from": "اعرض العبارات التي استُخرج منها كل بند",
+ "Checked against the report": "تمت مراجعته على التقرير",
+ "Values without a check mark were read by rules and not checked against the report.": "القيم التي بلا علامة قرأتها قواعد ولم تُراجَع على التقرير.",
  "Timeline": "التسلسل الزمني",
  "Out of range at the latest visit": "خارج المعدل الطبيعي في آخر زيارة",
  "Print the brief": "اطبع الملخص",

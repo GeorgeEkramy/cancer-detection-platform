@@ -591,6 +591,8 @@
  "One-page brief": "一页摘要",
  "Read from the papers above by fixed rules. Check each against the report before relying on it.": "按固定规则从以上资料中读取。使用前请逐项与报告核对。",
  "Show the words each was read from": "显示每一项所依据的原文",
+ "Checked against the report": "已对照报告核对",
+ "Values without a check mark were read by rules and not checked against the report.": "未打勾的值由规则读取，未对照报告核对。",
  "Timeline": "时间线",
  "Out of range at the latest visit": "最近一次就诊时超出范围的指标",
  "Print the brief": "打印摘要",
