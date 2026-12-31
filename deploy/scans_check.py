@@ -1,4 +1,5 @@
 """Black out the top of a JPEG scan in a real browser, on the built site; then open it to be checked.
+Also try the page's made-up scans, whose made-up name only a browser can draw.
 
 The unit tests stand in for the browser's JPEG reader and writer; this is where the real ones run.
 
@@ -55,6 +56,27 @@ def scan(jpeg: bytes) -> bytes:
     return start + meta + b"".join(body)
 
 
+def try_the_example(page: Page, base: str) -> bool:
+    """The made-up name is written into the ultrasound, and covering the top takes it out."""
+    page.goto(base + "/scan-folders")
+    page.get_by_role("button", name="Try an example").click()
+    cover = page.get_by_label("Black out the top of the marked pictures")
+
+    def ultrasound(share: str) -> bytes:
+        cover.select_option(share)
+        with page.expect_download() as download:
+            page.get_by_role("button", name="Download the copies").click()
+        with zipfile.ZipFile(download.value.path()) as archive:
+            [name] = [entry for entry in archive.namelist() if "/US/" in entry]
+            return archive.read(name)
+
+    named, hidden = ultrasound("0"), ultrasound("0.1")
+    top = slice(-256 * 256, -230 * 256)  # the pixels end the file, a byte each; these are their first 26 rows
+    written = sum(value > 230 for value in named[top])  # the grain stays under 140
+    print(f"example: {written} pixels of the name written, brightest after covering {max(hidden[top])}")
+    return written > 50 and max(hidden[top]) == 0 and b"Example^Patient" not in named
+
+
 def open_to_check(page: Page, base: str, upload: dict) -> list[int]:
     """The size of the picture the check page shows for this file. That page needs an account."""
     page.goto(base + "/register")
@@ -98,13 +120,14 @@ def main() -> int:
         with zipfile.ZipFile(path) as archive:
             copy = archive.read(archive.namelist()[0])
         opened = open_to_check(page, args.base.rstrip("/"), upload)
+        example = try_the_example(page, args.base.rstrip("/"))
         browser.close()
 
     picture = Image.open(io.BytesIO(copy[copy.index(b"\xff\xd8") :])).convert("L")
     top, below = picture.getpixel((200, 30)), picture.getpixel((200, 200))
     print(f"top of the copy {top}, below the cover {below}, size {picture.size}, opened to check {opened}")
     copied = top < 10 and below > 150 and picture.size == (400, 300) and b"Doe^Jane" not in copy
-    return 0 if copied and opened == [400, 300] else 1
+    return 0 if copied and opened == [400, 300] and example else 1
 
 
 if __name__ == "__main__":
