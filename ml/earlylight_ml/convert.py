@@ -1,0 +1,217 @@
+"""Sets that are turned into pictures while they download, so that nothing large is kept.
+
+A registry entry's `make` names a maker. Each reads one patient or file at a time from the host, writes the
+pictures a check reads, and marks it done, so that a stopped download carries on where it was.
+
+    pictures/{patient or class}/...    mammograms and microscope fields
+    slices/{patient}/{role}-{n}.png    chosen slices of a scan volume (scans.chosen)
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import io
+import re
+import shutil
+import tarfile
+import zipfile
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from earlylight_ml import fetch, remote, scans
+
+
+def safe(name: str) -> str:
+    """A name from someone else's file, made fit to be part of a path."""
+    if not (cleaned := re.sub(r"[^A-Za-z0-9_-]", "_", str(name))):
+        raise ValueError(f"unusable name: {name!r}")
+    return cleaned
+
+
+def _save(picture: Image.Image, target: Path, longest: int) -> None:
+    picture = picture.convert("L" if picture.mode in ("L", "I", "I;16") else "RGB")
+    if longest:
+        picture.thumbnail((longest, longest))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    part = target.with_name(target.name + ".part")
+    picture.save(part, format="JPEG", quality=95)
+    part.replace(target)
+
+
+def _zipped_dicoms(path: Path) -> list:
+    import pydicom
+
+    with zipfile.ZipFile(path) as archive:
+        names = sorted(n for n in archive.namelist() if n.lower().endswith(".dcm"))
+        return [pydicom.dcmread(io.BytesIO(archive.read(name))) for name in names]
+
+
+def _series(uid: str, folder: Path) -> list:
+    """The DICOM files of one series, fetched into a folder that is emptied again."""
+    spare = folder / "series"
+    packed = fetch.download(
+        fetch.File(f"{safe(uid)}.zip", f"{fetch.TCIA}/getImage?SeriesInstanceUID={uid}"), spare
+    )
+    frames = _zipped_dicoms(packed)
+    packed.unlink()
+    return frames
+
+
+def _table(entry: dict, folder: Path) -> list[dict]:
+    """The collection's clinical spreadsheet, as published."""
+    import openpyxl
+
+    path = fetch.download(
+        fetch.File("clinical.xlsx", entry["table"], f"sha256:{entry['table_sha256']}"), folder
+    )
+    rows = openpyxl.load_workbook(path, read_only=True).worksheets[0].iter_rows(values_only=True)
+    header = next(rows)
+    return [dict(zip(header, row, strict=False)) for row in rows]
+
+
+def dicom(entry: dict, folder: Path, files: list) -> None:
+    """Each file is one series, zipped: every frame becomes a picture under its patient."""
+    _table(entry, folder)
+
+    def one(file) -> None:
+        done = folder / "done" / safe(file.path.removesuffix(".zip"))
+        if done.exists():
+            return
+        uid = file.path.removesuffix(".zip")
+        for number, data in enumerate(_series(uid, folder)):
+            side = str(data.get("ImageLaterality") or data.get("Laterality") or "")[:1]
+            name = f"{side if side in ('L', 'R') else 'X'}-{uid[-8:].replace('.', '_')}-{number}.jpg"
+            picture = Image.fromarray(scans.as_shown(data))
+            _save(picture, folder / "pictures" / safe(data.PatientID) / name, entry.get("shrink", 0))
+        done.parent.mkdir(exist_ok=True)
+        done.touch()
+
+    with ThreadPoolExecutor(6) as threads:
+        for number, _ in enumerate(threads.map(one, files), 1):
+            if number % 100 == 0:
+                print(f"  {entry['id']}: {number}/{len(files)} series", flush=True)
+
+
+def members(entry: dict, folder: Path, files: list) -> None:
+    """A fixed sample of pictures from very large zips laid out as split/class/patient/file.
+
+    `per_patient` says how many to keep of each patient, by class, "other" for the classes it does not name.
+    The split folder is part of the file name only: the publisher's splits share patients.
+    """
+    found: dict[tuple[str, str], list] = {}
+    for file in files:
+        archive = remote.RangeZip(file.url)
+        for name in archive.members:
+            parts = name.split("/")
+            if len(parts) >= 4 and name.lower().endswith((".png", ".jpg", ".jpeg", ".tif")):
+                split, kind, patient = parts[-4], parts[-3].lower(), parts[-2]
+                found.setdefault((kind, patient), []).append((name, split, archive))
+    wanted = entry["per_patient"]
+    chosen = []
+    for (kind, patient), pictures in sorted(found.items()):
+        pictures.sort(key=lambda each: hashlib.sha256(each[0].encode()).digest())  # fixed, but in no order
+        for name, split, archive in pictures[: wanted.get(kind, wanted["other"])]:
+            leaf = f"{safe(split)}-{safe(name.rsplit('/', 1)[-1].rsplit('.', 1)[0])}.jpg"
+            chosen.append((archive, name, folder / "pictures" / safe(kind) / safe(patient) / leaf))
+    print(f"  {entry['id']}: {len(chosen)} pictures of {len(found)} patients", flush=True)
+
+    def one(item) -> None:
+        archive, name, target = item
+        if not target.exists():
+            with Image.open(io.BytesIO(archive.read(name))) as picture:
+                _save(picture.convert("RGB"), target, entry.get("shrink", 0))
+
+    with ThreadPoolExecutor(4) as threads:
+        for number, _ in enumerate(threads.map(one, chosen), 1):
+            if number % 100 == 0:
+                print(f"  {entry['id']}: {number}/{len(chosen)}", flush=True)
+
+
+def _nifti(data: bytes):
+    import nibabel as nib
+
+    return nib.Nifti1Image.from_bytes(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
+
+
+def _slices(folder: Path, patient: str, t1, mask) -> None:
+    """Write one patient's chosen slices from a T1 volume and the tumour outline (None for a normal brain)."""
+    volume = scans.windowed(np.asanyarray(t1.dataobj))
+    values, spacing = scans.axial(volume, t1.affine)
+    outline = None
+    if mask is not None:
+        drawn = (np.asanyarray(mask.dataobj) > 0.5).astype(np.uint8)
+        if drawn.shape != volume.shape or not np.allclose(mask.affine, t1.affine, atol=1e-3):
+            drawn = scans.onto(drawn, mask.affine, volume.shape, t1.affine)
+        outline = scans.axial(drawn, t1.affine)[0]
+    _write(folder, patient, values, outline, spacing)
+
+
+def _write(folder: Path, patient: str, values, outline, spacing) -> None:
+    target = folder / "slices" / safe(patient)
+    part = target.with_name(target.name + ".part")
+    shutil.rmtree(part, ignore_errors=True)
+    part.mkdir(parents=True)
+    for role, k in scans.chosen(values, outline, spacing):
+        scans.square(values[k], spacing[1:]).save(part / f"{role}-{k:03d}.png")
+    part.rename(target)
+    print(f"  {folder.name}: {patient}", flush=True)
+
+
+def _done(folder: Path, patient: str) -> bool:
+    return (folder / "slices" / safe(patient)).exists()
+
+
+def pituitary(entry: dict, folder: Path, files: list) -> None:
+    """`{n}_T1.nii.gz` and `{n}_tumor_f.nii.gz` in one very large zip; every `every`-th patient by number."""
+    archive = remote.RangeZip(next(f.url for f in files if f.path.endswith(".zip")))
+    patients = sorted(
+        int(m[1]) for name in archive.members if (m := re.fullmatch(r"(\d+)_T1\.nii\.gz", name))
+    )
+    for number in patients[:: entry.get("every", 1)]:
+        patient = f"{number:03d}"
+        if _done(folder, patient):
+            continue
+        mask = next(n for n in (f"{number}_tumor_f.nii.gz", f"{number}_tumor.nii.gz") if n in archive.members)
+        _slices(folder, patient, _nifti(archive.read(f"{number}_T1.nii.gz")), _nifti(archive.read(mask)))
+
+
+def glioma(entry: dict, folder: Path, files: list) -> None:
+    """ReMIND: the patients whose pathology is a glioma and whose T1 with contrast has an expert outline."""
+    kinds = {
+        f"ReMIND-{int(r['Case Number']):03d}"
+        for r in _table(entry, folder)
+        if r["Histopathology"] in entry["histology"]
+    }
+    series = fetch._json(f"{fetch.TCIA}/getSeries?Collection={entry['ref']}")
+    outlines = {
+        s["PatientID"]: s["SeriesInstanceUID"]
+        for s in series
+        if s.get("SeriesDescription") == "tumor seg - MR ref: 3D_AX_T1_postcontrast"
+    }
+    for patient in sorted(kinds & set(outlines)):
+        if _done(folder, patient):
+            continue
+        [seg] = _series(outlines[patient], folder)
+        frames = _series(seg.ReferencedSeriesSequence[0].SeriesInstanceUID, folder)
+        volume, affine = scans.dicom_grid(frames)
+        mask, mask_affine = scans.outline_grid(seg)
+        mask = scans.onto(mask, mask_affine, volume.shape, affine)
+        values, spacing = scans.axial(volume, affine)
+        _write(folder, patient, values, scans.axial(mask, affine)[0], spacing)
+
+
+def _walk(url: str) -> Iterator[tuple[str, bytes]]:
+    """The files of a .tar.gz on a server, read in order as it arrives."""
+    stream = io.BufferedReader(remote.ResumingStream(url), 1 << 20)
+    with tarfile.open(fileobj=stream, mode="r|gz") as archive:
+        for member in archive:
+            if member.isfile():
+                yield member.name, archive.extractfile(member).read()
+
+
+MAKERS = {"dicom": dicom, "members": members, "pituitary": pituitary, "glioma": glioma}

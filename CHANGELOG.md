@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- `earlylight_ml.fetch` can take a set that is too large to keep: scans from The Cancer Imaging Archive, MRI
+  volumes, and single pictures out of very large zips are turned into the pictures a check reads as they arrive
+  ([#194](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/194)).
 - A mouth tissue slide check was trained on newly added patient-numbered data and **held back**: "not sure" to 66% of
   unseen Brazilian slides, and never "no carcinoma" on Egyptian ones. Found on the way: an outside set whose "normal"
   folder is mostly not mouth lining, and 16 pictures in an older set filed as both normal and carcinoma

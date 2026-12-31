@@ -1,0 +1,59 @@
+import io
+import zipfile
+
+import pytest
+
+from earlylight_ml import remote
+
+
+def zipped(**members) -> bytes:
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w") as archive:
+        for name, body in members.items():
+            archive.writestr(name, body, zipfile.ZIP_DEFLATED)
+    return packed.getvalue()
+
+
+@pytest.fixture
+def served(monkeypatch):
+    """Archives "on a web server": span() answers from memory."""
+    blobs = {}
+
+    def span(url, start, end, tries=12):
+        return blobs[url][start : end + 1], len(blobs[url])
+
+    monkeypatch.setattr(remote, "span", span)
+    return blobs
+
+
+def test_members_of_a_zip_on_a_server_are_read_one_at_a_time(served, monkeypatch):
+    body = bytes(range(256)) * 400
+    served["u"] = zipped(a=body, b=b"small")
+    monkeypatch.setattr(remote, "PIECE", 1000)  # many pieces
+    archive = remote.RangeZip("u")
+    assert set(archive.members) == {"a", "b"}
+    assert archive.read("a") == body and archive.read("b") == b"small"
+    served["u"] = served["u"].replace(b"a", b"A", 1)  # the header of "a", which is not checked
+    archive.members["a"].CRC ^= 1
+    with pytest.raises(ValueError, match="damaged"):
+        archive.read("a")
+
+
+def test_a_stream_is_taken_up_where_the_connection_broke(monkeypatch):
+    body, asked = b"0123456789" * 10, []
+
+    class Response(io.BytesIO):
+        def __init__(self, start):
+            super().__init__(body[start : start + 35])  # closes early every time
+            self.status = 206 if start else 200
+            self.headers = {"Content-Length": str(len(body) - start)}
+
+    def opened(url, headers, timeout=300):
+        start = int(headers.get("Range", "bytes=0-")[6:-1])
+        asked.append(start)
+        return Response(start)
+
+    monkeypatch.setattr(remote, "_open", opened)
+    monkeypatch.setattr(remote.time, "sleep", lambda _: None)
+    assert io.BufferedReader(remote.ResumingStream("u"), 16).read() == body
+    assert asked[0] == 0 and asked == sorted(asked) and len(asked) > 2

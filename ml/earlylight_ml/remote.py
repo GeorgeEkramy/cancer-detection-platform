@@ -1,0 +1,138 @@
+"""Parts of a large archive on a web server, without downloading all of it.
+
+`RangeZip` reads single members of a zip with range requests; `ResumingStream` reads a file from start to end
+and takes it up again where a broken connection left it, for archives that can only be read in order.
+"""
+
+from __future__ import annotations
+
+import http.client
+import io
+import struct
+import time
+import urllib.error
+import urllib.request
+import zipfile
+import zlib
+
+BROKEN = (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError)
+AGENT = {"User-Agent": "earlylight-fetch"}
+PIECE = 8 << 20  # bytes asked for at once
+
+
+def _open(url: str, headers: dict, timeout: int = 300):
+    request = urllib.request.Request(url, headers=AGENT | headers)  # noqa: S310 - registry hosts
+    return urllib.request.urlopen(request, timeout=timeout)  # noqa: S310  # nosec B310
+
+
+def span(url: str, start: int, end: int, tries: int = 12) -> tuple[bytes, int]:
+    """Bytes `start` to `end` (both included) of the file at `url`, and the file's whole size."""
+    for attempt in range(1, tries + 1):
+        try:
+            with _open(url, {"Range": f"bytes={start}-{end}"}) as response:
+                if response.status != 206:
+                    raise OSError(f"the host sends the whole file, not a part: {url}")
+                size = int(response.headers["Content-Range"].rsplit("/", 1)[1])
+                body = response.read()
+            if len(body) == min(end, size - 1) - start + 1:
+                return body, size
+        except urllib.error.HTTPError as error:
+            if (error.code < 500 and error.code not in (408, 429)) or attempt == tries:
+                raise
+        except BROKEN:
+            if attempt == tries:
+                raise
+        time.sleep(min(60, 3 * attempt))
+    raise OSError(f"part never arrived whole: {url}")
+
+
+class _Reader(io.RawIOBase):
+    """A file object over range requests, a megabyte at a time: enough for zipfile to read a directory."""
+
+    def __init__(self, url: str):
+        self.url, self.pos, self.at, self.block = url, 0, 0, b""
+        self.size = span(url, 0, 0)[1]
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self.pos = offset + (0 if whence == 0 else self.pos if whence == 1 else self.size)
+        return self.pos
+
+    def read(self, n: int = -1) -> bytes:
+        n = self.size - self.pos if n < 0 else min(n, self.size - self.pos)
+        if n <= 0:
+            return b""
+        if not (self.at <= self.pos and self.pos + n <= self.at + len(self.block)):
+            self.at = self.pos
+            self.block = span(self.url, self.pos, min(self.size, self.pos + max(n, 1 << 20)) - 1)[0]
+        out = self.block[self.pos - self.at : self.pos - self.at + n]
+        self.pos += n
+        return out
+
+
+class RangeZip:
+    """The members of a zip on a web server, each fetched by itself and checked against its CRC."""
+
+    def __init__(self, url: str):
+        self.url = url
+        self.members = {i.filename: i for i in zipfile.ZipFile(_Reader(url)).infolist() if not i.is_dir()}
+
+    def read(self, name: str) -> bytes:
+        info = self.members[name]
+        # the local header's name and extra field may differ in length from the directory's: ask for some more
+        head = span(self.url, info.header_offset, info.header_offset + 29)[0]
+        name_length, extra_length = struct.unpack_from("<HH", head, 26)
+        begin = info.header_offset + 30 + name_length + extra_length
+        # a large member in pieces: a broken connection then costs one piece, not the whole of it
+        pieces = (
+            span(self.url, at, min(at + PIECE, begin + info.compress_size) - 1)[0]
+            for at in range(begin, begin + info.compress_size, PIECE)
+        )
+        data = b"".join(pieces)
+        if info.compress_type == zipfile.ZIP_DEFLATED:
+            data = zlib.decompress(data, -15)
+        elif info.compress_type != zipfile.ZIP_STORED:
+            raise ValueError(f"unexpected compression in {name}")
+        if zlib.crc32(data) != info.CRC:
+            raise ValueError(f"{name} arrived damaged")
+        return data
+
+
+class ResumingStream(io.RawIOBase):
+    """A file read from start to end, taken up where it was whenever the connection breaks."""
+
+    def __init__(self, url: str, tries: int = 40):
+        self.url, self.pos, self.tries, self.response, self.size = url, 0, tries, None, 0
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer) -> int:
+        for attempt in range(1, self.tries + 1):
+            try:
+                if self.response is None:
+                    headers = {"Range": f"bytes={self.pos}-"} if self.pos else {}
+                    self.response = _open(self.url, headers, timeout=120)
+                    if self.pos and self.response.status != 206:
+                        raise OSError(f"the host cannot take up a download: {self.url}")
+                    self.size = self.size or self.pos + int(self.response.headers.get("Content-Length") or 0)
+                got = self.response.read(len(buffer))
+                if not got and self.pos < self.size:  # the connection closed early
+                    raise ConnectionError("closed early")
+                buffer[: len(got)] = got
+                self.pos += len(got)
+                return len(got)
+            except BROKEN:
+                self.response = None
+                if attempt == self.tries:
+                    raise
+                time.sleep(min(60, 3 * attempt))
+        raise OSError(f"gave up: {self.url}")

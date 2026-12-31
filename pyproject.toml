@@ -30,10 +30,12 @@ dependencies = [
 [project.optional-dependencies]
 data = [
     "huggingface-hub>=1.0",
+    "nibabel>=5.3",  # MRI volumes (NIfTI)
     "numpy>=2.3",
     "openpyxl>=3.1",
     "pillow>=11",
     "pyarrow>=21",
+    "pydicom>=3.0",
     "scikit-learn>=1.7",
 ]
 train = [
