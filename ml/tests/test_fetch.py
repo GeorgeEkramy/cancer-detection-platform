@@ -56,12 +56,13 @@ def test_a_file_that_does_not_match_its_checksum_is_thrown_away(tmp_path):
 
 def test_a_connection_that_drops_is_picked_up_where_it_stopped(tmp_path, monkeypatch):
     class Response(io.BytesIO):
-        def __init__(self, body, status, drops=False):
+        def __init__(self, body, status, drops=False, length=None):
             super().__init__(body)
-            self.status, self.headers, self.drops = status, {}, drops
+            self.status, self.drops = status, drops
+            self.headers = {} if length is None else {"Content-Length": str(length)}
 
-        def read(self, size=-1):
-            chunk = super().read(size)
+        def read1(self, size=-1):  # as http.client: what has arrived, without waiting for more
+            chunk = super().read1(size)
             if not chunk and self.drops:
                 raise http.client.IncompleteRead(b"")
             return chunk
@@ -75,6 +76,16 @@ def test_a_connection_that_drops_is_picked_up_where_it_stopped(tmp_path, monkeyp
     monkeypatch.setattr(fetch.time, "sleep", lambda seconds: None)
     monkeypatch.setattr(fetch.urllib.request, "urlopen", urlopen)
     saved = download(File("data.bin", "https://example.invalid/data.bin"), tmp_path / "set")
+    assert saved.read_bytes() == b"halfrest" and asked == [None, "bytes=4-"]
+
+    asked.clear()  # a connection that only closes early, without saying anything went wrong
+
+    def quietly(request, timeout):
+        asked.append(request.get_header("Range"))
+        return Response(b"half", 200, length=8) if len(asked) == 1 else Response(b"rest", 206, length=4)
+
+    monkeypatch.setattr(fetch.urllib.request, "urlopen", quietly)
+    saved = download(File("more.bin", "https://example.invalid/more.bin"), tmp_path / "set")
     assert saved.read_bytes() == b"halfrest" and asked == [None, "bytes=4-"]
 
 
