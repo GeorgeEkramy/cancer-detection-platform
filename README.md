@@ -223,6 +223,12 @@ Five answers, from harmless to melanoma. AUC 0.82 on unseen patients and 0.83 at
 calls **9.1% of cancers harmless**, past the 5% limit: at one of them 36 of 75 melanomas.
 [Model card](docs/model-card-dermoscopy.md).
 
+### Mouth tissue slide: trained, not released
+
+AUC 0.986 on Brazilian patients it never saw, but it says "not sure" to 66% of their slides, past the 50% limit. On
+slides from Egypt it never answers "no carcinoma" (AUC 0.43, below colour alone). That set's "normal" folder turned out
+to hold mostly tissue other than mouth lining. [Model card](docs/model-card-mouth.md).
+
 **Before trusting a picture model here**, it is scored on a collection from somewhere else, and compared with what
 [colour alone](ml/earlylight_ml/shortcut.py) can do. Each model card gives both.
 
@@ -296,7 +302,7 @@ data exists for only some. The app says which is which for every type.
 | Respiratory and chest | 6 | Later: lung | Lung, mesothelioma, thymoma |
 | Male reproductive and urinary | 10 | Later: kidney | Prostate, testis, bladder, kidney |
 | Blood, bone marrow and lymph | 16 | Later: leukaemia cells | AML, DLBCL |
-| Head and neck | 10 | Later: mouth | Head and neck squamous cell |
+| Head and neck | 10 | Later: mouth ([slide check held back](docs/model-card-mouth.md)) | Head and neck squamous cell |
 | Endocrine | 7 | None ([thyroid ultrasound held back](docs/model-card-thyroid.md)) | Thyroid, adrenal |
 | Bone, soft tissue and eye | 9 | None | Sarcoma, uveal melanoma |
 
@@ -350,6 +356,8 @@ in Colab. The main ones:
 | [Kather 2016](https://zenodo.org/records/53169) | 4,121 of 5,000 colon tissue tiles from 10 slides | Germany | CC BY 4.0 | Training |
 | [CRC-VAL-HE-7K](https://zenodo.org/records/1214456) | Colon tissue tiles from 50 patients, every third one used | Germany | CC BY 4.0 | Second test |
 | [Camelyon17](https://camelyon17.grand-challenge.org/Data/) | Lymph node tiles, a sample by hospital | Netherlands | CC0 | Training and outside test (model held back) |
+| [NDB-UFES](https://doi.org/10.17632/bbmmm4wgr8.4) | 237 mouth slide photos of carcinoma and leukoplakia, 69 patients | Brazil | CC BY 4.0 | Training and test (model held back) |
+| [SinaiU-OMP](https://doi.org/10.17632/y9cjhmf8rz.1) | 300 mouth slide photos | **Egypt** | CC BY 4.0 | Outside test (model held back) |
 | [TCGA-CDR](https://doi.org/10.1016/j.cell.2018.02.052) | Curated outcomes of TCGA patients, 33 cancer types | United States mostly | NIH open access | Survival |
 | [CPTAC](https://proteomics.cancer.gov/programs/cptac) through the GDC | Clinical records of 2,208 patients | Several | NIH open access | Outside test |
 
@@ -362,6 +370,9 @@ in Colab. The main ones:
   labels. A model tested on them would be marked on pictures it had studied.
 - **Some copies disagree.** A few near-identical pictures carry both a benign and a malignant label. They are set
   aside.
+- **A popular mouth set files 16 pictures as both normal and carcinoma**, 14 of them the very same file.
+- **A folder name is not a check of its pictures.** One set's "normal oral mucosa" is mostly gland, bone and
+  liver-like tissue ([card](docs/model-card-mouth.md#the-egyptian-normal-folder-is-mostly-not-mouth-lining)).
 
 The duplicate threshold was calibrated on BUS-BRA, whose 1,064 patients are known to be different people: no pair
 of them comes within it.
@@ -458,7 +469,7 @@ Work is tracked in [milestones](../../milestones), [issues](../../issues) and th
 | v1.1.0 | DICOM on the check page, whole-screen captures, a kind-of-picture guard, names blacked out in scans | Released |
 | v1.2.0 | 95% intervals and figures for every released check, reference standard, BibTeX, wiki | Released |
 | v1.3.0 | Blurred and dermoscope pictures turned away, lump shape, downloadable data catalogue, robustness tests | Released |
-| Ongoing | More cancer checks: cervix, thyroid, mammogram, lymph node, dermoscope. Held back until they hold elsewhere | In progress |
+| Ongoing | More cancer checks: cervix, thyroid, mammogram, lymph node, dermoscope, mouth slide. Held back until they hold elsewhere | In progress |
 | v1.3 | Clinical workflow: tumour-board pages, more report languages | In progress |
 | v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
 

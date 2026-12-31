@@ -775,5 +775,11 @@
  "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "منظار الجلد: بقعة واحدة تُرى عبر منظار الجلد، لا صورة بالهاتف.",
  "This does not look like a dermoscope picture, so no answer is given.": "لا تبدو هذه صورة بمنظار الجلد، لذلك لا تُعطى أي نتيجة.",
  "Melanoma": "الميلانوما",
- "Squamous cell carcinoma": "سرطان الخلايا الحرشفية"
+ "Squamous cell carcinoma": "سرطان الخلايا الحرشفية",
+ "Mouth tissue slide": "شريحة نسيج من الفم",
+ "Mouth tissue: one stained (H&E) field from a microscope slide, not a photograph of the mouth.": "نسيج الفم: حقل واحد مصبوغ (H&E) من شريحة مجهرية، وليس صورة فوتوغرافية للفم.",
+ "Probability of carcinoma: {chance}": "احتمال السرطانة: {chance}",
+ "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "عدم وجود سرطانة لا يعني أن النسيج سليم: علامة إنذار مثل خلل التنسج تُحسب هنا ضمن «لا سرطانة».",
+ "Carcinoma": "سرطانة",
+ "No carcinoma seen": "لا تظهر سرطانة"
 }

@@ -6,5 +6,6 @@
  "lymph": {"test": [0.987, 0.733], "outside": [0.963, 0.69]},
  "cervix": {"test": [1.0, 1.0], "outside": [0.625, null]},
  "thyroid": {"test": [0.958, 0.576], "outside": [0.755, null]},
- "mammogram": {"test": [0.914, 0.633], "outside": [0.78, null]}
+ "mammogram": {"test": [0.914, 0.633], "outside": [0.78, null]},
+ "mouth": {"test": [0.986, 0.633], "outside": [0.427, 0.626]}
 }

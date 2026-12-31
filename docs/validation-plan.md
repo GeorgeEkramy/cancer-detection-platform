@@ -14,8 +14,10 @@ Retrospective measurements on public data, made on the exported model files. Det
 | [Skin spot](model-card-skin.md) | 327 cases, AUC 0.980 | 1,794 crops from another camera, AUC 0.748 | Most harmless test spots never biopsied; darker skin untested |
 | [Survival](model-card-survival.md) | Concordance 0.659 (alive) | 1,521 CPTAC patients, 0.646 | No treatment or molecular markers; patients of 1999 to 2013 |
 
-No confidence intervals are reported for the picture models, no reader study has been done, and nothing has been
-measured in a clinic.
+The model cards give 95% intervals. No reader study has been done, and nothing has been measured in a clinic.
+
+**Before a set is named an outside test, its pictures are looked at**, not only its folder names. The
+[mouth slide check](model-card-mouth.md) was measured against a "normal" folder that mostly holds other tissue.
 
 ## What should be tested first
 

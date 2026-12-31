@@ -49,6 +49,16 @@
   "harmless_first": true,
   "train": {"epochs": 16, "batch": 12, "lr": 0.0002, "patience": 5, "members": 3, "turn": 360}
  },
+ "mouth": {
+  "datasets": ["ndb-ufes", "oral-histology", "sinaiu-omp"],
+  "learn_only": ["oral-histology"],
+  "classes": ["no_carcinoma", "carcinoma"],
+  "colour": true,
+  "size": 320,
+  "outlines": false,
+  "train": {"epochs": 20, "batch": 8, "lr": 2e-4, "patience": 6, "members": 3, "turn": 360,
+   "augment": {"tint": 0.4, "stretch": 0.1}}
+ },
  "colon": {
   "datasets": ["kather-2016", "crc-val-7k"],
   "classes": ["no_tumor", "tumor"],

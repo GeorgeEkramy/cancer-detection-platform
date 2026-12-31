@@ -103,6 +103,48 @@ def breast_lesions_usg(archive: Folder) -> Iterator[Sample]:
         )
 
 
+def ndb_ufes(archive: Folder) -> Iterator[Sample]:
+    """Mouth slide photos from Brazil with patient numbers. Leukoplakia, with or without dysplasia, is not
+    carcinoma."""
+    named = {Path(n).name: n for n in archive.namelist()}
+    for row in rows(archive, "ndb-ufes.csv"):
+        yield Sample(
+            patient=f"ndb-ufes:{row['patient_id']}",
+            label="carcinoma" if row["diagnosis"] == "OSCC" else "no_carcinoma",
+            image=named[Path(row["path"]).name],
+            extra={"diagnosis": row["diagnosis"]},
+        )
+
+
+def oral_histology(archive: Folder) -> Iterator[Sample]:
+    """Mouth slide fields at 100x and 400x, normal or carcinoma by folder. No patients are numbered, so
+    the mouth task only learns from this set."""
+    for name in sorted(n for n in archive.namelist() if n.lower().endswith(".jpg")):
+        folder = name.split("/")[-2]
+        yield Sample(
+            patient=f"oral-histology:{name}",
+            label="no_carcinoma" if "Normal" in folder else "carcinoma",
+            image=name,
+        )
+
+
+def sinaiu_omp(archive: Folder) -> Iterator[Sample]:
+    """Mouth slide photos from Egypt, one folder a diagnosis. Benign tumours are their own label: they are
+    neither normal lining nor carcinoma, so they are counted apart."""
+    for name in sorted(archive.namelist()):
+        folder = name.split("/")[-2] if "/" in name else ""
+        if not folder.startswith("Class_"):
+            continue
+        written = folder.split(" ", 1)[1]
+        label = "no_carcinoma" if written == "Normal" else "benign_tumour"
+        yield Sample(
+            patient=f"sinaiu-omp:{name}",
+            label="carcinoma" if "Carcinoma" in written else label,
+            image=name,
+            extra={"diagnosis": written},
+        )
+
+
 def brisc(archive: zipfile.ZipFile) -> Iterator[Sample]:
     """Class folders give the labels; a second folder holds the tumour outlines under the same file names."""
     names = set(archive.namelist())
@@ -341,6 +383,9 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "busi": busi,
     "bus-uclm": bus_uclm,
     "breast-lesions-usg": breast_lesions_usg,
+    "ndb-ufes": ndb_ufes,
+    "oral-histology": oral_histology,
+    "sinaiu-omp": sinaiu_omp,
     "brisc": brisc,
     "tn5000": tn5000,
     "cdd-cesm": cdd_cesm,

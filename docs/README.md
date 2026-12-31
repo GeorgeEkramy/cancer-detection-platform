@@ -30,11 +30,11 @@ approved it. These documents say what it is for, where data goes, what has been 
 - [Survival estimates](model-card-survival.md)
 - [Kind of picture](model-card-kinds.md), which keeps each check to its own pictures
 
-No cervix, thyroid, mammography, lymph node or dermoscope model is released. A
+No cervix, thyroid, mammography, lymph node, dermoscope or mouth slide model is released. A
 [cervical smear model](model-card-cervix.md), a [thyroid ultrasound model](model-card-thyroid.md), a
-[mammogram model](model-card-mammogram.md), a [lymph node model](model-card-lymph.md) and a
-[dermoscope model](model-card-dermoscopy.md) were trained and held back: none does well enough on pictures from
-elsewhere.
+[mammogram model](model-card-mammogram.md), a [lymph node model](model-card-lymph.md), a
+[dermoscope model](model-card-dermoscopy.md) and a [mouth slide model](model-card-mouth.md) were trained and held
+back: none does well enough on pictures it had not learnt from.
 
 ## Elsewhere in the repository
 

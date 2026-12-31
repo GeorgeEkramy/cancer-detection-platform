@@ -775,5 +775,11 @@
  "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "Dermatoskop: eine Stelle durch ein Dermatoskop betrachtet, kein Handyfoto.",
  "This does not look like a dermoscope picture, so no answer is given.": "Das sieht nicht nach einem Dermatoskopie-Bild aus, daher gibt es keine Antwort.",
  "Melanoma": "Melanom",
- "Squamous cell carcinoma": "Plattenepithelkarzinom"
+ "Squamous cell carcinoma": "Plattenepithelkarzinom",
+ "Mouth tissue slide": "Gewebeschnitt aus dem Mund",
+ "Mouth tissue: one stained (H&E) field from a microscope slide, not a photograph of the mouth.": "Mundgewebe: ein gefärbtes (H&E) Bildfeld von einem Objektträger, kein Foto des Mundes.",
+ "Probability of carcinoma: {chance}": "Wahrscheinlichkeit für ein Karzinom: {chance}",
+ "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "Kein Karzinom heißt nicht gesund: Ein Warnzeichen wie eine Dysplasie zählt hier als „kein Karzinom“.",
+ "Carcinoma": "Karzinom",
+ "No carcinoma seen": "Kein Karzinom sichtbar"
 }

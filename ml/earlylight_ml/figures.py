@@ -24,6 +24,7 @@ NAMES = {
     "cervix": "Cervical smear (held back)",
     "thyroid": "Thyroid ultrasound (held back)",
     "mammogram": "Mammogram (held back)",
+    "mouth": "Mouth tissue slide (held back)",
 }
 
 
@@ -176,7 +177,7 @@ def draw_all(results: Path, out: Path) -> list[str]:
     found = {
         t: json.loads((results / f"{t}.json").read_text(encoding="utf-8"))
         for t in NAMES
-        if (results / f"{t}.json").exists()
+        if (results / f"{t}.json").exists() and "held back" not in NAMES[t]  # released only
     }
     forest(plt, found, "auc", "AUC, 95% interval", (0.7, 1.05), out / "auc.svg")
     forest(

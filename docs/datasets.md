@@ -1,6 +1,6 @@
 # Datasets
 
-Every dataset the project was built or tested on: 33 of them, about 11 GB in all. None is stored in the
+Every dataset the project was built or tested on: 35 of them, about 13 GB in all. None is stored in the
 repository; each keeps its own licence. This page is written from
 [`datasets.json`](../ml/earlylight_ml/datasets.json), and a scheduled job asks each host every month whether it still
 serves its set.
@@ -98,7 +98,9 @@ it differs from what the original publisher states.
 
 | Dataset | What it is | From | Licence | Size | Used for | Name |
 |---|---|---|---|---:|---|---|
-| [oral-histology](https://data.mendeley.com/datasets/ftmp4cvtmb/2) | Mouth tissue slides: normal and carcinoma | unstated | CC-BY-4.0 | 279 MB | Training: kind-of-picture model | `oral-histology` |
+| [oral-histology](https://data.mendeley.com/datasets/ftmp4cvtmb/2) | Mouth tissue slides: normal and carcinoma | unstated | CC-BY-4.0 | 279 MB | Training: mouth | `oral-histology` |
+| [ndb-ufes](https://data.mendeley.com/datasets/bbmmm4wgr8/4) | Mouth tissue slide photos: carcinoma and leukoplakia, patients numbered | Brazil | CC-BY-4.0 | 1.7 GB | Training: mouth | `ndb-ufes` |
+| [sinaiu-omp](https://data.mendeley.com/datasets/y9cjhmf8rz/1) | Mouth tissue slide photos: carcinoma and benign tumours. Its normal folder is mostly not mouth lining | Egypt | CC-BY-4.0 | 595 MB | Outside test: mouth | `sinaiu-omp` |
 
 ## Thyroid
 

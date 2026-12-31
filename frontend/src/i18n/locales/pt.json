@@ -775,5 +775,11 @@
  "Dermoscope: one spot seen through a dermoscope, not a phone photo.": "Dermatoscópio: uma única lesão vista através de um dermatoscópio, não uma foto de telemóvel.",
  "This does not look like a dermoscope picture, so no answer is given.": "Isto não parece uma imagem de dermatoscópio, por isso não é dada nenhuma resposta.",
  "Melanoma": "Melanoma",
- "Squamous cell carcinoma": "Carcinoma espinocelular"
+ "Squamous cell carcinoma": "Carcinoma espinocelular",
+ "Mouth tissue slide": "Lâmina de tecido da boca",
+ "Mouth tissue: one stained (H&E) field from a microscope slide, not a photograph of the mouth.": "Tecido da boca: um campo corado (H&E) de uma lâmina de microscópio, não uma fotografia da boca.",
+ "Probability of carcinoma: {chance}": "Probabilidade de carcinoma: {chance}",
+ "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "«Sem carcinoma» não significa saudável: um sinal de alerta como a displasia conta aqui como sem carcinoma.",
+ "Carcinoma": "Carcinoma",
+ "No carcinoma seen": "Nenhum carcinoma visível"
 }
