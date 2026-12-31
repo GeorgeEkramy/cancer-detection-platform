@@ -36,6 +36,7 @@ data = [
     "pillow>=11",
     "pyarrow>=21",
     "pydicom>=3.0",
+    "python-gdcm>=3.0.24",  # DICOM compressed with lossless JPEG
     "scikit-learn>=1.7",
 ]
 train = [
