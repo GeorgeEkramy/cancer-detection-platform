@@ -21,6 +21,8 @@ All notable changes to EarlyLight are recorded here, in the format of
   [card](docs/model-card-breast.md#a-second-unseen-country)).
 - What the breast check answers in Poland, by age and by breast tissue: no group is shown to fare worse, and the groups
   are too small to rule it out ([#186](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/186)).
+- Calling a lesion's shape irregular from the model's outline was measured and **not added**: it agrees too little with
+  radiologists ([#189](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/189)).
 - `earlylight_ml.confidence --local` measures what re-fitting the thresholds on a site's own cases would give. In
   Poland it removed the false alarms only by answering "not sure" to half of the cases or more, so the app offers no
   such option ([#185](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/185)).

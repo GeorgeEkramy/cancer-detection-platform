@@ -161,6 +161,10 @@ On the test sets the retrained model missed one BI-RADS 3 cancer of seven instea
 31% instead of 26%. That was not a reason to switch: it would be choosing by the test set, and one case in seven is
 noise.
 
+**Calling a lesion's shape irregular** from the model's outline agreed too little with the Polish radiologists (AUC
+0.68, against 0.84 when the same measure is taken from their own outlines): the model draws lesions too smooth. The app
+does not say it ([#189](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/189)).
+
 ## Limits
 
 - **It is weakest where it would matter most.** Among lesions radiologists rated "probably benign", 2 of 7 cancers
