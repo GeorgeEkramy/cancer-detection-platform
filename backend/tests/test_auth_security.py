@@ -11,6 +11,7 @@ import pytest
 from conftest import ADMIN_PASSWORD, CSRF, TEST_KEY, login
 
 from app.core.config import Settings
+from app.infrastructure.db import AuditRow
 
 LOGIN = "/api/v1/auth/login"
 ADMIN_ONLY = ["/api/v1/users", "/api/v1/audit", "/api/v1/auth/me"]
@@ -178,6 +179,23 @@ def test_security_events_are_audited(client, admin):
     client.post(LOGIN, json={"username": "admin", "password": "wrong-password-here"})
     actions = {e["action"] for e in client.get("/api/v1/audit", headers=admin).json()}
     assert {"login", "login_failed"} <= actions
+
+
+def test_audit_events_expire(client, admin, settings):
+    keep = settings.audit_retention_days
+
+    def aged(days):
+        when = datetime.now(UTC) - timedelta(days=days)
+        return AuditRow(at=when, actor=f"{days} days ago", action="login", detail="", ip="203.0.113.7")
+
+    with client.app.state.sessions.begin() as session:
+        session.add_all([aged(keep + 1), aged(keep - 1)])
+
+    login(client)  # the next event written sweeps the expired ones away
+
+    actors = {e["actor"] for e in client.get("/api/v1/audit", headers=admin).json()}
+    assert f"{keep - 1} days ago" in actors
+    assert f"{keep + 1} days ago" not in actors
 
 
 def send_packed(client, body: bytes, encoding="gzip"):

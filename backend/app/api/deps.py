@@ -1,6 +1,7 @@
 """Composition root for each request: the only place concrete classes are chosen."""
 
 from collections.abc import Iterator
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -43,13 +44,17 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def audit_log(request: Request, session: DbSession) -> SqlAuditLog:
+    return SqlAuditLog(session, timedelta(days=request.app.state.settings.audit_retention_days))
+
+
 def second_factor_service(request: Request, session: DbSession) -> SecondFactorService:
     state = request.app.state
     return SecondFactorService(
         SqlSecondFactorStore(session),
         state.secrets,
         state.limiter,
-        SqlAuditLog(session),
+        audit_log(request, session),
         state.settings.limit_second_factor,
     )
 
@@ -59,7 +64,10 @@ Second = Annotated[SecondFactorService, Depends(second_factor_service)]
 
 def api_key_service(request: Request, session: DbSession) -> ApiKeyService:
     return ApiKeyService(
-        SqlApiKeyStore(session), SqlUserRepository(session), request.app.state.secrets, SqlAuditLog(session)
+        SqlApiKeyStore(session),
+        SqlUserRepository(session),
+        request.app.state.secrets,
+        audit_log(request, session),
     )
 
 
@@ -73,7 +81,7 @@ def auth_service(request: Request, session: DbSession, second: Second) -> AuthSe
         SqlRefreshTokenStore(session),
         state.hasher,
         state.tokens,
-        SqlAuditLog(session),
+        audit_log(request, session),
         second,
         state.settings.refresh_token_days,
     )
@@ -93,7 +101,7 @@ def account_service(
         SqlRefreshTokenStore(session),
         state.hasher,
         auth,
-        SqlAuditLog(session),
+        audit_log(request, session),
         second,
         SqlSecondFactorStore(session),
         keys,
@@ -145,7 +153,7 @@ def installed_model(task: str, request: Request):
 def case_service(request: Request, session: DbSession, user: User) -> CaseService:
     # A case belongs to the person who saved it: nobody else reads it, administrators included.
     repository = SqlCaseRepository(session, request.app.state.secrets, user.username)
-    return CaseService(repository, SqlAuditLog(session), user.username)
+    return CaseService(repository, audit_log(request, session), user.username)
 
 
 Cases = Annotated[CaseService, Depends(case_service)]
