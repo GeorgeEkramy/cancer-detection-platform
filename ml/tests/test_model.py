@@ -44,6 +44,7 @@ def test_restaining_keeps_the_picture_when_nothing_is_asked_and_the_shapes_other
     other = restained(picture, 0.3)
     assert other.shape == picture.shape and other.min() >= 0 and other.max() <= 1
     assert (other - picture).abs().mean() > 0.01
+    assert other.is_contiguous()  # channels last made every training step ten times slower
 
 
 def test_without_extra_changes_a_seed_gives_the_same_result_as_before():

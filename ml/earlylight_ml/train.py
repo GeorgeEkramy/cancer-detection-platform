@@ -161,7 +161,9 @@ def restained(images: torch.Tensor, spread: float) -> torch.Tensor:
     amounts = torch.einsum("nchw,cs->nshw", absorbed, torch.linalg.inv(mix))
     draw = lambda: (torch.rand(n, 3, 1, 1, device=device) - 0.5) * 2  # noqa: E731 - from -1 to 1
     amounts = amounts * (1 + spread * draw()) + spread / 3 * draw()
-    return torch.exp(-torch.einsum("nshw,sc->nchw", amounts, mix)).clamp(0, 1)
+    # einsum leaves the channels last in memory. The network then runs that way too, ten times slower on a
+    # 2 GB card, so the picture is laid out again.
+    return torch.exp(-torch.einsum("nshw,sc->nchw", amounts, mix)).clamp(0, 1).contiguous()
 
 
 def losses(scores, outline, labels, masks, outlined, weight) -> tuple[torch.Tensor, torch.Tensor]:
