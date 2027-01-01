@@ -1,0 +1,530 @@
+{
+ "released_thresholds": {
+  "camelyon17-hospital1": {
+   "tiles": 2900,
+   "missed": 0.016363636363636365,
+   "unsure": 0.06827586206896552
+  },
+  "camelyon17-hospital2": {
+   "tiles": 8800,
+   "missed": 0.1534090909090909,
+   "unsure": 0.11363636363636363
+  }
+ },
+ "settings": [
+  {
+   "shift": false,
+   "tiles": 100,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.566,
+    "missed_median": 0.035,
+    "unsure_median": 0.12407018086832222,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.694,
+    "missed_median": 0.025560375473184606,
+    "unsure_median": 0.3164899602768716,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 100,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.832,
+    "missed_median": 0.007734129337366509,
+    "unsure_median": 0.7684518393344599,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.934,
+    "missed_median": 0.0,
+    "unsure_median": 0.606083609373083,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 100,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 1.0,
+    "missed_median": 0.0,
+    "unsure_median": 1.0,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 1.0,
+    "missed_median": 0.0,
+    "unsure_median": 1.0,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 200,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.542,
+    "missed_median": 0.03968019680196802,
+    "unsure_median": 0.059058703424900605,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.62,
+    "missed_median": 0.03668174067758914,
+    "unsure_median": 0.27667024481829106,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 200,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.762,
+    "missed_median": 0.011842558425584255,
+    "unsure_median": 0.2813097270247006,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.942,
+    "missed_median": 0.006159693253221382,
+    "unsure_median": 0.4940726489163755,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 200,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.93,
+    "missed_median": 0.0038071127301539756,
+    "unsure_median": 0.8265068754774637,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.986,
+    "missed_median": 0.0,
+    "unsure_median": 0.6529898218829516,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 400,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.544,
+    "missed_median": 0.0428125,
+    "unsure_median": 0.04744136460554371,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.552,
+    "missed_median": 0.04505017698498975,
+    "unsure_median": 0.2545721281698923,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 400,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.724,
+    "missed_median": 0.014380952380952381,
+    "unsure_median": 0.15868760811377775,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.902,
+    "missed_median": 0.016466283324621016,
+    "unsure_median": 0.40800795597696393,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 400,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.892,
+    "missed_median": 0.007270860637833115,
+    "unsure_median": 0.3477803595450655,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.99,
+    "missed_median": 0.003260225251926497,
+    "unsure_median": 0.5583398590446359,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 800,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.53,
+    "missed_median": 0.04366543665436654,
+    "unsure_median": 0.04002310426897403,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.524,
+    "missed_median": 0.04792731194504942,
+    "unsure_median": 0.250397582697201,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 800,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.704,
+    "missed_median": 0.01562952628356594,
+    "unsure_median": 0.13996815904744783,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.91,
+    "missed_median": 0.017199408485951542,
+    "unsure_median": 0.39812568550953054,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 800,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.898,
+    "missed_median": 0.008134920634920634,
+    "unsure_median": 0.23069368812570296,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.994,
+    "missed_median": 0.00537275276265875,
+    "unsure_median": 0.506399242426609,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 1600,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.524,
+    "missed_median": 0.04366543665436654,
+    "unsure_median": 0.035048389502592765,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.524,
+    "missed_median": 0.048482241389324505,
+    "unsure_median": 0.25133686272662814,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 1600,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.72,
+    "missed_median": 0.017421602787456445,
+    "unsure_median": 0.136310223266745,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.922,
+    "missed_median": 0.01818181818181818,
+    "unsure_median": 0.389884754188858,
+    "passes": false
+   }
+  },
+  {
+   "shift": false,
+   "tiles": 1600,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.876,
+    "missed_median": 0.00875,
+    "unsure_median": 0.2171875,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 1.0,
+    "missed_median": 0.00725089605734767,
+    "unsure_median": 0.480976598713152,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 100,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.682,
+    "missed_median": 0.026688826907472298,
+    "unsure_median": 0.12407018086832222,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.694,
+    "missed_median": 0.025560375473184606,
+    "unsure_median": 0.23997385956959366,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 100,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.838,
+    "missed_median": 0.0076045627376425855,
+    "unsure_median": 0.7684518393344599,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.934,
+    "missed_median": 0.0,
+    "unsure_median": 0.5943045083040881,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 100,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 1.0,
+    "missed_median": 0.0,
+    "unsure_median": 1.0,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 1.0,
+    "missed_median": 0.0,
+    "unsure_median": 1.0,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 200,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.698,
+    "missed_median": 0.028425221799746513,
+    "unsure_median": 0.07171134272089472,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.62,
+    "missed_median": 0.03668174067758914,
+    "unsure_median": 0.1858735182790085,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 200,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.786,
+    "missed_median": 0.011685116851168511,
+    "unsure_median": 0.2850579049573888,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.942,
+    "missed_median": 0.006159693253221382,
+    "unsure_median": 0.4520489657033768,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 200,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.93,
+    "missed_median": 0.0038071127301539756,
+    "unsure_median": 0.8265068754774637,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.986,
+    "missed_median": 0.0,
+    "unsure_median": 0.6529898218829516,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 400,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.66,
+    "missed_median": 0.03020912547528517,
+    "unsure_median": 0.06011857224123586,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.552,
+    "missed_median": 0.04505017698498975,
+    "unsure_median": 0.15891803967629972,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 400,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.734,
+    "missed_median": 0.014380952380952381,
+    "unsure_median": 0.16036036454798713,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.902,
+    "missed_median": 0.016466283324621016,
+    "unsure_median": 0.35896059814712467,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 400,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.892,
+    "missed_median": 0.007270860637833115,
+    "unsure_median": 0.3477803595450655,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.99,
+    "missed_median": 0.003260225251926497,
+    "unsure_median": 0.5377891617650803,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 800,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.658,
+    "missed_median": 0.028425221799746513,
+    "unsure_median": 0.05636262685895814,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.524,
+    "missed_median": 0.04792731194504942,
+    "unsure_median": 0.15514055237579039,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 800,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.71,
+    "missed_median": 0.01562952628356594,
+    "unsure_median": 0.14165257335292858,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.91,
+    "missed_median": 0.017199408485951542,
+    "unsure_median": 0.3469357392648626,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 800,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.898,
+    "missed_median": 0.008134920634920634,
+    "unsure_median": 0.23069368812570296,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.994,
+    "missed_median": 0.00537275276265875,
+    "unsure_median": 0.49170205607890627,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 1600,
+   "target": 0.05,
+   "camelyon17-hospital1": {
+    "within_limit": 0.674,
+    "missed_median": 0.030418250950570342,
+    "unsure_median": 0.05141349087907963,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.524,
+    "missed_median": 0.048482241389324505,
+    "unsure_median": 0.15308262457993627,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 1600,
+   "target": 0.02,
+   "camelyon17-hospital1": {
+    "within_limit": 0.722,
+    "missed_median": 0.017421602787456445,
+    "unsure_median": 0.13732928679817905,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 0.922,
+    "missed_median": 0.01818181818181818,
+    "unsure_median": 0.3347232823716403,
+    "passes": false
+   }
+  },
+  {
+   "shift": true,
+   "tiles": 1600,
+   "target": 0.01,
+   "camelyon17-hospital1": {
+    "within_limit": 0.876,
+    "missed_median": 0.00875,
+    "unsure_median": 0.2171875,
+    "passes": false
+   },
+   "camelyon17-hospital2": {
+    "within_limit": 1.0,
+    "missed_median": 0.00725089605734767,
+    "unsure_median": 0.4595973242017705,
+    "passes": false
+   }
+  }
+ ],
+ "chosen": {
+  "temperature": null,
+  "shift_and_scale": null
+ }
+}

@@ -59,10 +59,30 @@ evidence that a model works at the next.
 Nothing was tuned after hospital 2 was read. Doing so would have made it one more validation set, and there would be no
 untouched hospital left to show whether the fix worked.
 
+## Calibrating at each site: tried, not enough
+
+Could a hospital repair it with labelled tiles of its own? The
+[protocol](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/153#issuecomment-8269311726) was written
+first. Each of 500 draws splits a hospital's ten slides in half: N tiles from one half refit the model's output, and
+every tile of the other half is measured. A setting passes if, at both hospitals, tumour is missed 5% or less in 90% of
+draws and the median "not sure" is 30% or less.
+
+| Refitted on the site's own tiles | Setting that came closest | Hospital 1: draws within 5% missed / "not sure" | Hospital 2 |
+|---|---|---|---|
+| Temperature and thresholds | 1,600 tiles, target 1% | 88% / 22% | 100% / **48%** |
+| The same and a shift of the score (a second procedure, written after the first failed) | 1,600 tiles, target 2% | **72%** / 14% | 92% / **34%** |
+
+No setting from 100 to 1,600 tiles passes ([every setting](results/lymph-site-calibration.json)). A temperature and
+thresholds cannot change which answer is likelier, so at hospital 2 they only turn misses into "not sure". With a shift
+as well, hospital 2 nearly passes, but at hospital 1 what five slides teach does not hold often enough on the other
+five. Each hospital has only six or eight slides with tumour, with between 10 and 2,800 tumour tiles, so these figures
+say as much about how different slides are as about how many tiles are needed. A third test set, PatchCamelyon, was
+kept for a passing setting and has not been read.
+
 ## What it would take
 
-- Train on more hospitals, including hospital 1's staining, and test on a hospital not yet used.
-- Or set the threshold at each site from that site's own labelled slides, and study that procedure as such.
+- Train on more hospitals, including hospital 1's staining, or with the stain colours varied in training, and test on
+  PatchCamelyon, which nothing has read yet.
 
 Either way a tile answer says nothing about the rest of the node: a small deposit elsewhere is easily missed.
 
@@ -81,5 +101,6 @@ python -m earlylight_ml.shortcut lymph --work data/work
 python -m earlylight_ml.train lymph --work data/work --out runs
 python -m earlylight_ml.gate lymph --work data/work --out runs --data data/raw --wrong lbc-cervix bus-bra brisc
 python -m earlylight_ml.elsewhere camelyon17-hospital1 --model runs/lymph --data data/raw
+python -m earlylight_ml.calibrate --model runs/lymph --data data/raw --out docs/results/lymph-site-calibration.json
 python -m earlylight_ml.confidence lymph --work data/work --model runs/lymph --out results
 ```
