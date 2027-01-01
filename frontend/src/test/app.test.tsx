@@ -88,6 +88,19 @@ describe("checking a scan", () => {
     expect(sent.find((s) => s.url.endsWith("/cases"))!.body).toEqual({ title: "Study 7", receipt: "signed-by-the-server", reading: "benign" });
   });
 
+  it("keeps a reading given before the first picture, and drops it for the next one", async () => {
+    server({ "/models": MODELS });
+    renderApp("/");
+    const user = userEvent.setup();
+    const choose = await screen.findByLabelText("Choose a picture", { selector: "input" });
+    const reading = screen.getByLabelText("Your reading first (optional)");
+    await user.selectOptions(reading, "benign");
+    await user.upload(choose, new File(["x"], "scan.png", { type: "image/png" }));
+    expect(reading).toHaveValue("benign");
+    await user.upload(choose, new File(["y"], "other.png", { type: "image/png" })); // may be another patient's
+    expect(reading).toHaveValue("");
+  });
+
   it("gives no answer for the wrong kind of picture, and says why", async () => {
     server({ "/models": MODELS, "/analyse/breast": { ...ANSWER, answer: "other_kind", probability: null, probabilities: null, lesion: null, outline: null, heat: null } });
     renderApp("/");

@@ -102,6 +102,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- A reading given before the first picture was silently cleared when the picture was added
+  ([#238](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/238)).
 - On a slow connection a picture check gave up after 30 seconds, although the server would have answered. A request
   carrying a picture now has three minutes ([#232](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/232)).
 - The Colab training notebook stopped at its last training step for seven of the ten tasks, which had no set of
