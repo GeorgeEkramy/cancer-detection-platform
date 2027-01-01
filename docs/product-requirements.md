@@ -32,7 +32,7 @@ No user has been interviewed or observed. These are assumptions to check with cl
 | P1 | A check answers "not sure" when it cannot tell the classes apart | Done |
 | P2 | A picture of the wrong kind is refused, and the right check is offered | Done |
 | P3 | Every released model has a card with results on unseen cases and where it fails | Done |
-| P4 | A model is offered only after it has been scored on a collection from somewhere else | Done for new checks; the brain check's outside set is [not independent](model-card-brain.md#why-the-scores-flatter-it) |
+| P4 | A model is offered only after it has been scored on a collection from somewhere else | Done; the brain check failed it on other hospitals' scans and is [withdrawn](model-card-brain.md#tested-on-other-hospitals) |
 | P5 | DICOM, PNG and JPEG are accepted; nothing from a DICOM file but the picture leaves the device | Done |
 | P6 | Volumes (3D MRI, CT) are read as volumes | Not built |
 

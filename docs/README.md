@@ -25,7 +25,7 @@ approved it. These documents say what it is for, where data goes, what has been 
 ## Model cards
 
 - [Breast ultrasound](model-card-breast.md)
-- [Brain MRI](model-card-brain.md)
+- [Brain MRI](model-card-brain.md) (withdrawn)
 - [Skin spot photograph](model-card-skin.md)
 - [Colon tissue tile](model-card-colon.md)
 - [Survival estimates](model-card-survival.md)
