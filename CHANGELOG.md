@@ -8,6 +8,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A draft protocol for validating the breast check on one hospital's consecutive patients, with proposed pass
+  limits ([#65](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/65)).
 - The one-page brief lets the doctor mark each value **checked against the report**; a mark belongs to the words
   the value was read from, and paper shows which values were checked
   ([#217](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/217)).
