@@ -1,3 +1,8 @@
+import ast
+import json
+import re
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -24,3 +29,17 @@ def test_the_limit_moves_halfway_to_the_nearest_other_kind_and_never_tightens():
     far, farther = np.full(100, 39.6), np.full(100, 500.0)
     assert limit_between(real, [farther, far]) == pytest.approx(np.sqrt(9.9 * 39.6))
     assert limit_between(real, [np.full(100, 2.0)]) == pytest.approx(9.9)  # an overlapping kind: no change
+
+
+def test_the_colab_notebook_names_other_pictures_for_every_task():
+    root = Path(__file__).parents[1]
+    cells = json.loads((root.parent / "notebooks" / "train_colab.ipynb").read_text(encoding="utf-8"))["cells"]
+    assert len({cell["id"] for cell in cells}) == len(cells)
+    code = "".join("".join(cell["source"]) for cell in cells)
+    other = ast.literal_eval(re.search(r"WRONG = (\{.*?\})\[TASK\]", code, re.DOTALL).group(1))
+    tasks = json.loads((root / "earlylight_ml" / "tasks.json").read_text(encoding="utf-8"))
+    registry = (root / "earlylight_ml" / "datasets.json").read_text(encoding="utf-8")
+    sets = {entry["id"] for entry in json.loads(registry)}
+    assert set(other) == set(tasks)
+    for task, names in other.items():
+        assert set(names.split()) <= sets - set(tasks[task]["datasets"]), task
