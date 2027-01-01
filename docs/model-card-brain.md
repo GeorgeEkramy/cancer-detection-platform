@@ -30,15 +30,34 @@ slice was read as the app reads an upload: the kind-of-picture model, then this 
 | More slices through the same tumours with no answer | 177 of 202 | 311 of 325 |
 | Slices away from any tumour called a tumour | 7 of 132 | 1 of 204 |
 
-Ranges are 95% Wilson intervals. The meningioma set (Seoul) is not measured yet: its download is not complete. The
-decision does not wait for it, since one tumour type missing a limit is enough. [Every figure](results/brain-independent.json).
+Ranges are 95% Wilson intervals. One tumour type missing a limit is enough, and both of these miss the second.
+[Every figure](results/brain-independent.json).
 
-The slices are ordinary T1 pictures after contrast, in the same orientation as the training pictures. Why the model
-cannot read them has not been established; the [reasons to doubt the scores below](#why-the-scores-flatter-it) are the
+The glioma and pituitary slices are ordinary T1 pictures after contrast, in the same orientation as the training
+pictures. Why the model cannot read them has not been established; the [reasons to doubt the scores below](#why-the-scores-flatter-it) are the
 likely ones.
 
-**To come back**, a new version has to meet the same limits on patients it never learnt from. These two sets have now
+**To come back**, a new version has to meet the same limits on patients it never learnt from. All three sets have now
 been read, so that needs patients from somewhere else.
+
+### Meningiomas: measured, but not a fair test
+
+The third set (Seoul, Zenodo 5945963) is published with the skull cut away, which neither the training pictures nor a
+hospital's export look like. My conversion also set the brightness window over the whole, mostly empty, volume, which
+washed the brain out (median grey 176, against 66 and 94 in the other two sets). So these figures do not say how the
+check reads an ordinary scan, and the decision does not rest on them. They are published because the protocol said every
+figure would be.
+
+| One slice a patient | Meningioma, Seoul |
+|---|---|
+| Patients | 89 |
+| No answer | 43, 48% (38 to 59) |
+| Called "no tumour" | 31, **35%** (26 to 45) |
+| Tumour named | 15, 17% |
+
+Some of the tumours called "no tumour" are plain to the eye on the slice. Healthy brains from the same set were called
+"no tumour" on 50 of 60 slices and a tumour on none, so that answer may be what the model falls back on when a picture
+looks unlike its training. A future version has to read scans like these, or turn them away.
 
 ## Model
 
