@@ -19,10 +19,10 @@
   "datasets": ["cmmd", "cdd-cesm", "mammogram-mastery", "cyprus-masses"],
   "classes": ["benign", "malignant"],
   "colour": false,
-  "size": 384,
+  "size": 512,
   "crop_to_scan": true,
   "outlines": false,
-  "train": {"epochs": 30, "batch": 6, "lr": 2e-4, "patience": 6, "members": 3}
+  "train": {"epochs": 30, "batch": 3, "accumulate": 2, "freeze_norm": true, "lr": 2e-4, "patience": 6, "members": 3}
  },
  "brain": {
   "datasets": ["brisc", "pmram"],
