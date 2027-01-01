@@ -67,6 +67,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- A thyroid scan sent as a capture of the whole screen reached the breast check far more often than its
+  model card said (42% of one collection, not 12%): the second look at the scan cut out of the screen undid the
+  guard. That look is now stricter, and a screen of another organ gets none (#221).
 - Training validated 32 pictures at once whatever their size, which ran a 2 GB card out of memory on 512-pixel
   pictures; it now takes twice the training batch.
 - The glioma test set downloads: its outlines name no source series, so each is now matched to the post-contrast T1

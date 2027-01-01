@@ -36,6 +36,9 @@ SMALLEST = 0.001  # an outlined region under this share of the picture is noise,
 # least colourful skin photograph in training reaches 13; scans and X-rays saved as colour files read 0.
 GREY = 6
 ON_SCREENS = ("breast",)  # ultrasound: often uploaded as a capture of the scanner's whole screen
+# A second look reads a picture already turned away once, so its cut-out must be nearer the training pictures:
+# within 0.75 of the gate's limit, which is where 99% of the breast check's validation pictures lie (#221).
+SECOND_LOOK = 0.75
 REFUSED = {
     "answer": "other_kind",
     "probability": None,
@@ -87,6 +90,13 @@ class Kinds:
         scores = self.session.run(None, feed)[0]
         return dict(zip(self.meta["kinds"], softmax(scores[0]).tolist(), strict=True))
 
+    def vetoed(self, task: str, chances: dict[str, float]) -> bool:
+        """Clearly a kind of picture the check is fooled by, such as another organ."""
+        return any(chances[kind] > limit for kind, limit in self.meta.get("veto", {}).get(task, {}).items())
+
+    def another_organ(self, task: str, picture: Image.Image) -> bool:
+        return self.vetoed(task, self.chances(picture))
+
     def refuses(self, task: str, chances: dict[str, float]) -> bool:
         """Not likely enough to be of the check's group of kinds, or clearly a kind the check is fooled by."""
         groups = self.meta["groups"]
@@ -95,9 +105,8 @@ class Kinds:
             own.add(told)
         if not own:  # a check this model was never told about: nothing to say
             return False
-        veto = self.meta.get("veto", {}).get(task, {})
         share = sum(chance for kind, chance in chances.items() if groups[kind] in own)
-        return share < self.meta["floor"] or any(chances[kind] > limit for kind, limit in veto.items())
+        return share < self.meta["floor"] or self.vetoed(task, chances)
 
     def judge(self, task: str, picture: Image.Image) -> tuple[bool, str | None]:
         """Whether `task` must not read this picture, and which check the picture looks to be for."""
@@ -126,14 +135,15 @@ class Model:
         session = _session(files["model.onnx"])
         return cls(meta, session, gate)
 
-    def answer(self, picture: Image.Image, given: dict | None = None) -> dict:
-        """`given` holds the patient's answers, for the checks that ask questions."""
+    def answer(self, picture: Image.Image, given: dict | None = None, within: float = 1.0) -> dict:
+        """`given` holds the patient's answers, for the checks that ask questions. `within` narrows how far
+        from the training pictures a picture may be: 1 is the gate's own limit."""
         # a mammogram is mostly black film: the model looks at the breast, and what it draws is put back
         if self.meta.get("crop_to_scan") and (box := scan_box(picture)):
-            return placed(self._look(picture.crop(box), given), box, picture.size)
-        return self._look(picture, given)
+            return placed(self._look(picture.crop(box), given, within), box, picture.size)
+        return self._look(picture, given, within)
 
-    def _look(self, picture: Image.Image, given: dict | None) -> dict:
+    def _look(self, picture: Image.Image, given: dict | None, within: float) -> dict:
         frame = Frame.of(picture.size, self.meta["size"])
         colour = self.meta.get("colour", False)
         if colour and grey(picture):  # surer than texture: a grey picture is not what a colour check reads
@@ -147,7 +157,7 @@ class Model:
         if "answers" in self.meta:
             feed["answers"] = encode(self.meta["answers"], given or {})[None]
         scores, outline, heat, features = self.session.run(None, feed)
-        if self.gate is not None and distance(self.gate, features)[0] > self.meta["gate"]["limit"]:
+        if self.gate is not None and distance(self.gate, features)[0] > self.meta["gate"]["limit"] * within:
             return dict(REFUSED)
         classes = self.meta["classes"]  # the harmless one first
         chances = softmax(scores[0] / self.meta["temperature"])
@@ -182,17 +192,25 @@ def read(
     task: str = "",
 ) -> tuple[dict, str | None]:
     """The check's answer, and which check the picture looks to be for. With `kinds`, another kind of picture
-    never reaches the check. A refused screen capture gets a second look with the scan cut out of it."""
+    never reaches the check. A refused screen capture gets a second, stricter look with the scan cut out of
+    it, unless the whole screen is clearly of another organ."""
 
-    def ask(shown: Image.Image) -> tuple[dict, str | None]:
+    def ask(shown: Image.Image, **stricter: float) -> tuple[dict, str | None]:
         refused, other = kinds.judge(task, shown) if kinds else (False, None)
         if refused:
             return dict(REFUSED), other
-        return (model.answer(shown) if given is None else model.answer(shown, given)), other
+        if given is None:
+            return model.answer(shown, **stricter), other
+        return model.answer(shown, given, **stricter), other
 
     found, other = ask(picture)
-    if found["answer"] == "other_kind" and task in ON_SCREENS and (box := scan_box(picture)):
-        again = ask(picture.crop(box))[0]
+    if (
+        found["answer"] == "other_kind"
+        and task in ON_SCREENS
+        and (box := scan_box(picture))
+        and not (kinds and kinds.another_organ(task, picture))
+    ):
+        again = ask(picture.crop(box), within=SECOND_LOOK)[0]
         if again["answer"] != "other_kind":
             found = placed(again, box, picture.size)
         elif "reason" in again:  # the scan on the screen was found, and it is the scan that cannot be read

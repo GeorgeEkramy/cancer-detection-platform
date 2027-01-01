@@ -217,7 +217,8 @@ pictures. The guard was added after seeing what blur did to the test pictures; i
 ## Wrong pictures
 
 A [kind-of-picture model](model-card-kinds.md) runs first and turns away other kinds of picture. It exists mainly because this check's own refusal let
-every thyroid ultrasound through; about one in three still gets through.
+every thyroid ultrasound through; about one in three of TN5000's still gets through, and 28% of a second thyroid
+collection's whole screens.
 
 A separate check compares the picture's texture with the training pictures and refuses what does not look like
 breast ultrasound. It refused 300 of 300 brain MRI slices, 300 of 300 skin close-ups and 300 of 300 colon tissue
@@ -229,8 +230,10 @@ partly by construction. Other kinds of wrong picture (chest X-rays, photographs 
 ## Whole screen captures
 
 An upload is often a capture of the scanner's whole screen, with the scan in only part of it. The app reads the
-picture whole first; if that is refused, it cuts out the largest bright area and reads that. Measured on the 360 test
-pictures put on a made-up screen (settings text, a grey bar, a ruler; the scan about half of it):
+picture whole first; if that is refused, it cuts out the largest bright area and reads that. The second look is held
+to more: the cut-out must be as near the training pictures as 99% of the validation pictures are (0.75 of the refusal
+limit), and a screen the kind-of-picture model calls another organ gets none. Measured on the 360 test pictures put
+on a made-up screen (settings text, a grey bar, a ruler; the scan about half of it):
 
 | | Whole screen only | With the second look |
 |---|---:|---:|
@@ -241,5 +244,10 @@ pictures put on a made-up screen (settings text, a grey bar, a ruler; the scan a
 
 Of the same 360 pictures as published, one is now refused as blurred and the rest get the same answers as before, and none of 100 each of brain MRI, colon tissue
 and mammogram pictures is accepted, with or without the second look. The screen is a drawing: captures from real
-scanners have not been measured. Reproduce with
+scanners have not been measured.
+
+Both sides of the second look, measured on pictures from elsewhere: of 300 Spanish breast scans put on the same
+screen, 95% are read (7% without it). Of 387 whole screens of a thyroid collection never learnt from, 28% are still
+read as breast (14% without it). Until [#221](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/221)
+the second look was no stricter than the first and let 42% of those in. Reproduce with
 `python -m earlylight_ml.screens --data data/raw --work data/work --models artifacts`.

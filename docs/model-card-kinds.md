@@ -74,7 +74,8 @@ thyroid or liver, and 73% of CRC-VAL-HE-7K colon rather than another slide. That
 
 ## Together with the checks
 
-What matters in use: the share of each collection that a check **answers**, without and with this model.
+What matters in use: the share of each collection that a check **answers**, without this model and with it, as the app
+reads a picture (a refused breast screen capture gets its stricter second look).
 
 Sixty pictures a collection, given to each released check as they are. Where the model changes a figure, it reads
 `alone → with`. Bold marks a check reading its own kind, or a change.
@@ -112,16 +113,21 @@ learnt from, 200 pictures each.
 
 | Pictures | Right group | Breast check | Brain check |
 |---|---:|---:|---:|
-| Thyroid ultrasound, Mendeley dp7zp2pb2v | 99.5% | **20% → 12%** | **63% → 0%** |
+| Thyroid ultrasound, Mendeley dp7zp2pb2v | 99.5% | **20% → 28%** | **63% → 0%** |
 | Liver ultrasound, Warsaw | 96.5% | 0% | **100% → 0%** |
 | Mammogram, Iraq (Mammogram Mastery) | 88.5% | 0% | **72% → 0%** |
+
+The Mendeley thyroid pictures are captures of whole screens, so the breast check's second look applies: with this
+model and no second look it answers 12% of them. Until #221 the second look was no stricter than the first, and let
+42% of all 387 in ([#221](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/221)).
 
 ## Limits
 
 - **Some dermoscope pictures still get through:** of all 1,192 from unseen hospitals, the phone-photo skin check still
   reads 7%.
-- **Thyroid ultrasound still reaches the breast check**: about one time in three from the collection the model learnt
-  from, and one in eight from the other one scored. Another machine may give more.
+- **Thyroid ultrasound still reaches the breast check**: about one time in three from TN5000, the collection the model
+  learnt from, and more than one in four of the other collection's whole screens (28% of 387). Another machine may
+  give more.
 - The groups, the 20% and the 99% were chosen after looking at the scores above, so those are a little optimistic.
 - Only the kinds listed are known. A photograph of a page, a chest X-ray or a holiday picture still depends on the
   check's own refusal.

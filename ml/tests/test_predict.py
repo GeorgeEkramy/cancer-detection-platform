@@ -3,7 +3,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFilter
 
 from earlylight_ml.picture import Frame, diameters, largest_region, letterbox, scan_box
-from earlylight_ml.predict import Kinds, Model, grey
+from earlylight_ml.predict import SECOND_LOOK, Kinds, Model, grey
 
 META = {
     "size": 64,
@@ -67,6 +67,17 @@ def test_a_picture_unlike_the_training_ones_gets_no_answer():
     assert Model(meta, Fake(margin=1.0), gate).answer(Image.new("L", (64, 64)))["answer"] != "other_kind"
     refused = Model(meta, Fake(margin=9.0), gate).answer(Image.new("L", (64, 64)))
     assert refused["answer"] == "other_kind" and refused["probability"] is None
+
+
+def test_the_second_look_at_a_screen_is_held_to_more_than_the_first():
+    gate = {"mean": np.zeros(4), "components": np.eye(4)[:2], "variance": np.ones(2), "rest": 1.0}
+    screen = Image.new("L", (400, 300))
+    screen.paste(120, (80, 40, 280, 240))
+    # distance 12 for margin 2 (4 for the two axes the gate knows, 8 off them): inside a limit of 14,
+    # beyond three quarters of it
+    model = Model(META | {"gate": {"limit": 14.0}}, Fake(margin=2.0), gate)
+    assert model.answer(screen)["answer"] != "other_kind"
+    assert model.answer(screen, within=SECOND_LOOK)["answer"] == "other_kind"
 
 
 def test_a_blurred_picture_is_refused_and_says_why():
