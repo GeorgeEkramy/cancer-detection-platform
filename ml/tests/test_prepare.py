@@ -1,4 +1,5 @@
 import io
+import json
 import zipfile
 
 import numpy as np
@@ -6,7 +7,7 @@ import pytest
 from PIL import Image
 
 from earlylight_ml.picture import erase_marks
-from earlylight_ml.prepare import disputed, fingerprint, groups_of, letterbox, outline, prepare, split
+from earlylight_ml.prepare import HERE, disputed, fingerprint, groups_of, letterbox, outline, prepare, split
 from earlylight_ml.readers import READERS, Folder
 
 
@@ -240,9 +241,11 @@ def test_mammograms_are_cut_to_the_breast_before_they_are_resized(tmp_path, monk
     (folder / "source.json").write_text("{}")
     prepare("mammogram", tmp_path / "raw", tmp_path / "work", datasets=["mammogram-mastery"])
     images = np.load(tmp_path / "work" / "mammogram" / "images.npy")
-    assert images.shape == (2, 384, 384)
+    size = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))["mammogram"]["size"]
+    assert images.shape == (2, size, size)
     # cut to the breast, half as wide as tall: it fills the middle half of the square
-    assert images[0][:, 150:230].mean() > 100 and images[0][:, :80].max() < 20
+    middle, side = images[0][:, int(0.4 * size) : int(0.6 * size)], images[0][:, : size // 5]
+    assert middle.mean() > 100 and side.max() < 20
 
 
 def test_mastery_mammograms_are_cancer_or_not_by_their_folder(tmp_path):
