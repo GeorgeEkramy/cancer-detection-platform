@@ -17,7 +17,7 @@ class FakeModel:
 
     meta = {"task": "breast", "classes": ["benign", "malignant"], "sha256": {"model.onnx": "0"}, "bytes": {}}
 
-    def answer(self, picture):
+    def answer(self, picture, given=None, within=1.0):
         outline = Image.new("L", picture.size, 0)
         outline.paste(255, (10, 10, 40, 30))
         return {

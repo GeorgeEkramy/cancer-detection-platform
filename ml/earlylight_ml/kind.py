@@ -28,7 +28,7 @@ from torch import nn
 from torchvision.models import MobileNet_V3_Small_Weights, mobilenet_v3_small
 
 from .picture import letterbox
-from .predict import Kinds, Model
+from .predict import Kinds, Model, read
 from .readers import Folder
 
 HERE = Path(__file__).parent
@@ -214,18 +214,22 @@ def together(
         for source, split in sources:
             if only and source not in only:
                 continue
-            # as they are: the checks must see what a person would upload, not this model's small copy
-            found = list(pictures(data, work, source, split, count, size=None))
-            row = {}
-            named = [max(c := router.chances(p), key=c.__getitem__) for p in found]
-            right = float(np.mean([router.meta["groups"][name] == spec["group"] for name in named]))
-            for task, model in models.items():
-                answered = [model.answer(p, {})["answer"] != "other_kind" for p in found]
-                kept = [a and not router.judge(task, p)[0] for a, p in zip(answered, found, strict=True)]
-                row[task] = {"alone": float(np.mean(answered)), "with": float(np.mean(kept))}
+            seen = right = 0
+            row = {task: {"alone": 0, "with": 0} for task in models}
+            # As they are, so the checks see what a person would upload, not this model's small copy; one at a
+            # time, as a few hundred whole screen captures do not fit in memory.
+            for picture in pictures(data, work, source, split, count, size=None):
+                seen += 1
+                chances = router.chances(picture)
+                right += router.meta["groups"][max(chances, key=chances.__getitem__)] == spec["group"]
+                for task, model in models.items():
+                    row[task]["alone"] += model.answer(picture, {})["answer"] != "other_kind"
+                    # with the guard as the app reads it: a refused screen capture gets its second look
+                    row[task]["with"] += read(model, picture, {}, router, task)[0]["answer"] != "other_kind"
+            row = {task: {how: n / seen for how, n in counts.items()} for task, counts in row.items()}
             said[f"{kind}/{'held-out' if split == 'held-out' else source.removeprefix('skin:')}"] = row
             shares = {t: f"{v['alone']:.0%} -> {v['with']:.0%}" for t, v in row.items()}
-            print(source, split, f"n={len(found)} group {right:.1%}", shares, flush=True)
+            print(source, split, f"n={seen} group {right / seen:.1%}", shares, flush=True)
     return said
 
 
