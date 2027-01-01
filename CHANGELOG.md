@@ -73,6 +73,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- The Colab training notebook stopped at its last training step for seven of the ten tasks, which had no set of
+  other pictures to learn to refuse ([#11](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/11)).
 - A thyroid scan sent as a capture of the whole screen reached the breast check far more often than its
   model card said (42% of one collection, not 12%): the second look at the scan cut out of the screen undid the
   guard. That look is now stricter, and a screen of another organ gets none (#221).
