@@ -6,6 +6,11 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-01
+
+The brain MRI check is withdrawn: on scans from hospitals it had never seen, it mostly gave no answer. More checks were
+tested and held back, and the README now shows the app working.
+
 ### Added
 
 - A short video of the app in the README, recorded by `deploy/record_demo.py` so that it can be recorded again
@@ -335,7 +340,8 @@ Released as [models-1](https://github.com/GeorgeEkramy/cancer-detection-platform
 ultrasound and brain MRI models with their metadata and input checks, and the survival coefficients. Read the
 [model cards](docs/model-card-breast.md) before using one.
 
-[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.3.0...main
+[Unreleased]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.4.0...main
+[1.4.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/GeorgeEkramy/cancer-detection-platform/compare/v1.0.0...v1.1.0

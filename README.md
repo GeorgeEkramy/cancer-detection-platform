@@ -503,8 +503,9 @@ Work is tracked in [milestones](../../milestones), [issues](../../issues) and th
 | v1.1.0 | DICOM on the check page, whole-screen captures, a kind-of-picture guard, names blacked out in scans | Released |
 | v1.2.0 | 95% intervals and figures for every released check, reference standard, BibTeX, wiki | Released |
 | v1.3.0 | Blurred and dermoscope pictures turned away, lump shape, downloadable data catalogue, robustness tests | Released |
+| v1.4.0 | Brain MRI check withdrawn after outside testing, more checks tested and held back, a video of the app | Released |
 | Ongoing | More cancer checks: brain MRI (withdrawn), cervix, thyroid, mammogram, lymph node, dermoscope, mouth slide. Held back until they hold elsewhere | In progress |
-| v1.3 | Clinical workflow: tumour-board pages, more report languages | In progress |
+| Next | Clinical workflow: tumour-board pages, more report languages | Planned |
 | v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
 
 ## Citing
