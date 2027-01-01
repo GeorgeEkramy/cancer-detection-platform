@@ -161,6 +161,16 @@ On the test sets the retrained model missed one BI-RADS 3 cancer of seven instea
 31% instead of 26%. That was not a reason to switch: it would be choosing by the test set, and one case in seven is
 noise.
 
+**Reading two pictures of one lesion together.** BUS-BRA often has two. Averaging the released model's two chances (a
+rule chosen on validation) raised AUC on unseen patients from 0.902 to 0.912 (95% interval of the gain -0.002 to
+0.021), answered "not sure" more often (30% against 25%) and called as many cancers benign (5.3%). Not adopted
+([#59](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/59)).
+
+**Why no threshold fixes BI-RADS 3.** Among the 67 validation pictures graded BI-RADS 3 there are 7 cancers, and the
+released model gives them a chance of cancer of 7%, 9%, 17%, 32%, 70%, 89% and 95%. No threshold separates the lowest
+three without turning many harmless lesions into "not sure". More BI-RADS 3 lesions with biopsy results, or Doppler
+or elastography of the same lesion, might; the open sets here have neither.
+
 **Calling a lesion's shape irregular** from the model's outline agreed too little with the Polish radiologists (AUC
 0.68, against 0.84 when the same measure is taken from their own outlines): the model draws lesions too smooth. The app
 does not say it ([#189](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/189)).
@@ -168,7 +178,8 @@ does not say it ([#189](https://github.com/GeorgeEkramy/cancer-detection-platfor
 ## Limits
 
 - **It is weakest where it would matter most.** Among lesions radiologists rated "probably benign", 2 of 7 cancers
-  were called benign. A benign answer must not be used to cancel follow-up.
+  were called benign (95% interval 8% to 64%: seven cancers are too few to judge a change by). A benign answer must
+  not be used to cancel follow-up.
 - **False alarms can be far more frequent elsewhere.** 24% of benign lumps were called malignant in Poland, against
   7% in Spain. A malignant answer means the lesion needs a closer look, not that it is cancer.
 - **Outlines are clearly worse on a new hospital** (0.72 in Spain, 0.77 in Poland, against 0.86). Check the outline
