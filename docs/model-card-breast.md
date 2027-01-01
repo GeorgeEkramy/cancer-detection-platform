@@ -145,21 +145,35 @@ ultrasound (one of them a cancer). The 4 pictures of normal breasts were answere
 
 ## Tried and not adopted
 
-Retrained with what differs between ultrasound machines varied on purpose (stretch, speckle grain, gain with depth,
-acoustic shadow). Both models were compared on the validation pictures only (359, 116 cancers):
+**Varying what differs between machines** (stretch, speckle grain, gain with depth, acoustic shadow), so that the
+check would travel better to a new hospital
+([#66](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66), protocol written before training,
+[figures](results/breast-unseen-hospital.json)).
 
-| Validation | Released | With augmentation |
+First, without Spain: train on one training hospital, measure on the whole of another.
+
+| Trained on, measured on | Outline Dice, plain and augmented | AUC, plain and augmented |
 |---|---|---|
-| AUC | 0.961 | 0.950 |
-| Cancers found at 95% specificity | 83% | 80% |
-| Answered "not sure" | 21% | 26% |
-| Cancers called benign | 3.4% | 3.4% |
-| Outline overlap (Dice) | 0.843 | 0.839 |
+| Brazil, then Egypt | 0.663 and 0.685 | 0.884 and 0.879 |
+| Egypt, then Brazil | 0.658 and 0.697 | 0.771 and 0.761 |
 
-No gain, so the released model stays and the augmentation is off; the options remain in `train.py` for experiments.
-On the test sets the retrained model missed one BI-RADS 3 cancer of seven instead of two and answered "not sure" to
-31% instead of 26%. That was not a reason to switch: it would be choosing by the test set, and one case in seven is
-noise.
+Outlines gained 0.031 on average (the bar was 0.02), so the three-model version was trained on all the training
+hospitals and compared with the released one:
+
+| | Released | With augmentation |
+|---|---|---|
+| Validation (359, 116 cancers): AUC | 0.961 | 0.950 |
+| Validation: outline Dice | 0.843 | 0.839 |
+| Unseen patients (360): outline Dice | 0.861 | 0.866 |
+| Unseen patients: cancers called benign | 4.3% | 2.6% |
+| Unseen patients: answered "not sure" | 26% | 31% |
+| Spain, never seen (264): outline Dice | 0.719 | 0.726 |
+| Spain: AUC | 0.909 | 0.905 |
+| Spain: cancers called benign | 6.7% | 6.7% |
+| Spain: answered "not sure" | 30% | 34% |
+
+**Not released.** Its validation AUC is 0.011 under the released model's and the rule allowed 0.01. Once three sources
+are trained together the gain on a new hospital is small. The options stay in `train.py`, switched off.
 
 **Reading two pictures of one lesion together.** BUS-BRA often has two. Averaging the released model's two chances (a
 rule chosen on validation) raised AUC on unseen patients from 0.902 to 0.912 (95% interval of the gain -0.002 to

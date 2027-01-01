@@ -8,6 +8,10 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The breast check's machine-to-machine augmentation was compared on hospitals it never saw
+  ([#66](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66)): outlines gain 0.031 Dice when one
+  hospital trains and another judges, but 0.006 with three sources together, and it misses the release rule, so the
+  released model is unchanged ([card](docs/model-card-breast.md#tried-and-not-adopted)).
 - A second lymph node model, trained with each tissue stain's strength varied, is **held back**: it misses more tumour
   than the first, and 63% of it on PatchCamelyon, a test set read for the first time
   ([#153](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/153),
