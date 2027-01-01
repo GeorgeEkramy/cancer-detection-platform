@@ -407,6 +407,17 @@ def camelyon17(archive: Folder) -> Iterator[Sample]:
             )
 
 
+def pcam(archive: Folder) -> Iterator[Sample]:
+    """PatchCamelyon's test tiles, labelled as Camelyon17's are: tumour in the middle third or not."""
+    for row in rows(archive, "labels.csv"):
+        yield Sample(
+            patient=f"pcam:{row['slide']}",
+            label="tumor" if row["label"] == "1" else "no_tumor",
+            image=row["image"],
+            extra={"slide": row["slide"]},
+        )
+
+
 def dermoscopy(archive: Folder) -> Iterator[Sample]:
     """Dermoscope pictures from the ISIC Archive, each confirmed by biopsy. The pinned list says what each one
     is and whose; only the pictures this set downloaded are read."""
@@ -428,6 +439,7 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "camelyon17": camelyon17,
     "camelyon17-hospital1": camelyon17,
     "camelyon17-hospital2": camelyon17,
+    "pcam": pcam,
     "kather-2016": kather,
     "crc-val-7k": crc_val,
     "lbc-cervix": lbc_cervix,

@@ -9,12 +9,14 @@ pictures a check reads, and marks it done, so that a stopped download carries on
 
 from __future__ import annotations
 
+import csv
 import gzip
 import hashlib
 import io
 import re
 import shutil
 import tarfile
+import tempfile
 import zipfile
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -245,4 +247,43 @@ def _walk(url: str) -> Iterator[tuple[str, bytes]]:
                 yield member.name, archive.extractfile(member).read()
 
 
-MAKERS = {"dicom": dicom, "members": members, "pituitary": pituitary, "glioma": glioma}
+def pcam(entry: dict, folder: Path, files: list) -> None:
+    """PatchCamelyon keeps its tiles in one HDF5 file and their labels in another: they become one zip of PNG
+    tiles with a table of each tile's label and slide."""
+    import h5py
+
+    target = folder / "tiles.zip"
+    if target.exists():
+        return
+    got = {file.path.rsplit("_", 1)[1]: fetch.download(file, folder) for file in files}
+    with got["meta.csv"].open(encoding="utf-8") as handle:
+        slides = [row["wsi"] for row in csv.DictReader(handle)]
+    part = target.with_name("tiles.zip.part")
+    with tempfile.TemporaryDirectory(dir=folder, ignore_cleanup_errors=True) as scratch:
+        for key in ("x", "y"):
+            with gzip.open(got[f"{key}.h5.gz"]) as packed, (Path(scratch) / key).open("wb") as out:
+                shutil.copyfileobj(packed, out, 1 << 20)
+        with (
+            h5py.File(Path(scratch) / "x") as x,
+            h5py.File(Path(scratch) / "y") as y,
+            zipfile.ZipFile(part, "w") as archive,
+        ):
+            labels = y["y"][:].reshape(-1)
+            if not len(labels) == len(slides) == len(x["x"]):
+                raise ValueError(f"{entry['id']}: tiles, labels and slides do not match")
+            table = io.StringIO()
+            writer = csv.writer(table)
+            writer.writerow(["image", "label", "slide"])
+            for start in range(0, len(labels), 1024):  # a block at a time: one tile unpacks a whole chunk
+                for number, tile in enumerate(x["x"][start : start + 1024], start):
+                    name, png = f"tiles/{number:05d}.png", io.BytesIO()
+                    Image.fromarray(tile).save(png, "PNG")
+                    archive.writestr(name, png.getvalue())
+                    writer.writerow([name, int(labels[number]), slides[number]])
+            archive.writestr("labels.csv", table.getvalue())
+    part.rename(target)
+    for path in got.values():
+        path.unlink()
+
+
+MAKERS = {"dicom": dicom, "members": members, "pituitary": pituitary, "glioma": glioma, "pcam": pcam}

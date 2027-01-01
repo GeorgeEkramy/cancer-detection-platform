@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from earlylight_ml import convert, fetch, remote
+from earlylight_ml import convert, fetch, readers, remote
 
 
 def zipped(**members) -> bytes:
@@ -170,3 +170,28 @@ def test_an_archive_names_its_licence_in_full():
     said = "Creative Commons Attribution 4.0 International License"
     assert fetch.licence_code(said) == "CC-BY-4.0"
     assert fetch.licence_code("Creative Commons Attribution-NonCommercial 4.0") not in fetch.ALLOWED
+
+
+def test_patch_camelyon_becomes_tiles_with_their_label_and_slide(tmp_path):
+    h5py = pytest.importorskip("h5py")
+    tiles = np.random.default_rng(0).integers(0, 255, (3, 96, 96, 3), dtype=np.uint8)
+    names = [f"camelyonpatch_level_2_split_test_{end}" for end in ("x.h5.gz", "y.h5.gz", "meta.csv")]
+    for name, key, values in (
+        (names[0], "x", tiles),
+        (names[1], "y", np.array([0, 1, 1]).reshape(3, 1, 1, 1)),
+    ):
+        with h5py.File(tmp_path / "plain.h5", "w") as out:
+            out.create_dataset(key, data=values, chunks=True)
+        (tmp_path / name).write_bytes(gzip.compress((tmp_path / "plain.h5").read_bytes()))
+    (tmp_path / "plain.h5").unlink()
+    (tmp_path / names[2]).write_text(",wsi\n0,slide_1\n1,slide_1\n2,slide_2\n", encoding="utf-8")
+    convert.pcam({"id": "pcam"}, tmp_path, [fetch.File(name, "not asked: already here") for name in names])
+    assert [p.name for p in tmp_path.iterdir()] == ["tiles.zip"]  # nothing packed or unpacked is left
+    with readers.Folder(tmp_path) as archive:
+        got = list(readers.pcam(archive))
+        assert [(s.label, s.extra["slide"]) for s in got] == [
+            ("no_tumor", "slide_1"),
+            ("tumor", "slide_1"),
+            ("tumor", "slide_2"),
+        ]
+        assert np.array_equal(np.asarray(Image.open(io.BytesIO(archive.read(got[2].image)))), tiles[2])

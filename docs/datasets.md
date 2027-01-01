@@ -1,6 +1,6 @@
 # Datasets
 
-Every dataset the project was built or tested on: 38 of them, about 48 GB in all. None is stored in the
+Every dataset the project was built or tested on: 39 of them, about 49 GB in all. None is stored in the
 repository; each keeps its own licence. This page is written from
 [`datasets.json`](../ml/earlylight_ml/datasets.json), and a scheduled job asks each host every month whether it still
 serves its set.
@@ -75,6 +75,7 @@ it differs from what the original publisher states.
 | [camelyon17](https://camelyon17.grand-challenge.org/Data/) | Lymph node tissue tiles, a sample from the training hospitals | Netherlands | CC0-1.0 | 720 MB | Training: lymph | `camelyon17` |
 | [camelyon17-hospital1](https://camelyon17.grand-challenge.org/Data/) | Lymph node tissue tiles, the hospital used to choose settings | Netherlands | CC0-1.0 | 67 MB | Choosing a threshold: lymph | `camelyon17-hospital1` |
 | [camelyon17-hospital2](https://camelyon17.grand-challenge.org/Data/) | Lymph node tissue tiles, the hospital held out | Netherlands | CC0-1.0 | 213 MB | Outside test: lymph | `camelyon17-hospital2` |
+| [pcam](https://github.com/basveeling/pcam) | PatchCamelyon test tiles: Camelyon16 slides from two of the Camelyon17 hospitals, another year | Netherlands | CC0-1.0 | 803 MB | Outside test: no released check | `pcam` |
 
 ## Many cancers
 
@@ -131,6 +132,7 @@ it differs from what the original publisher states.
 - **camelyon17**: Bándi P et al. From detection of individual metastases to classification of lymph node status at the patient level: the CAMELYON17 challenge. IEEE Trans Med Imaging 38 (2019) 550-560.
 - **camelyon17-hospital1**: Bándi P et al. From detection of individual metastases to classification of lymph node status at the patient level: the CAMELYON17 challenge. IEEE Trans Med Imaging 38 (2019) 550-560.
 - **camelyon17-hospital2**: Bándi P et al. From detection of individual metastases to classification of lymph node status at the patient level: the CAMELYON17 challenge. IEEE Trans Med Imaging 38 (2019) 550-560.
+- **pcam**: Veeling B S et al. Rotation equivariant CNNs for digital pathology. MICCAI 2018.
 - **tcga-cdr**: Liu J et al. An integrated TCGA pan-cancer clinical data resource. Cell 173 (2018) 400-416.
 - **tcga-reports**: Kefeli J, Tatonetti N. TCGA-Reports: a machine-readable pathology report resource. Patterns 5 (2024) 100933.
 - **apcdata-cervix**: Cuña Cabrera P. et al., APCData cervical cytology cells, Mendeley Data (2024). https://doi.org/10.17632/ytd568rh3p.1
