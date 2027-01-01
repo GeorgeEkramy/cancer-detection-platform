@@ -302,7 +302,10 @@ def openneuro_meningioma(entry: dict, folder: Path, files: list) -> None:
         runs = [
             p.removesuffix(".json")
             for p in urls
-            if p.startswith(f"{patient}/anat/") and p.endswith("_T1w.json")
+            if p.startswith(f"{patient}/anat/")
+            and p.endswith("_T1w.json")
+            and p.removesuffix(".json") + ".nii.gz"
+            in urls  # some visits list a run whose scan was never uploaded
         ]
         contrast = [
             run
