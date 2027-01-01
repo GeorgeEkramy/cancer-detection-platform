@@ -1,7 +1,20 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { fitForSending } from "../lib/api";
+import { analyse, fitForSending, get } from "../lib/api";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("gives a picture longer to arrive than any other request", async () => {
+  vi.stubGlobal("fetch", async () => new Response("{}"));
+  const limit = vi.spyOn(AbortSignal, "timeout");
+
+  await get("/models");
+  await analyse("breast", new Blob(["x"], { type: "image/png" }));
+
+  expect(limit.mock.calls.map(([ms]) => ms)).toEqual([30_000, 180_000]);
+});
 
 it("sends a small picture as it is, and saves a large one again at the same size in pixels", async () => {
   const made: number[][] = [];

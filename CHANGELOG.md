@@ -96,6 +96,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Fixed
 
+- On a slow connection a picture check gave up after 30 seconds, although the server would have answered. A request
+  carrying a picture now has three minutes ([#232](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/232)).
 - The Colab training notebook stopped at its last training step for seven of the ten tasks, which had no set of
   other pictures to learn to refuse ([#11](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/11)).
 - A thyroid scan sent as a capture of the whole screen reached the breast check far more often than its
