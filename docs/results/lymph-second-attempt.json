@@ -1,0 +1,28 @@
+{
+ "task": "lymph",
+ "attempt": "stain colours varied in training (augment stain 0.3)",
+ "model_sha256": "e5bcc3b05e9fb5a57930c14cb5ec0aff5ac4bdc4d9051d79f4a304b57f35e483",
+ "temperature": 1.0,
+ "thresholds": {
+  "no_tumor": 0.17578482627868652,
+  "tumor": 0.8376573920249939
+ },
+ "test": {
+  "cases": 3731,
+  "auc": 0.9787450070707321,
+  "cancers_called_benign": 0.05440742302825812,
+  "unsure": 0.0737067810238542
+ },
+ "camelyon17_hospital2": {
+  "cases": 8800,
+  "auc": 0.9438696539256198,
+  "cancers_called_benign": 0.20204545454545456,
+  "unsure": 0.10238636363636364
+ },
+ "patchcamelyon_test": {
+  "cases": 32768,
+  "auc": 0.8114284081756771,
+  "cancers_called_benign": 0.6265494290773646,
+  "unsure": 0.12152099609375
+ }
+}

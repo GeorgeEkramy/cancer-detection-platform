@@ -29,6 +29,7 @@ dependencies = [
 
 [project.optional-dependencies]
 data = [
+    "h5py>=3.12",  # PatchCamelyon's HDF5 files
     "huggingface-hub>=1.0",
     "nibabel>=5.3",  # MRI volumes (NIfTI)
     "numpy>=2.3",
