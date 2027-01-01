@@ -47,10 +47,18 @@ def as_shown(data) -> np.ndarray:
 
 
 def windowed(volume: np.ndarray) -> np.ndarray:
-    """A volume without window settings, over its 0.5th to 99.5th percentile, as a viewer's auto window."""
-    values = np.nan_to_num(volume.astype(np.float32))
+    """A volume without window settings, over its 0.5th to 99.5th percentile, as a viewer's auto window.
+
+    A float32 volume is used in place, and shown a slice at a time: whole-volume copies of a fine scan
+    (600 x 440 x 342 voxels) ran out of memory."""
+    values = volume.astype(np.float32, copy=False)
+    np.nan_to_num(values, copy=False)
     low, high = np.percentile(values, (0.5, 99.5))
-    return np.rint(np.clip((values - low) * 255 / ((high - low) or 1), 0, 255)).astype(np.uint8)
+    shown = np.empty(values.shape, np.uint8)
+    for k in range(values.shape[-1]):
+        stretched = (values[..., k] - low) * 255 / ((high - low) or 1)
+        shown[..., k] = np.rint(np.clip(stretched, 0, 255)).astype(np.uint8)
+    return shown
 
 
 def dicom_grid(frames: list) -> tuple[np.ndarray, np.ndarray]:

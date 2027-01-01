@@ -153,11 +153,11 @@ def _nifti(data: bytes):
 
 def _slices(folder: Path, patient: str, t1, mask) -> None:
     """Write one patient's chosen slices from a T1 volume and the tumour outline (None for a normal brain)."""
-    volume = scans.windowed(np.asanyarray(t1.dataobj))
+    volume = scans.windowed(t1.get_fdata(dtype=np.float32, caching="unchanged"))  # not float64
     values, spacing = scans.axial(volume, t1.affine)
     outline = None
     if mask is not None:
-        drawn = (np.asanyarray(mask.dataobj) > 0.5).astype(np.uint8)
+        drawn = (mask.get_fdata(dtype=np.float32, caching="unchanged") > 0.5).view(np.uint8)
         if drawn.shape != volume.shape or not np.allclose(mask.affine, t1.affine, atol=1e-3):
             drawn = scans.onto(drawn, mask.affine, volume.shape, t1.affine)
         outline = scans.axial(drawn, t1.affine)[0]
