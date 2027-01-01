@@ -44,6 +44,11 @@ def test_copies_with_different_labels_are_set_aside():
     prints = np.stack([fingerprint(picture(1)), fingerprint(picture(1)), fingerprint(picture(2))])
     groups = groups_of(["a", "b", "c"], prints)
     assert list(disputed(groups, ["benign", "malignant", "benign"], prints)) == [True, True, False]
+    # two people of sets that number their patients are two people, however alike their pictures
+    numbered = np.array([True, True, False])
+    apart = groups_of(["a", "b", "c"], prints, numbered=numbered)
+    assert apart[0] != apart[1]
+    assert not disputed(groups, ["benign", "malignant", "benign"], prints, numbered=numbered).any()
 
 
 def test_no_group_is_on_two_sides_and_outside_sets_stay_outside():
