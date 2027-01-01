@@ -22,7 +22,8 @@ The model cards give 95% intervals. No reader study has been done, and nothing h
 ## What should be tested first
 
 Breast ultrasound, because it is the one picture model with an outside test that means something. To be written down
-with the clinical partner **before any data is looked at**:
+with the clinical partner **before any data is looked at** (a [draft protocol](validation-protocol-breast.md) is
+ready for a partner to read):
 
 - **Who:** consecutive patients with a lesion seen on ultrasound, not a picked set.
 - **Reference standard:** pathology, or imaging follow-up of a length set with the radiologists. Never the report

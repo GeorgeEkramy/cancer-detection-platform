@@ -11,6 +11,7 @@ approved it. These documents say what it is for, where data goes, what has been 
 | [Data flow](data-flow.md) | What leaves the device, what is stored, and for how long? |
 | [Clinical data dictionary](clinical-data-dictionary.md) | What does every field mean, in which unit, with which limits? |
 | [Validation plan](validation-plan.md) | What has been shown so far, what is missing, and what comes next? |
+| [Protocol draft, breast](validation-protocol-breast.md) | What would one hospital measure, and what would count as a pass? |
 | [Reference standard](reference-standard.md) | How was each label in the data established, as far as anyone says? |
 | [References](references.bib) | BibTeX for every dataset and method used |
 | [Results with intervals](results) | Every figure with its 95% interval, ROC and calibration points; drawn in [figures](figures) |
