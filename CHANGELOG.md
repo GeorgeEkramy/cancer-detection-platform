@@ -10,7 +10,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 - Brain MRI of patients from three hospitals the model never saw (ReMIND, Zenodo 5945963, Figshare 27894084), and
   `python -m earlylight_ml.independent` to judge the brain check on each tumour type against limits fixed before any
-  scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)).
+  scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)). Meningiomas, 89
+  patients: 35% called "no tumour", reported as no fair test because that set comes without the skull.
 - The breast check's machine-to-machine augmentation was compared on hospitals it never saw
   ([#66](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66)): outlines gain 0.031 Dice when one
   hospital trains and another judges, but 0.006 with three sources together, and it misses the release rule, so the

@@ -142,6 +142,104 @@
    },
    "passed": false
   },
+  "brain-meningioma": {
+   "patients": 89,
+   "main": {
+    "slices": 89,
+    "answers": {
+     "meningioma": 15,
+     "no_tumor": 31,
+     "other_kind": 10,
+     "unsure": 33
+    },
+    "no_answer": [
+     0.48314606741573035,
+     0.38219270158574103,
+     0.5854941482747754
+    ],
+    "called_no_tumour": [
+     0.34831460674157305,
+     0.2574748275759672,
+     0.45170682116868155
+    ],
+    "named_right": [
+     0.16853932584269662,
+     0.10488254033557393,
+     0.25962550692125086
+    ],
+    "any_tumour": [
+     0.16853932584269662,
+     0.10488254033557393,
+     0.25962550692125086
+    ]
+   },
+   "more_slices": {
+    "slices": 382,
+    "answers": {
+     "meningioma": 41,
+     "no_tumor": 151,
+     "other_kind": 69,
+     "unsure": 121
+    },
+    "no_answer": [
+     0.4973821989528796,
+     0.4475189217465698,
+     0.5472976021028922
+    ],
+    "called_no_tumour": [
+     0.39528795811518325,
+     0.3475356373296432,
+     0.44512531664883526
+    ],
+    "named_right": [
+     0.10732984293193717,
+     0.08010771485744494,
+     0.14237086256184966
+    ],
+    "any_tumour": [
+     0.10732984293193717,
+     0.08010771485744494,
+     0.14237086256184966
+    ]
+   },
+   "away_from_the_tumour": {
+    "slices": 264,
+    "answers": {
+     "no_tumor": 114,
+     "other_kind": 119,
+     "unsure": 31
+    },
+    "no_answer": [
+     0.5681818181818182,
+     0.5078755777736512,
+     0.626532292278889
+    ],
+    "false_alarms": [
+     0.0,
+     0.0,
+     0.01434228628137247
+    ]
+   },
+   "healthy_brains": {
+    "slices": 60,
+    "answers": {
+     "no_tumor": 50,
+     "other_kind": 8,
+     "unsure": 2
+    },
+    "no_answer": [
+     0.16666666666666666,
+     0.093131769363607,
+     0.2803161326592111
+    ],
+    "false_alarms": [
+     0.0,
+     0.0,
+     0.060171853034227174
+    ]
+   },
+   "passed": false
+  },
   "brain-pituitary": {
    "patients": 68,
    "main": {
@@ -222,6 +320,8 @@
    "passed": false
   }
  },
- "not_yet_measured": "brain-meningioma: the download is not complete",
+ "notes": {
+  "brain-meningioma": "Not a fair test. The set is published with the skull cut away, and the brightness window was taken over the whole, mostly empty, volume, which washed the brain out. 89 patients: those converted before the download was stopped. The decision to withdraw the check rests on the other two sets."
+ },
  "passed": false
 }

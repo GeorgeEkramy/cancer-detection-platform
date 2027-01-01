@@ -146,14 +146,17 @@ answer is never a reason to skip follow-up, and a malignant one is not a diagnos
 One T1 slice: no tumour, glioma, meningioma or pituitary tumour. **Taken out of the app on 1 January 2027**: on scans
 from hospitals it had never seen, it mostly could not answer. [Model card](docs/model-card-brain.md).
 
-| One slice a patient, limits fixed before any scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)) | Glioma, Boston | Pituitary, London |
-|---|---|---|
-| Patients | 44 | 68 |
-| No answer, "not sure" or refused (limit 50%) | **77%** | **96%** |
-| Tumours called "no tumour" (limit 5%) | 0% | 4.4% |
-| Tumour named | 23% | 0% |
+| One slice a patient, limits fixed before any scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)) | Glioma, Boston | Pituitary, London | Meningioma, Seoul* |
+|---|---|---|---|
+| Patients | 44 | 68 | 89 |
+| No answer, "not sure" or refused (limit 50%) | **77%** | **96%** | 48% |
+| Tumours called "no tumour" (limit 5%) | 0% | 4.4% | **35%** |
+| Tumour named | 23% | 0% | 17% |
 
-The third set, meningiomas from Seoul, is still downloading and will be added ([figures](docs/results/brain-independent.json)).
+\* Not a fair test: these scans come with the skull cut away and my conversion washed them out. The withdrawal rests on
+the other two ([why](docs/model-card-brain.md#meningiomas-measured-but-not-a-fair-test),
+[figures](docs/results/brain-independent.json)).
+
 On the public collections it was built from it had scored 98.7% and 97.1%. Those carry no patient numbers, and the
 "outside" one shared pictures with the training set, so they could not show this
 ([why](docs/model-card-brain.md#why-the-scores-flatter-it)).
@@ -367,7 +370,7 @@ in Colab. The main ones:
 | [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training |
 | [PMRAM](https://data.mendeley.com/datasets/m7w55sw88b) | Brain MRI images, 938 used after removing copies | Bangladesh | CC BY 4.0 | Outside test |
 | [ReMIND](https://doi.org/10.7937/3RAG-D070) | Brain MRI before surgery, 44 glioma patients | USA (Boston) | CC BY 4.0 | Test on unseen patients (check withdrawn) |
-| [Zenodo 5945963](https://zenodo.org/records/5945963) | Brain MRI of meningiomas and normal brains | South Korea | CC BY 4.0 | Test on unseen patients (still downloading) |
+| [Zenodo 5945963](https://zenodo.org/records/5945963) | Brain MRI of meningiomas and normal brains, skull cut away | South Korea | CC BY 4.0 | Test on unseen patients (check withdrawn) |
 | [Figshare 27894084](https://doi.org/10.6084/m9.figshare.27894084) | Brain MRI of pituitary tumours, every second patient | UK (London) | CC BY 4.0 | Test on unseen patients (check withdrawn) |
 | [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
 | [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
