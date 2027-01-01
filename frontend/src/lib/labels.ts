@@ -86,6 +86,11 @@ export const CHECK_WORDS: Record<string, Record<"name" | "picture" | "of" | "lim
 };
 export const CHECKS: Record<string, string> = Object.fromEntries(Object.entries(CHECK_WORDS).map(([task, words]) => [task, words.name]));
 
+/** Checks taken out of the app, and why: the About page says so, and saved answers are marked. */
+export const WITHDRAWN: Record<string, string> = {
+  brain: msg("Withdrawn on 1 January 2027. On scans from hospitals it had never seen, it gave no answer for 34 of 44 gliomas and 65 of 68 pituitary tumours. It returns only when a version passes on patients it never learnt from."),
+};
+
 export const ANSWERS: Record<string, string> = {
   benign: msg("Benign"),
   normal: msg("Normal"),

@@ -275,6 +275,7 @@ describe("the other pages", () => {
     renderApp("/worklist");
     const user = userEvent.setup();
     await user.selectOptions(await screen.findByLabelText("What Scan 3 turned out to be"), "meningioma");
+    expect(screen.getByText("Check withdrawn")).toBeInTheDocument(); // the brain check, on a case saved before
     expect(sent.find((s) => s.method === "PATCH")!.body).toEqual({ outcome: "meningioma" });
     expect(await problems()).toEqual([]);
   });
@@ -289,6 +290,7 @@ describe("the other pages", () => {
     expect(screen.queryByText("Colon cancer")).not.toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "How good is it" }));
     expect(await screen.findAllByRole("cell", { name: "0.926" })).toHaveLength(2); // unseen patients and unseen hospital
+    expect(screen.getByRole("heading", { name: "Withdrawn: Brain MRI" })).toBeInTheDocument();
     expect(await problems()).toEqual([]);
   });
 

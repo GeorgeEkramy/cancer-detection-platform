@@ -18,7 +18,7 @@ export default function Api() {
     <>
       <PageHeader title={t("Hospital API")} subtitle={t("Let your own software, such as a picture archive, ask for the second opinion.")} />
       <div className="space-y-4">
-        <Card title={t("Check one picture")} hint={t("The picture is the body of the request, PNG or JPEG. Use brain in place of breast for an MRI slice.")}>
+        <Card title={t("Check one picture")} hint={t("The picture is the body of the request, PNG or JPEG. Use skin in place of breast for a skin spot photo.")}>
           {code(`curl ${origin}/api/v1/analyse/breast \\
   -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: image/png" \\
   --data-binary @scan.png`)}

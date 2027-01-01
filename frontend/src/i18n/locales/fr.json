@@ -426,7 +426,7 @@
  "Where it falls short": "Ses points faibles",
  "Let your own software, such as a picture archive, ask for the second opinion.": "Laissez votre logiciel, par exemple une archive d’images, demander le second avis.",
  "Check one picture": "Analyser une image",
- "The picture is the body of the request, PNG or JPEG. Use brain in place of breast for an MRI slice.": "L’image est le corps de la requête, en PNG ou JPEG. Mettez brain à la place de breast pour une coupe d’IRM.",
+ "The picture is the body of the request, PNG or JPEG. Use skin in place of breast for a skin spot photo.": "L’image est le corps de la requête, en PNG ou JPEG. Mettez skin à la place de breast pour une photo d’une tache de la peau.",
  "A saved case as a FHIR report": "Un cas enregistré en compte rendu FHIR",
  "A preliminary DiagnosticReport in words, ready for a hospital record system. Needs a signed-in session, not a key.": "Un DiagnosticReport préliminaire en toutes lettres, prêt pour un dossier hospitalier. Demande une session ouverte, pas une clé.",
  "A picture sent to the API is read in memory and is neither stored nor written to logs. For pictures that must not leave your building, run the server yourself.": "Une image envoyée à l’API est lue en mémoire et n’est ni conservée ni écrite dans les journaux. Pour des images qui ne doivent pas quitter vos murs, hébergez le serveur vous-même.",
@@ -744,7 +744,7 @@
  "Find recruiting trials on ClinicalTrials.gov": "Trouver des essais qui recrutent sur ClinicalTrials.gov",
  "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Ouvre leur recherche avec le type de tumeur et au plus un marqueur. Rien d’autre de ces documents n’est envoyé.",
  "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "Tissu : une vignette colorée (H&E) d’environ 0,07 mm de large (150 pixels au grossissement 20×).",
- "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "Un second avis sur l’échographie du sein, l’IRM du cerveau, les photos de taches cutanées et le tissu du côlon, qui dit quand il n’est pas sûr.",
+ "A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.": "Un second avis sur l’échographie du sein, les photos de taches cutanées et le tissu du côlon, qui dit quand il n’est pas sûr.",
  "Tumour tiles called tumour-free": "Vignettes avec tumeur jugées sans tumeur",
  "Second tile set": "Second jeu de vignettes",
  "Unseen slides": "Lames jamais vues",
@@ -788,5 +788,8 @@
  "Probability of carcinoma: {chance}": "Probabilité de carcinome : {chance}",
  "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "« Pas de carcinome » ne veut pas dire sain : un signe d’alerte comme une dysplasie compte ici comme une absence de carcinome.",
  "Carcinoma": "Carcinome",
- "No carcinoma seen": "Aucun carcinome vu"
+ "No carcinoma seen": "Aucun carcinome vu",
+ "Withdrawn: {check}": "Retiré : {check}",
+ "Withdrawn on 1 January 2027. On scans from hospitals it had never seen, it gave no answer for 34 of 44 gliomas and 65 of 68 pituitary tumours. It returns only when a version passes on patients it never learnt from.": "Retiré le 1er janvier 2027. Sur des images d’hôpitaux qu’il n’avait jamais vus, il n’a donné aucune réponse pour 34 gliomes sur 44 et 65 tumeurs hypophysaires sur 68. Il ne reviendra que lorsqu’une version réussira sur des patients dont elle n’a jamais rien appris.",
+ "Check withdrawn": "Vérification retirée"
 }

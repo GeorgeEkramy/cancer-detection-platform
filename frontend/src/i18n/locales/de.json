@@ -426,7 +426,7 @@
  "Where it falls short": "Wo es schwach ist",
  "Let your own software, such as a picture archive, ask for the second opinion.": "Lassen Sie Ihre Software, etwa ein Bildarchiv, die Zweitmeinung abfragen.",
  "Check one picture": "Ein Bild prüfen",
- "The picture is the body of the request, PNG or JPEG. Use brain in place of breast for an MRI slice.": "Das Bild ist der Inhalt der Anfrage, PNG oder JPEG. Für eine MRT-Schicht brain statt breast verwenden.",
+ "The picture is the body of the request, PNG or JPEG. Use skin in place of breast for a skin spot photo.": "Das Bild ist der Inhalt der Anfrage, PNG oder JPEG. Für ein Foto eines Hautflecks skin statt breast verwenden.",
  "A saved case as a FHIR report": "Ein gespeicherter Fall als FHIR-Bericht",
  "A preliminary DiagnosticReport in words, ready for a hospital record system. Needs a signed-in session, not a key.": "Ein vorläufiger DiagnosticReport in Worten, bereit für ein Klinikinformationssystem. Braucht eine angemeldete Sitzung, keinen Schlüssel.",
  "A picture sent to the API is read in memory and is neither stored nor written to logs. For pictures that must not leave your building, run the server yourself.": "Ein an die API gesendetes Bild wird im Arbeitsspeicher gelesen und weder gespeichert noch protokolliert. Für Bilder, die Ihr Haus nicht verlassen dürfen, betreiben Sie den Server selbst.",
@@ -744,7 +744,7 @@
  "Find recruiting trials on ClinicalTrials.gov": "Studien mit offener Rekrutierung auf ClinicalTrials.gov finden",
  "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Öffnet deren Suche mit der Tumorart und höchstens einem Marker. Sonst wird nichts aus diesen Unterlagen gesendet.",
  "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "Gewebe: ein gefärbter (H&E) Ausschnitt von etwa 0,07 mm Breite (150 Pixel bei 20-facher Vergrößerung).",
- "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "Eine zweite Meinung zu Brustultraschall, Hirn-MRT, Fotos von Hautflecken und Darmgewebe, die sagt, wenn sie unsicher ist.",
+ "A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.": "Eine zweite Meinung zu Brustultraschall, Fotos von Hautflecken und Darmgewebe, die sagt, wenn sie unsicher ist.",
  "Tumour tiles called tumour-free": "Tumorausschnitte als tumorfrei bewertet",
  "Second tile set": "Zweiter Kachelsatz",
  "Unseen slides": "Ungesehene Schnitte",
@@ -788,5 +788,8 @@
  "Probability of carcinoma: {chance}": "Wahrscheinlichkeit für ein Karzinom: {chance}",
  "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "Kein Karzinom heißt nicht gesund: Ein Warnzeichen wie eine Dysplasie zählt hier als „kein Karzinom“.",
  "Carcinoma": "Karzinom",
- "No carcinoma seen": "Kein Karzinom sichtbar"
+ "No carcinoma seen": "Kein Karzinom sichtbar",
+ "Withdrawn: {check}": "Zurückgezogen: {check}",
+ "Withdrawn on 1 January 2027. On scans from hospitals it had never seen, it gave no answer for 34 of 44 gliomas and 65 of 68 pituitary tumours. It returns only when a version passes on patients it never learnt from.": "Am 1. Januar 2027 zurückgezogen. Bei Aufnahmen aus Krankenhäusern, die das Modell nie gesehen hatte, gab es bei 34 von 44 Gliomen und 65 von 68 Hypophysentumoren keine Antwort. Es kehrt erst zurück, wenn eine Version bei Patienten besteht, von denen sie nie gelernt hat.",
+ "Check withdrawn": "Prüfung zurückgezogen"
 }

@@ -4,7 +4,7 @@ import { Card, Empty, ErrorNote, Loading, PageHeader, Table } from "../component
 import { msg, t } from "../i18n";
 import { get } from "../lib/api";
 import { decimal, percent, whole } from "../lib/format";
-import { ANSWERS, CHECKS } from "../lib/labels";
+import { ANSWERS, CHECKS, WITHDRAWN } from "../lib/labels";
 import type { Measures, ModelInfo, Models, OutlookAbout } from "../lib/types";
 
 /** What differs from check to check: its data, what a missed case is called, what its columns are, its limits. */
@@ -66,6 +66,11 @@ export default function About() {
       <div className="space-y-4">
         {installed.map((model) => (
           <Model key={model.task} model={model} />
+        ))}
+        {Object.entries(WITHDRAWN).map(([task, why]) => (
+          <Card key={task} title={t("Withdrawn: {check}", { check: t(CHECKS[task]!) })}>
+            <p className="text-sm">{t(why)}</p>
+          </Card>
         ))}
         <SurvivalResults />
         <Card title={t("What none of them can do")}>

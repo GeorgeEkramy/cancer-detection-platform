@@ -426,7 +426,7 @@
  "Where it falls short": "यह कहाँ कमज़ोर है",
  "Let your own software, such as a picture archive, ask for the second opinion.": "अपने सॉफ़्टवेयर, जैसे तस्वीर संग्रह, को दूसरी राय माँगने दें।",
  "Check one picture": "एक तस्वीर जाँचें",
- "The picture is the body of the request, PNG or JPEG. Use brain in place of breast for an MRI slice.": "तस्वीर ही अनुरोध का मुख्य भाग है, PNG या JPEG। MRI स्लाइस के लिए breast की जगह brain लिखें।",
+ "The picture is the body of the request, PNG or JPEG. Use skin in place of breast for a skin spot photo.": "तस्वीर ही अनुरोध का मुख्य भाग है, PNG या JPEG। त्वचा के धब्बे की तस्वीर के लिए breast की जगह skin लिखें।",
  "A saved case as a FHIR report": "सहेजा गया मामला FHIR रिपोर्ट के रूप में",
  "A preliminary DiagnosticReport in words, ready for a hospital record system. Needs a signed-in session, not a key.": "शब्दों में एक प्रारंभिक DiagnosticReport, अस्पताल रिकॉर्ड प्रणाली के लिए तैयार। इसके लिए साइन-इन सत्र चाहिए, कुंजी नहीं।",
  "A picture sent to the API is read in memory and is neither stored nor written to logs. For pictures that must not leave your building, run the server yourself.": "API को भेजी गई तस्वीर मेमोरी में पढ़ी जाती है, न सहेजी जाती है न लॉग में लिखी जाती है। जो तस्वीरें आपकी इमारत से बाहर नहीं जानी चाहिए, उनके लिए सर्वर स्वयं चलाएँ।",
@@ -744,7 +744,7 @@
  "Find recruiting trials on ClinicalTrials.gov": "ClinicalTrials.gov पर भर्ती कर रहे परीक्षण खोजें",
  "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "उनकी खोज ट्यूमर के प्रकार और अधिकतम एक मार्कर के साथ खुलती है। इन कागज़ों से और कुछ नहीं भेजा जाता।",
  "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "ऊतक: लगभग 0.07 मिमी चौड़ा एक रंगा हुआ (H&E) टुकड़ा (20× आवर्धन पर 150 पिक्सेल)।",
- "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "स्तन अल्ट्रासाउंड, मस्तिष्क MRI, त्वचा के धब्बों की तस्वीरों और बड़ी आंत के ऊतक पर दूसरी राय, जो बताती है कि वह कब पक्की नहीं है।",
+ "A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.": "स्तन अल्ट्रासाउंड, त्वचा के धब्बों की तस्वीरों और बड़ी आंत के ऊतक पर दूसरी राय, जो बताती है कि वह कब पक्की नहीं है।",
  "Tumour tiles called tumour-free": "ट्यूमर वाले टुकड़े जिन्हें ट्यूमर-रहित बताया गया",
  "Second tile set": "टुकड़ों का दूसरा समूह",
  "Unseen slides": "अनदेखी स्लाइडें",
@@ -788,5 +788,8 @@
  "Probability of carcinoma: {chance}": "कार्सिनोमा की संभावना: {chance}",
  "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "कार्सिनोमा न होने का अर्थ स्वस्थ होना नहीं है: डिस्प्लेसिया जैसा चेतावनी संकेत यहाँ 'कार्सिनोमा नहीं' में गिना जाता है।",
  "Carcinoma": "कार्सिनोमा",
- "No carcinoma seen": "कोई कार्सिनोमा नहीं दिखा"
+ "No carcinoma seen": "कोई कार्सिनोमा नहीं दिखा",
+ "Withdrawn: {check}": "वापस ली गई: {check}",
+ "Withdrawn on 1 January 2027. On scans from hospitals it had never seen, it gave no answer for 34 of 44 gliomas and 65 of 68 pituitary tumours. It returns only when a version passes on patients it never learnt from.": "1 जनवरी 2027 को वापस ली गई। जिन अस्पतालों को इसने कभी नहीं देखा था, उनके स्कैन में 44 में से 34 ग्लियोमा और 68 में से 65 पिट्यूटरी ट्यूमर पर इसने कोई उत्तर नहीं दिया। यह तभी लौटेगी जब कोई संस्करण उन मरीज़ों पर खरा उतरे जिनसे उसने कभी नहीं सीखा।",
+ "Check withdrawn": "जाँच वापस ली गई"
 }
