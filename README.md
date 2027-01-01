@@ -219,7 +219,8 @@ be solved from colour alone (also AUC 1.000), so the model never had to look at 
 
 AUC 0.987 on its own test tiles and 1.6% of tumour tiles missed at a first outside hospital. At the second it calls
 **15% of tumour tiles tumour-free**, past the 5% it had to stay under. It still ranks well there (AUC 0.963): the
-threshold does not travel. [Model card](docs/model-card-lymph.md).
+threshold does not travel. A second attempt with the stain colours varied did worse, and missed 63% of tumour tiles on
+PatchCamelyon. [Model card](docs/model-card-lymph.md).
 
 ### Dermoscope picture: trained, not released
 
@@ -372,6 +373,7 @@ in Colab. The main ones:
 | [Kather 2016](https://zenodo.org/records/53169) | 4,121 of 5,000 colon tissue tiles from 10 slides | Germany | CC BY 4.0 | Training |
 | [CRC-VAL-HE-7K](https://zenodo.org/records/1214456) | Colon tissue tiles from 50 patients, every third one used | Germany | CC BY 4.0 | Second test |
 | [Camelyon17](https://camelyon17.grand-challenge.org/Data/) | Lymph node tiles, a sample by hospital | Netherlands | CC0 | Training and outside test (model held back) |
+| [PatchCamelyon](https://github.com/basveeling/pcam) | Lymph node tiles, the test part | Netherlands | CC0 | Outside test (model held back) |
 | [ORCHID](https://zenodo.org/records/12636426) | Mouth slide fields from 150 patients: normal, fibrosis, carcinoma | India | CC BY 4.0 | Training and test (model held back) |
 | [NDB-UFES](https://doi.org/10.17632/bbmmm4wgr8.4) | 237 mouth slide photos of carcinoma and leukoplakia, 69 patients | Brazil | CC BY 4.0 | Training and test (model held back) |
 | [Rahman et al.](https://data.mendeley.com/datasets/ftmp4cvtmb/2) | 1,224 mouth slide pictures, no patient numbers | Not stated | CC BY 4.0 | Outside test (model held back) |

@@ -1,8 +1,9 @@
 # Model card: lymph node tissue (not released)
 
 > **Not released and not in the app.** At a second hospital it had never seen, it called **15% of tumour tiles
-> tumour-free**. The limit set before training was 5%. What it would take is in
-> [#144](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/144).
+> tumour-free**. The limit set before training was 5%. A [second attempt](#a-second-attempt-stain-colours-varied) with
+> the stain colours varied in training did worse. What is left is in
+> [#153](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/153).
 
 ## What was built
 
@@ -76,13 +77,32 @@ No setting from 100 to 1,600 tiles passes ([every setting](results/lymph-site-ca
 thresholds cannot change which answer is likelier, so at hospital 2 they only turn misses into "not sure". With a shift
 as well, hospital 2 nearly passes, but at hospital 1 what five slides teach does not hold often enough on the other
 five. Each hospital has only six or eight slides with tumour, with between 10 and 2,800 tumour tiles, so these figures
-say as much about how different slides are as about how many tiles are needed. A third test set, PatchCamelyon, was
-kept for a passing setting and has not been read.
+say as much about how different slides are as about how many tiles are needed. PatchCamelyon, kept back for a
+passing setting, was read later, once, by the second attempt below.
+
+## A second attempt: stain colours varied
+
+The [protocol](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/153#issuecomment-8270579691) was written
+first: the same recipe, plus each tissue stain's amount varied by up to 30% in training (Tellez et al. 2019); one
+setting, no tuning; judged once on PatchCamelyon's test tiles and on hospital 2.
+
+| Tumour tiles called tumour-free (limit 5%), and "not sure" (limit 30% at outside sets) | First model | Stains varied |
+|---|---:|---:|
+| Unseen patients, same hospitals (3,731 tiles) | 3.7%, 6.0% | **5.4%**, 7.4% |
+| Hospital 2 (8,800 tiles) | 15.3%, 11.4% | **20.2%**, 10.2% |
+| PatchCamelyon test (32,768 tiles) | not read | **62.7%**, 12.2% |
+| AUC: unseen patients / hospital 2 / PatchCamelyon | 0.987 / 0.963 / not read | 0.979 / 0.944 / 0.811 |
+
+Varying the stains made it worse on both sets the first model had also read, so the check's settings are back to the
+first recipe. PatchCamelyon is Camelyon16: lymph node slides from two of these five hospitals, another year, labelled
+by the same rule. Its nuclei and texture are at the same scale as the training tiles, so magnification does not explain
+the failure; what does has not been established. The figures are in
+[`results/lymph-second-attempt.json`](results/lymph-second-attempt.json).
 
 ## What it would take
 
-- Train on more hospitals, including hospital 1's staining, or with the stain colours varied in training, and test on
-  PatchCamelyon, which nothing has read yet.
+- Training tiles from more laboratories and years, and a test set nothing has read: hospital 2 and PatchCamelyon's
+  test tiles have now both been read. PatchCamelyon's training slides are one source not yet used.
 
 Either way a tile answer says nothing about the rest of the node: a small deposit elsewhere is easily missed.
 
@@ -103,4 +123,15 @@ python -m earlylight_ml.gate lymph --work data/work --out runs --data data/raw -
 python -m earlylight_ml.elsewhere camelyon17-hospital1 --model runs/lymph --data data/raw
 python -m earlylight_ml.calibrate --model runs/lymph --data data/raw --out docs/results/lymph-site-calibration.json
 python -m earlylight_ml.confidence lymph --work data/work --model runs/lymph --out results
+```
+
+For the second attempt, set `"augment": {"stain": 0.3, "tint": 0.4}` for `lymph` in `tasks.json`, train again, and read
+PatchCamelyon's test tiles with the new model:
+
+```sh
+python -m earlylight_ml.fetch --data data/raw pcam
+python -c "from pathlib import Path; from earlylight_ml.calibrate import measure, read; \
+  from earlylight_ml.predict import Model; m = Model.load(Path('runs/lymph')); \
+  scores, labels, _ = read(m, Path('data/raw'), 'pcam'); \
+  print(measure(scores, labels, m.meta['temperature'], m.meta['thresholds'], m.meta['classes']))"
 ```

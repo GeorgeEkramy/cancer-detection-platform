@@ -8,6 +8,12 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A second lymph node model, trained with each tissue stain's strength varied, is **held back**: it misses more tumour
+  than the first, and 63% of it on PatchCamelyon, a test set read for the first time
+  ([#153](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/153),
+  [card](docs/model-card-lymph.md#a-second-attempt-stain-colours-varied)).
+- `earlylight_ml.train` can vary how strongly each tissue stain shows (`augment: stain`), and `earlylight_ml.fetch`
+  reads PatchCamelyon's test tiles.
 - The lymph node check's per-site calibration was studied (`python -m earlylight_ml.calibrate`): refitting its
   output on up to 1,600 of a hospital's own tiles does not keep missed tumour under 5% at both hospitals with
   "not sure" under 30%, so the check stays held back
