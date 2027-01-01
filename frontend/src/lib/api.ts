@@ -9,6 +9,8 @@ import { msg } from "../i18n";
 const BASE = "/api/v1";
 const CSRF_HEADERS = { "X-Requested-With": "earlylight" };
 const TIMEOUT_MS = 30_000;
+/** A picture of a few megabytes takes minutes to leave on a slow line. */
+const UPLOAD_TIMEOUT_MS = 180_000;
 
 let accessToken: string | null = null;
 let refreshing: Promise<Session | null> | null = null;
@@ -21,7 +23,8 @@ export function setSignOutHandler(handler: () => void) {
 /** fetch, with failures of the network turned into sentences. */
 async function call(path: string, init: RequestInit): Promise<Response> {
   try {
-    return await fetch(`${BASE}${path}`, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const limit = init.body instanceof Blob ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS;
+    return await fetch(`${BASE}${path}`, { ...init, signal: AbortSignal.timeout(limit) });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
       throw new AppError(msg("The server took too long to answer. Please try again."), {}, 408);
