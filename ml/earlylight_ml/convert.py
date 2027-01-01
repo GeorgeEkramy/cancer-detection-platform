@@ -145,10 +145,16 @@ def members(entry: dict, folder: Path, files: list) -> None:
                 print(f"  {entry['id']}: {number}/{len(chosen)}", flush=True)
 
 
-def _nifti(data: bytes):
+def _nifti(data: bytes, scratch: Path):
+    """A volume from its bytes. A packed one is unpacked to `scratch` a piece at a time and read from there:
+    the largest do not fit in memory packed, unpacked and as numbers all at once."""
     import nibabel as nib
 
-    return nib.Nifti1Image.from_bytes(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
+    if data[:2] != b"\x1f\x8b":
+        return nib.Nifti1Image.from_bytes(data)
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as packed, scratch.open("wb") as out:
+        shutil.copyfileobj(packed, out, 1 << 20)
+    return nib.load(scratch)
 
 
 def _slices(folder: Path, patient: str, t1, mask) -> None:
@@ -195,7 +201,10 @@ def pituitary(entry: dict, folder: Path, files: list) -> None:
         if _done(folder, patient):
             continue
         mask = next(n for n in (f"{number}_tumor_f.nii.gz", f"{number}_tumor.nii.gz") if n in archive.members)
-        _slices(folder, patient, _nifti(archive.read(f"{number}_T1.nii.gz")), _nifti(archive.read(mask)))
+        with tempfile.TemporaryDirectory(dir=folder, ignore_cleanup_errors=True) as scratch:
+            drawn = _nifti(archive.read(mask), Path(scratch) / "mask.nii")
+            scan = _nifti(archive.read(f"{number}_T1.nii.gz"), Path(scratch) / "t1.nii")
+            _slices(folder, patient, scan, drawn)
 
 
 def glioma(entry: dict, folder: Path, files: list) -> None:
@@ -268,8 +277,10 @@ def meningioma(entry: dict, folder: Path, files: list) -> None:
         scans_of = waiting.setdefault(f"{patient}/{date}", {})
         scans_of[leaf] = data
         if len(scans_of) == 2:
-            mask = None if group == "normals" else _nifti(scans_of["truth.nii.gz"])
-            _slices(folder, patient, _nifti(scans_of["T1CE.nii.gz"]), mask)
+            with tempfile.TemporaryDirectory(dir=folder, ignore_cleanup_errors=True) as scratch:
+                here = Path(scratch)
+                mask = None if group == "normals" else _nifti(scans_of["truth.nii.gz"], here / "mask.nii")
+                _slices(folder, patient, _nifti(scans_of["T1CE.nii.gz"], here / "t1.nii"), mask)
             del waiting[f"{patient}/{date}"]
 
 

@@ -98,6 +98,7 @@ def test_pituitary_scans_become_slices(served, tmp_path):
     names = sorted(p.name for p in (tmp_path / "slices" / "003").iterdir())
     assert "max-030.png" in names and any(n.startswith("clear-") for n in names)
     assert np.asarray(Image.open(tmp_path / "slices" / "003" / "max-030.png")).max() == 255
+    assert [p.name for p in tmp_path.iterdir()] == ["slices"]  # nothing unpacked is left behind
     convert.pituitary({"id": "x"}, tmp_path, [fetch.File("u.zip", "u.zip")])  # done patients are skipped
 
 
