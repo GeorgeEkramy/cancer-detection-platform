@@ -6,6 +6,14 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ## [Unreleased]
 
+### Added
+
+- Training shows its progress while it runs: ten reports an epoch give the step, percent, running loss, seconds a
+  step and time left in the epoch, and each epoch line adds the time it took and the time left in the run
+  ([#243](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/243)). `--device cuda` refuses to start
+  without a graphics card instead of training on the CPU, `--log FILE` saves every line shown, and
+  `deploy/train_window.py` opens the run in a console window of its own on Windows, on the GPU.
+
 ## [1.4.0] - 2027-01-01
 
 The brain MRI check is withdrawn: on scans from hospitals it had never seen, it mostly gave no answer. More checks were
