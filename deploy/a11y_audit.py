@@ -150,7 +150,7 @@ def press(page, say: Say, name: str) -> None:
 def check_example(audit: Audit, page, base: str, label: str, say: Say) -> None:
     """A picture checked, so that the whole answer is on the page when it is audited."""
     go(page, base, "", say, "Check a scan")
-    page.get_by_label(say("Kind of check"), exact=True).select_option("brain")
+    page.get_by_label(say("Kind of check"), exact=True).select_option("skin")
     press(page, say, "Try an example")
     audit.check(page, f"{label} check with a picture")
     press(page, say, "Check the picture")

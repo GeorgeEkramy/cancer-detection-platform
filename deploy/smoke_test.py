@@ -88,7 +88,8 @@ kind = request("GET", "/ocr/worker.min.js")[1].get("Content-Type", "")
 check("the text reader is served as a script", "javascript" in kind)
 
 models = json.loads(request("GET", "/api/v1/models")[2])
-check("the models are installed", {"breast", "brain"} <= set(models) and "sha256" not in models["breast"])
+check("the models are installed", {"breast", "skin"} <= set(models) and "sha256" not in models["breast"])
+check("the withdrawn brain check is not offered", "brain" not in models)
 check("the catalogue of cancers is public", len(json.loads(request("GET", "/api/v1/cancers")[2])) >= 100)
 
 picture = request("GET", "/examples/breast.png")[2]
@@ -111,12 +112,20 @@ status, headers, body = request("POST", "/api/v1/analyse/breast", headers=auth |
 found = json.loads(body)
 check("the breast model answers", status == 200 and found["answer"] in ("benign", "malignant", "unsure"))
 check("nothing about a patient may be cached", headers.get("Cache-Control") == "no-store")
+jpeg = {"Content-Type": "image/jpeg"}
 scan = request("GET", "/examples/brain.jpg")[2]
-status, _, body = request(
-    "POST", "/api/v1/analyse/brain", headers=auth | {"Content-Type": "image/jpeg"}, raw=scan
+status = request("POST", "/api/v1/analyse/brain", headers=auth | jpeg, raw=scan)[0]
+check("the withdrawn check says it is not there", status == 503)
+status, _, body = request("POST", "/api/v1/analyse/breast", headers=auth | jpeg, raw=scan)
+stray = json.loads(body)
+check(
+    "a brain scan is turned away and no check is offered for it",
+    status == 200 and (stray["answer"], stray.get("looks_like")) == ("other_kind", None),
 )
-check("the brain model answers", status == 200 and "answer" in json.loads(body))
-status, _, body = request("POST", "/api/v1/analyse/brain", headers=auth | png, raw=picture)  # a breast one
+spot = request("GET", "/examples/skin.jpg")[2]
+status, _, body = request("POST", "/api/v1/analyse/skin", headers=auth | jpeg, raw=spot)
+check("the skin model answers", status == 200 and "answer" in json.loads(body))
+status, _, body = request("POST", "/api/v1/analyse/skin", headers=auth | png, raw=picture)  # a breast one
 stray = json.loads(body)
 check(
     "a picture sent to the wrong check is turned away and offered to the right one",
