@@ -227,8 +227,9 @@ PatchCamelyon. [Model card](docs/model-card-lymph.md).
 ### Dermoscope picture: trained, not released
 
 Five answers, from harmless to melanoma. AUC 0.82 on unseen patients and 0.83 at four unseen hospitals, but there it
-calls **9.1% of cancers harmless**, past the 5% limit: at one of them 36 of 75 melanomas.
-[Model card](docs/model-card-dermoscopy.md).
+calls **9.1% of cancers harmless**, past the 5% limit: at one of them 36 of 75 melanomas. A second attempt with more
+than twice the pictures missed 1.0% of cancers at a new hospital, but said "not sure" about 73% of harmless keratoses
+at a second new place, so it stays out too. [Model card](docs/model-card-dermoscopy.md).
 
 ### Mouth tissue slide: trained, not released
 

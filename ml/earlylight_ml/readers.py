@@ -422,7 +422,7 @@ def dermoscopy(archive: Folder) -> Iterator[Sample]:
     """Dermoscope pictures from the ISIC Archive, each confirmed by biopsy. The pinned list says what each one
     is and whose; only the pictures this set downloaded are read."""
     here = set(archive.namelist())
-    side = "outside" if archive.root.name.endswith("-outside") else "train"
+    side = next((s for s in ("outside", "more", "fresh") if archive.root.name.endswith(f"-{s}")), "train")
     for row in rows(archive, "manifest.csv"):
         if row["set"] == side and (name := f"{row['id']}.jpg") in here:
             yield Sample(
@@ -471,6 +471,8 @@ READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "brain-glioma": scan_slices("glioma"),
     "isic-dermoscopy": dermoscopy,
     "isic-dermoscopy-outside": dermoscopy,
+    "isic-dermoscopy-more": dermoscopy,
+    "isic-dermoscopy-fresh": dermoscopy,
     "camelyon17": camelyon17,
     "camelyon17-hospital1": camelyon17,
     "camelyon17-hospital2": camelyon17,

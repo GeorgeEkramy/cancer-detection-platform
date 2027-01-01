@@ -43,7 +43,8 @@
   "train": {"epochs": 30, "batch": 12, "lr": 2e-4, "patience": 8, "members": 3, "turn": 360}
  },
  "dermoscopy": {
-  "datasets": ["isic-dermoscopy", "isic-dermoscopy-outside"],
+  "datasets": ["isic-dermoscopy", "isic-dermoscopy-outside", "isic-dermoscopy-more", "isic-dermoscopy-fresh"],
+  "train_only": ["isic-dermoscopy-outside", "isic-dermoscopy-more"],
   "classes": ["benign", "precancer", "melanoma", "basal_cell", "squamous_cell"],
   "colour": true,
   "size": 256,

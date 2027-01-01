@@ -215,16 +215,31 @@ def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None)
     small, grey = (np.stack(thumbs)[kept], config["same_grey"]) if thumbs else (None, 0)
     patients = [r["patient"] for r in table]
     labels = [r["label"] for r in table]
-    if config.get("match_pictures", True):
-        groups = groups_of(patients, hashes, small, grey)
-        bad = disputed(groups, labels, hashes, small, grey)
-    else:  # tissue tiles: bare fat looks the same from anyone, so only the patient holds pictures together
-        groups = np.unique(patients, return_inverse=True)[1]
-        bad = np.zeros(len(table), dtype=bool)
+
+    def grouped(who: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        theirs = [patients[i] for i in who]
+        if not config.get("match_pictures", True):  # tissue tiles: bare fat looks the same from anyone
+            return np.unique(theirs, return_inverse=True)[1], np.zeros(len(who), dtype=bool)
+        looks = None if small is None else small[who]
+        groups = groups_of(theirs, hashes[who], looks, grey)
+        return groups, disputed(groups, [labels[i] for i in who], hashes[who], looks, grey)
+
+    # Validation and test are drawn as if the sets in `train_only` were not there, so that adding pictures to
+    # learn from leaves both the same people.
+    added = np.isin([r["dataset"] for r in table], config.get("train_only", []))
+    drawn = np.flatnonzero(~added)
+    groups, bad = grouped(drawn)
     named = config.get("split")
-    sides = named_split(patients, outside, named) if named else split(labels, groups, outside)
-    for row, group, side, is_bad in zip(table, groups, sides, bad, strict=True):
-        row["group"], row["side"] = int(group), "disputed" if is_bad else side
+    names, away = [patients[i] for i in drawn], outside[drawn]
+    first = named_split(names, away, named) if named else split([labels[i] for i in drawn], groups, away)
+    sides = np.empty(len(table), dtype=object)
+    sides[drawn] = np.where(bad, "disputed", np.array(first, dtype=object))
+    if added.any():  # a picture added to learn from, of someone measured on (or a near copy), is left out
+        groups, bad = grouped(np.arange(len(table)))
+        measured = np.isin(groups, groups[np.isin(sides, ["val", "test", "outside"])])
+        sides[added] = np.where(measured[added], "leaked", np.where(bad[added], "disputed", "train"))
+    for row, group, side in zip(table, groups, sides, strict=True):
+        row["group"], row["side"] = int(group), str(side)
 
     every = np.memmap(part, dtype=np.uint8, mode="r").reshape(-1, *shape)
     images = np.lib.format.open_memmap(

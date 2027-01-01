@@ -1,3 +1,4 @@
+import csv
 import io
 import json
 import zipfile
@@ -57,6 +58,38 @@ def test_no_group_is_on_two_sides_and_outside_sets_stay_outside():
     for group in np.unique(groups):
         assert len({sides[i] for i in np.flatnonzero(groups == group) if sides[i] != "leaked"}) <= 1
     assert {"train", "val", "test"} <= set(sides)
+
+
+def test_pictures_added_to_learn_from_leave_validation_and_test_as_they_were(tmp_path, monkeypatch):
+    monkeypatch.setattr("earlylight_ml.prepare.FREE_DISK_GB", 0)
+    data = tmp_path / "raw"
+
+    def save(folder, pictures):
+        (data / folder).mkdir(parents=True)
+        (data / folder / "source.json").write_text("{}")
+        rows = ["id,set,hospital,patient,class,diagnosis"]
+        side = next((s for s in ("more", "fresh") if folder.endswith(f"-{s}")), "train")
+        for i, (name, patient, number) in enumerate(pictures):
+            picture(number).convert("RGB").save(data / folder / f"{name}.jpg")
+            rows.append(f"{name},{side},h,{patient},{'melanoma' if i % 2 else 'benign'},d")
+        (data / folder / "manifest.csv").write_text("\n".join(rows))
+
+    def sides(datasets):
+        prepare("dermoscopy", data, tmp_path / "work", datasets=datasets)
+        with (tmp_path / "work" / "dermoscopy" / "table.csv").open(encoding="utf-8") as handle:
+            return {row["image"]: row["side"] for row in csv.DictReader(handle)}
+
+    save("isic-dermoscopy", [(f"a{i}", f"p{i}", i) for i in range(28)])
+    before = sides(["isic-dermoscopy"])
+    tested = next(int(name[1:-4]) for name, side in before.items() if side == "test")
+    # a new patient, and another picture of a patient who is already in the test part
+    save("isic-dermoscopy-more", [("new", "p99", 99), ("again", f"p{tested}", 98), ("twin", "p97", 96)])
+    save("isic-dermoscopy-fresh", [("unseen", "q1", 96)])  # the same picture as "twin", in a later test set
+    after = sides(["isic-dermoscopy", "isic-dermoscopy-more", "isic-dermoscopy-fresh"])
+
+    assert {name: after[name] for name in before} == before
+    assert after["new.jpg"] == "train" and after["again.jpg"] == "leaked" and after["twin.jpg"] == "leaked"
+    assert after["unseen.jpg"] == "outside"
 
 
 def test_letterbox_keeps_the_shape():

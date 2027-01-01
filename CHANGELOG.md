@@ -8,6 +8,12 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A second dermoscope check, trained on 11,074 pictures, is **held back**: at Imperial College London it called 1.0% of
+  cancers benign, but it answered "not sure" to 73% of Dr. Navarrete's harmless keratoses, over the 50% limit
+  ([#168](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/168),
+  [card](docs/model-card-dermoscopy.md#second-attempt-more-pictures-two-new-places)).
+- A task can name sets to learn from only (`train_only`), so validation and test patients stay the same when pictures
+  are added. Two dermoscope sets are listed by a pinned list in release `data-4`.
 - Brain MRI of patients from three hospitals the model never saw (ReMIND, Zenodo 5945963, Figshare 27894084), and
   `python -m earlylight_ml.independent` to judge the brain check on each tumour type against limits fixed before any
   scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)). Meningiomas, 89

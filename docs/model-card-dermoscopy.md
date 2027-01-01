@@ -1,8 +1,9 @@
 # Model card: dermoscope picture of a skin spot (not released)
 
-> **Not released and not in the app.** At hospitals it had never seen, it called **9.1% of cancers and precancers
-> harmless** (95% interval 7.2 to 11.5), where the limit is 5%. At one of them it was 36 of 75 melanomas. What it would
-> take is in [#168](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/168).
+> **Not released and not in the app.** Two attempts have been tested on places they had never seen, and each missed a
+> limit set beforehand. The first called **9.1% of cancers and precancers harmless** (limit 5%). The second said "not
+> sure" about **73% of harmless keratoses** at one place (limit 50%). What is next is in
+> [#168](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/168).
 
 ## What was built
 
@@ -13,7 +14,35 @@ Three EfficientNet-B0 encoders (ImageNet weights to start), trained from differe
 ONNX file. Pictures are 256 pixels on the longer side; turning, flipping and colour jitter in training. Temperature
 scaling and split conformal prediction, both fitted on validation patients.
 
-## Data
+## Second attempt: more pictures, two new places
+
+The same recipe, trained on 11,074 pictures instead of 4,777: the first attempt's training patients, the four hospitals
+it was judged on, and 5,105 more biopsy-proven ISIC pictures whose patient is not recorded, so they were used to learn
+from only. 36 near copies of a validation or test picture were left out, and 10 copies with disagreeing diagnoses.
+Validation and test patients are the first attempt's.
+
+It was judged once, on two places no model here had seen, against limits written on
+[#168](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/168) before a picture was downloaded.
+
+| Judged once | Limit | Result |
+|---|---|---|
+| Imperial College London, 1,126 cancers: called benign | at most 5% | 1.0% |
+| Imperial: "not sure" | at most 50% | 46% |
+| Dr. Navarrete's set, 150 seborrhoeic keratoses: called cancer or precancer | at most 20% | 13% |
+| Navarrete: "not sure" | at most 50% | **73%** |
+
+One limit missed, so it is held back, and both places are now spent.
+[Every figure](results/dermoscopy-second-attempt.json).
+
+- **On the same test patients** the extra pictures changed little: AUC 0.822 (first attempt 0.819), cancers and
+  precancers called benign 3.8% (4.3%), "not sure" 53% (54%), accuracy when it answers 80% (81%). They are no longer
+  certainly unseen: an added picture with no patient recorded could be one of theirs.
+- **Do not read the pooled AUC over the two places (0.80).** One holds only cancers and the other only harmless spots,
+  so telling the places apart is enough: colour alone scores 0.85 there (0.66 on unseen patients).
+- **Which kind it guesses**, made to guess: on the test patients benign 68%, precancer 30%, melanoma 62%, basal cell
+  81%, squamous cell 48%; at the new places benign 45%, melanoma 62%, basal cell 68%, squamous cell 41%.
+
+## First attempt: data
 
 [ISIC Archive](https://www.isic-archive.com) pictures under CC0 or CC-BY whose diagnosis was proven under a microscope
 and whose patient is recorded. The exact pictures are named in a list with a checksum
@@ -33,7 +62,7 @@ fingerprint alone, close-ups of skin chained unrelated patients together.
 Every harmless spot here was cut out and examined, so each one worried a doctor. That is a harder test than telling
 cancer from everyday moles.
 
-## Results
+## First attempt: results
 
 | | Unseen patients, same sources | Unseen hospitals |
 |---|---:|---:|
@@ -59,7 +88,7 @@ Which kind it guesses, when made to guess:
 **What colour alone does.** A logistic regression on the mean and spread of each colour scores AUC 0.68 on unseen
 patients and 0.59 at the unseen hospitals, so the network learnt far more than colour.
 
-## Why it is held back
+## First attempt: why it was held back
 
 | Unseen hospital | Pictures | Cancer or precancer called benign |
 |---|---:|---:|
@@ -89,9 +118,11 @@ validation patients, after the first rule's test figures had been seen.
 
 ## Reproduce
 
+These rebuild the second attempt; the first attempt's split is the one at release `v1.3.0`.
+
 ```sh
 pip install -e ".[data,train]"
-python -m earlylight_ml.fetch --data data/raw isic-dermoscopy isic-dermoscopy-outside
+python -m earlylight_ml.fetch --data data/raw isic-dermoscopy isic-dermoscopy-outside isic-dermoscopy-more isic-dermoscopy-fresh
 python -m earlylight_ml.prepare dermoscopy --data data/raw --out data/work
 python -m earlylight_ml.shortcut dermoscopy --work data/work
 python -m earlylight_ml.train dermoscopy --work data/work --out runs
