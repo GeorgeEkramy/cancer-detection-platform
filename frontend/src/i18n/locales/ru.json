@@ -426,7 +426,7 @@
  "Where it falls short": "Где он слаб",
  "Let your own software, such as a picture archive, ask for the second opinion.": "Позвольте своей программе, например архиву снимков, запрашивать второе мнение.",
  "Check one picture": "Проверить один снимок",
- "The picture is the body of the request, PNG or JPEG. Use brain in place of breast for an MRI slice.": "Снимок — это тело запроса, PNG или JPEG. Для среза МРТ замените breast на brain.",
+ "The picture is the body of the request, PNG or JPEG. Use skin in place of breast for a skin spot photo.": "Снимок — это тело запроса, PNG или JPEG. Для фото пятна на коже замените breast на skin.",
  "A saved case as a FHIR report": "Сохранённый случай как отчёт FHIR",
  "A preliminary DiagnosticReport in words, ready for a hospital record system. Needs a signed-in session, not a key.": "Предварительный DiagnosticReport словами, готовый для медицинской информационной системы. Нужен вход в учётную запись, а не ключ.",
  "A picture sent to the API is read in memory and is neither stored nor written to logs. For pictures that must not leave your building, run the server yourself.": "Снимок, отправленный в API, читается в памяти, не сохраняется и не попадает в журналы. Если снимки не должны покидать ваше здание, запустите сервер сами.",
@@ -744,7 +744,7 @@
  "Find recruiting trials on ClinicalTrials.gov": "Найти набирающие участников исследования на ClinicalTrials.gov",
  "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "Открывает их поиск с видом опухоли и не более чем одним маркером. Больше ничего из этих документов не отправляется.",
  "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "Ткань: один окрашенный (H&E) фрагмент шириной около 0,07 мм (150 пикселей при увеличении 20×).",
- "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "Второе мнение по УЗИ молочной железы, МРТ головного мозга, фото пятен на коже и ткани толстой кишки, которое сообщает, когда уверенности нет.",
+ "A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.": "Второе мнение по УЗИ молочной железы, фото пятен на коже и ткани толстой кишки, которое сообщает, когда уверенности нет.",
  "Tumour tiles called tumour-free": "Фрагменты с опухолью, признанные свободными от неё",
  "Second tile set": "Второй набор фрагментов",
  "Unseen slides": "Новые стёкла",
@@ -788,5 +788,8 @@
  "Probability of carcinoma: {chance}": "Вероятность карциномы: {chance}",
  "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "«Нет карциномы» не значит «здоров»: тревожный признак, например дисплазия, здесь считается отсутствием карциномы.",
  "Carcinoma": "Карцинома",
- "No carcinoma seen": "Карцинома не видна"
+ "No carcinoma seen": "Карцинома не видна",
+ "Withdrawn: {check}": "Отозвана: {check}",
+ "Withdrawn on 1 January 2027. On scans from hospitals it had never seen, it gave no answer for 34 of 44 gliomas and 65 of 68 pituitary tumours. It returns only when a version passes on patients it never learnt from.": "Отозвана 1 января 2027 года. На снимках из больниц, которых модель никогда не видела, она не дала ответа по 34 из 44 глиом и по 65 из 68 опухолей гипофиза. Проверка вернётся, только когда новая версия пройдёт на пациентах, на которых она не обучалась.",
+ "Check withdrawn": "Проверка отозвана"
 }

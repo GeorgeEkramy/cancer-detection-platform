@@ -8,7 +8,7 @@ import { t } from "../i18n";
 import { download, get, post, remove } from "../lib/api";
 import { isDemo, useAuth } from "../lib/auth";
 import { chance, dateTime, whole } from "../lib/format";
-import { ANSWERS, CHECKS, classesOf, toneOf } from "../lib/labels";
+import { ANSWERS, CHECKS, WITHDRAWN, classesOf, toneOf } from "../lib/labels";
 import { notify } from "../lib/notify";
 import type { Agreement, Case, CasePage, Tally } from "../lib/types";
 
@@ -54,6 +54,7 @@ export default function Worklist() {
                   <p className="text-xs text-ink-soft">
                     {t(CHECKS[c.task] ?? c.task)} · {dateTime(c.created_at)}
                   </p>
+                  {c.task in WITHDRAWN && <Badge tone="warn">{t("Check withdrawn")}</Badge>}
                 </div>
                 <div className="text-sm">
                   <span className="block text-xs text-ink-soft">{t("Model")}</span>

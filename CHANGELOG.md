@@ -8,6 +8,9 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- Brain MRI of patients from three hospitals the model never saw (ReMIND, Zenodo 5945963, Figshare 27894084), and
+  `python -m earlylight_ml.independent` to judge the brain check on each tumour type against limits fixed before any
+  scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)).
 - The breast check's machine-to-machine augmentation was compared on hospitals it never saw
   ([#66](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66)): outlines gain 0.031 Dice when one
   hospital trains and another judges, but 0.006 with three sources together, and it misses the release rule, so the
@@ -81,6 +84,14 @@ All notable changes to EarlyLight are recorded here, in the format of
 - `earlylight_ml.confidence --local` measures what re-fitting the thresholds on a site's own cases would give. In
   Poland it removed the false alarms only by answering "not sure" to half of the cases or more, so the app offers no
   such option ([#185](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/185)).
+
+### Removed
+
+- **The brain MRI check is withdrawn.** On the slice where each patient's tumour is largest it gave no answer for 34 of
+  44 gliomas from Boston and 65 of 68 pituitary tumours from London, against a limit of half. Saved brain answers are
+  marked "Check withdrawn" and the "How good is it" page says why
+  ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37),
+  [card](docs/model-card-brain.md#tested-on-other-hospitals)).
 
 ### Fixed
 

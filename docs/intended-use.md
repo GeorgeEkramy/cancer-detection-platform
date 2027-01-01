@@ -14,7 +14,6 @@ This page states what it is designed for. It is not a permission to use it in ca
 | Function | For | Takes | Gives | Must not be used for |
 |---|---|---|---|---|
 | Breast ultrasound check | A clinician who is already looking at the picture | One B-mode picture, PNG, JPEG or DICOM | Benign, malignant or "not sure", the probability, an outline and a heat map; or a refusal of the picture | Screening people without symptoms; deciding against a biopsy or follow-up; use by patients |
-| Brain MRI check | A clinician who is already reading the scan | One T1-weighted slice | No tumour seen, glioma, meningioma, pituitary tumour or "not sure", with the same extras | Ruling a tumour out; screening; any other brain disease |
 | Skin spot check | A clinician who is looking at the spot | One close-up phone photograph, and optionally where it is and what the patient noticed | Benign, precancer, malignant or "not sure", the probability and a heat map; or a refusal of the picture | Reassuring anyone that a spot is harmless; screening; use by patients; dermoscopy or scanner images |
 | Colon tissue check | Someone who reads histology | One H&E-stained tile about 0.07 mm across | Tumour, no tumour or "not sure", the probability and a heat map; or a refusal of the picture | Diagnosing from a slide; grading, staging or margins; other organs; use by patients |
 | Survival estimates | A clinician talking through outlook or planning follow-up | Kind of cancer and, where known, age, sex, stage, grade | Share alive and share without progression at 1, 3 and 5 years, with ranges | Choosing a treatment; saying what will happen to one person |
@@ -25,15 +24,14 @@ This page states what it is designed for. It is not a permission to use it in ca
 | Cancer list | Anyone | Nothing | 100 cancer types, and what the app can do for each | Clinical reference |
 
 Code to train cervix smear, thyroid ultrasound and mammography checks exists. No model of them is released, so the app
-does not offer their answers.
+does not offer their answers. The brain MRI check was withdrawn on 1 January 2027, after it mostly could not answer
+scans from other hospitals ([figures](model-card-brain.md#tested-on-other-hospitals)).
 
 ## Who the data came from
 
 A model is only known to work on people and machines like the ones it was measured on.
 
 - **Breast:** pictures from Brazil and Egypt for training, from one Spanish hospital as the outside test.
-- **Brain:** public T1 slices without patient numbers. The scores are higher than the data can justify; read the
-  [model card](model-card-brain.md#why-the-scores-flatter-it) first.
 - **Skin:** phone photographs from one Brazilian programme, mostly older people with fair skin. Read the
   [model card](model-card-skin.md#read-the-headline-number-with-care) first.
 - **Survival:** TCGA patients, mostly diagnosed between 1999 and 2013 and mostly in the United States.

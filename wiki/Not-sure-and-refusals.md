@@ -25,7 +25,7 @@ that promise does not hold, which is why every released model is also measured s
 
 A [small model](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/model-card-kinds.md) names
 the kind of picture (breast ultrasound, brain MRI, mammogram, stained slide, skin photograph, dermoscope picture, …)
-before any check reads it, so a brain scan sent to the breast check is turned away and the right check offered. A
+before any check reads it, so a breast scan sent to the skin check is turned away and the right check offered. A
 dermoscope picture sent to the phone-photo skin check is turned away the same way.
 
 ## 3. The check's own gate

@@ -45,7 +45,8 @@ flowchart TB
 
 | Check | State |
 |---|---|
-| Breast ultrasound, brain MRI, skin photograph, colon tissue | Released |
+| Breast ultrasound, skin photograph, colon tissue | Released |
+| Brain MRI | **Withdrawn**: it mostly could not answer scans from other hospitals |
 | Cervical smear, thyroid ultrasound, mammogram, lymph node, dermoscope, mouth slide | Trained, **held back**: not good enough on pictures from elsewhere |
 
 Milestones and open work are in [issues](https://github.com/GeorgeEkramy/cancer-detection-platform/issues).

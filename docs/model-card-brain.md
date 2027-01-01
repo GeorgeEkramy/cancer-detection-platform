@@ -1,5 +1,8 @@
 # Model card: brain MRI
 
+> **Withdrawn on 1 January 2027: the app no longer offers this check.** On patients from other hospitals it mostly
+> could not answer. See [Tested on other hospitals](#tested-on-other-hospitals).
+
 > **Read the scores with suspicion.** They are far higher than the data can justify. The reasons are under
 > [Why the scores flatter it](#why-the-scores-flatter-it).
 
@@ -10,6 +13,32 @@ Given one T1-weighted brain MRI slice it returns an answer (`no_tumor`, `glioma`
 
 **For:** a second opinion for a clinician who is already reading the scan.
 **Not for:** ruling a tumour out, screening, or any other brain disease. It has no regulatory approval.
+
+## Tested on other hospitals
+
+Limits were fixed on [#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37) before any scan was
+downloaded. On the slice where each patient's tumour is largest, at most 5% of tumours may be called "no tumour" and at
+most 50% may get no answer ("not sure" or refused), **for each tumour type**, or the check comes out of the app. Each
+slice was read as the app reads an upload: the kind-of-picture model, then this one. T1 after contrast, axial.
+
+| One slice a patient | Glioma, Boston (ReMIND) | Pituitary, London (Figshare 27894084) |
+|---|---|---|
+| Patients | 44 | 68 |
+| No answer (limit 50%) | 34, **77%** (63 to 87) | 65, **96%** (88 to 98) |
+| Called "no tumour" (limit 5%) | 0, 0% (0 to 8) | 3, 4.4% (1.5 to 12) |
+| Tumour named | 10, 23% | none |
+| More slices through the same tumours with no answer | 177 of 202 | 311 of 325 |
+| Slices away from any tumour called a tumour | 7 of 132 | 1 of 204 |
+
+Ranges are 95% Wilson intervals. The meningioma set (Seoul) is not measured yet: its download is not complete. The
+decision does not wait for it, since one tumour type missing a limit is enough. [Every figure](results/brain-independent.json).
+
+The slices are ordinary T1 pictures after contrast, in the same orientation as the training pictures. Why the model
+cannot read them has not been established; the [reasons to doubt the scores below](#why-the-scores-flatter-it) are the
+likely ones.
+
+**To come back**, a new version has to meet the same limits on patients it never learnt from. These two sets have now
+been read, so that needs patients from somewhere else.
 
 ## Model
 

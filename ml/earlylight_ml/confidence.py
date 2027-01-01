@@ -41,6 +41,8 @@ from earlylight_ml.picture import answers, encode, softmax
 RESAMPLES = 2000
 FEW = 20  # fewer groups than this and resampling them says more about chance than about the model
 Z = 1.959964  # two-sided 95%
+# what a set may record about a case that its figures are also counted by
+GROUPS = ("birads", "age", "tissue", "role", "enhancement")
 
 
 def wilson(hits: int, of: int) -> list[float] | None:
@@ -100,7 +102,8 @@ def measure(labels: np.ndarray, chances: np.ndarray, classes: list[str], q: dict
 def as_the_app_reads(task: str, data: Path, dataset: str, model: Path, kinds: Path) -> dict:
     """The released files on the original pictures, through the app's own steps: what a user is told.
 
-    Counts by the true class, for everyone and, where the set records them, by BI-RADS grade, age and tissue.
+    Counts by the true class, for everyone and, where the set records them, by BI-RADS grade, age, tissue
+    and how a slice was chosen.
     """
     from earlylight_ml.predict import Kinds, Model, read
     from earlylight_ml.readers import READERS, open_set
@@ -113,9 +116,7 @@ def as_the_app_reads(task: str, data: Path, dataset: str, model: Path, kinds: Pa
                 picture = ImageOps.exif_transpose(image).convert("RGB")
             found = read(loaded, picture, None, gate, task)[0]
             said = found.get("reason") or found["answer"]
-            groups = [
-                f"{key}_{sample.extra[key]}" for key in ("birads", "age", "tissue") if key in sample.extra
-            ]
+            groups = [f"{key}_{sample.extra[key]}" for key in GROUPS if key in sample.extra]
             for group in ("all", *groups):
                 told.setdefault(group, {}).setdefault(sample.label, Counter())[said] += 1
     return told

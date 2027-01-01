@@ -40,10 +40,10 @@ nobody can say which one is urgent.
 | Area | Feature | Status |
 |---|---|---|
 | **Images** | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
-| | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Model ready](#brain-mri) |
+| | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Withdrawn](#brain-mri-withdrawn): on other hospitals' scans it mostly gave no answer |
 | | Skin spot photograph: benign, precancer or malignant, using the patient's answers too (itch, growth, bleeding) | [Model ready](#skin-spot-photograph) |
 | | Colon tissue tile (H&E): tumour or not | [Model ready](#colon-tissue-tile) |
-| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image, first by [a small model that names the kind](docs/model-card-kinds.md), then by the check itself | [Breast](docs/model-card-breast.md#wrong-pictures), [brain](docs/model-card-brain.md#wrong-pictures), [skin](docs/model-card-skin.md#wrong-pictures) and [colon](docs/model-card-colon.md#wrong-pictures) ready |
+| | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image, first by [a small model that names the kind](docs/model-card-kinds.md), then by the check itself | [Breast](docs/model-card-breast.md#wrong-pictures), [skin](docs/model-card-skin.md#wrong-pictures) and [colon](docs/model-card-colon.md#wrong-pictures) ready |
 | **Patient file** | Sizes pulled from radiology reports into one table; RECIST 1.1 response with new and non-target disease | [Ready](#the-app) |
 | | Lab slips and tumour markers in one unit per test, with trends | [Ready](#the-app) |
 | | Timeline of biopsies, surgery, treatment cycles and scans; one-page brief, one section for each tumour when a patient has more than one, saying when a fact is missing or reports disagree, each with a link to recruiting trials | [Ready](#the-app) |
@@ -55,8 +55,6 @@ nobody can say which one is urgent.
 | **Patients** | Warning signs to tick, when to see a doctor and when to call for help, printable, in ten languages | [Ready](#warning-signs) |
 
 ## The app
-
-<img src="docs/app-check.png" width="72%" alt="A brain MRI checked: the answer, how likely, and the tumour outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
 
 **Check a scan** takes PNG, JPEG or DICOM. The picture is taken out of a DICOM file in the browser, so nothing else
 in the file is sent, and the file's pixel spacing gives sizes in millimetres. Uncompressed, baseline JPEG and
@@ -102,7 +100,7 @@ Each model is measured on cases kept away from training and, where data allows, 
 
 ![AUC of each released check with its 95% interval](docs/figures/auc.svg)
 
-Brain MRI's near-perfect figure flatters it: that public data numbers no patients and shares look-alikes ([why](docs/model-card-brain.md#why-the-scores-flatter-it)).
+The brain MRI check is not in these figures: it was [withdrawn](#brain-mri-withdrawn).
 
 ![Share of cancers each check called harmless, with its 95% interval](docs/figures/missed.svg)
 
@@ -143,23 +141,22 @@ release, on centres in Poland. [Model card](docs/model-card-breast.md).
 In Poland it called a quarter of the benign lumps malignant. Its outlines are clearly worse at new hospitals. A benign
 answer is never a reason to skip follow-up, and a malignant one is not a diagnosis.
 
-### Brain MRI
+### Brain MRI (withdrawn)
 
-One T1 slice: no tumour, glioma, meningioma or pituitary tumour. [Model card](docs/model-card-brain.md).
+One T1 slice: no tumour, glioma, meningioma or pituitary tumour. **Taken out of the app on 1 January 2027**: on scans
+from hospitals it had never seen, it mostly could not answer. [Model card](docs/model-card-brain.md).
 
-| | Unseen pictures | Other collection, copies removed |
+| One slice a patient, limits fixed before any scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)) | Glioma, Boston | Pituitary, London |
 |---|---|---|
-| Cases (with a tumour) | 853 (682) | 938 (549) |
-| Right class | 98.7% | 97.1% |
-| Answered "not sure" | 5% | 18% |
-| Tumours called no tumour | 0.0% | 0.0% |
-| Outline overlap (Dice) | 0.840 | no outlines |
+| Patients | 44 | 68 |
+| No answer, "not sure" or refused (limit 50%) | **77%** | **96%** |
+| Tumours called "no tumour" (limit 5%) | 0% | 4.4% |
+| Tumour named | 23% | 0% |
 
-![ROC, calibration, confusion table and learning curve](docs/brain-results.png)
-
-**Do not believe these numbers as they stand.** The public data carries no patient numbers, and the one collection
-left for an outside test turned out to share many pictures with the training set. They show the method works, not
-how it would do at a new hospital. [Why](docs/model-card-brain.md#why-the-scores-flatter-it).
+The third set, meningiomas from Seoul, is still downloading and will be added ([figures](docs/results/brain-independent.json)).
+On the public collections it was built from it had scored 98.7% and 97.1%. Those carry no patient numbers, and the
+"outside" one shared pictures with the training set, so they could not show this
+([why](docs/model-card-brain.md#why-the-scores-flatter-it)).
 
 ### Skin spot photograph
 
@@ -256,7 +253,8 @@ that difference include zero (patients resampled 2,000 times,
 [figures](docs/results/compare-breast.json)), so these numbers do not show that either is better. One figure goes the
 other way: at 95% specificity, DINOv2 with LoRA finds 71% of cancers in unseen patients against our 62%. Settings were
 chosen on validation patients; each adapted model is a single run, ours is three averaged and also draws the outline.
-On the brain sets part of our lead may come from learning the look of the collections.
+On the brain sets part of our lead may come from learning the look of the collections, and on other hospitals' scans
+that model could mostly not answer ([withdrawn](#brain-mri-withdrawn)).
 
 ### Survival
 
@@ -302,7 +300,7 @@ data exists for only some. The app says which is which for every type.
 |---|---:|---|---|
 | Skin | 7 | Basal cell, squamous cell, melanoma | Melanoma |
 | Breast and female reproductive | 11 | Breast (ultrasound) | Breast, ovary, womb, cervix |
-| Brain, spinal cord and nerves | 10 | Glioma, meningioma, pituitary tumour (MRI) | Glioma, glioblastoma |
+| Brain, spinal cord and nerves | 10 | None ([brain MRI check withdrawn](#brain-mri-withdrawn)) | Glioma, glioblastoma |
 | Digestive | 14 | Colon (tissue tile); later: stomach, gullet | Colon, rectum, stomach, liver, pancreas and more |
 | Respiratory and chest | 6 | Later: lung | Lung, mesothelioma, thymoma |
 | Male reproductive and urinary | 10 | Later: kidney | Prostate, testis, bladder, kidney |
@@ -368,6 +366,9 @@ in Colab. The main ones:
 | [BrEaST-Lesions-USG](https://www.cancerimagingarchive.net/collection/breast-lesions-usg/) | 256 breast ultrasound images with BI-RADS grades, one a patient | Poland | CC BY 4.0 | Outside test |
 | [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training |
 | [PMRAM](https://data.mendeley.com/datasets/m7w55sw88b) | Brain MRI images, 938 used after removing copies | Bangladesh | CC BY 4.0 | Outside test |
+| [ReMIND](https://doi.org/10.7937/3RAG-D070) | Brain MRI before surgery, 44 glioma patients | USA (Boston) | CC BY 4.0 | Test on unseen patients (check withdrawn) |
+| [Zenodo 5945963](https://zenodo.org/records/5945963) | Brain MRI of meningiomas and normal brains | South Korea | CC BY 4.0 | Test on unseen patients (still downloading) |
+| [Figshare 27894084](https://doi.org/10.6084/m9.figshare.27894084) | Brain MRI of pituitary tumours, every second patient | UK (London) | CC BY 4.0 | Test on unseen patients (check withdrawn) |
 | [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
 | [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
 | [Kather 2016](https://zenodo.org/records/53169) | 4,121 of 5,000 colon tissue tiles from 10 slides | Germany | CC BY 4.0 | Training |
@@ -489,7 +490,7 @@ Work is tracked in [milestones](../../milestones), [issues](../../issues) and th
 | v1.1.0 | DICOM on the check page, whole-screen captures, a kind-of-picture guard, names blacked out in scans | Released |
 | v1.2.0 | 95% intervals and figures for every released check, reference standard, BibTeX, wiki | Released |
 | v1.3.0 | Blurred and dermoscope pictures turned away, lump shape, downloadable data catalogue, robustness tests | Released |
-| Ongoing | More cancer checks: cervix, thyroid, mammogram, lymph node, dermoscope, mouth slide. Held back until they hold elsewhere | In progress |
+| Ongoing | More cancer checks: brain MRI (withdrawn), cervix, thyroid, mammogram, lymph node, dermoscope, mouth slide. Held back until they hold elsewhere | In progress |
 | v1.3 | Clinical workflow: tumour-board pages, more report languages | In progress |
 | v2.0 | Clinical validation on consecutive cases from a partner hospital | Needs a partner |
 

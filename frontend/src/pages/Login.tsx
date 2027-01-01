@@ -22,7 +22,7 @@ const TITLES: Record<Mode, string> = {
 const link = "flex min-h-11 items-center text-sm font-medium text-brand underline";
 
 const OFFERS = [
-  { icon: ScanSearch, title: msg("Check a scan"), text: msg("A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.") },
+  { icon: ScanSearch, title: msg("Check a scan"), text: msg("A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.") },
   { icon: FolderOpen, title: msg("Patient file"), text: msg("Lab results and scan sizes from reports, side by side over time. They never leave your device.") },
   { icon: ShieldCheck, title: msg("Private"), text: msg("Pictures are read and forgotten. Only the answers you save are kept, under your own labels.") },
 ];

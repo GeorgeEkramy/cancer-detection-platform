@@ -11,7 +11,7 @@ Every clinical field the app takes or gives. The sources of truth are `backend/a
 
 | Field | Type | Rules |
 |---|---|---|
-| `check` | `breast`, `brain`, `skin`, `colon` or `cervix` | Only installed models answer. Breast, brain and skin are the released ones |
+| `check` | `breast`, `brain`, `skin`, `colon` or `cervix` | Only installed models answer. Breast, skin and colon are the released ones; brain is withdrawn |
 | picture | PNG or JPEG | At least 64 pixels on each side, at most 25 million pixels, 6 MB body. Turned upright from its EXIF data. The web page takes files up to 20 MB and sends one over 4 MB as JPEG with the same width and height |
 | `X-Answers` header (skin only) | JSON, at most 300 characters | All optional: `age` 0 to 120; `region` one of 14 body parts; `itch`, `grew`, `hurt`, `changed`, `bleed`, `elevation` true or false |
 

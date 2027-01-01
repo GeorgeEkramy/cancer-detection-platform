@@ -1,5 +1,6 @@
 import gzip
 import io
+import tarfile
 import zipfile
 from types import SimpleNamespace
 
@@ -97,7 +98,39 @@ def test_pituitary_scans_become_slices(served, tmp_path):
     names = sorted(p.name for p in (tmp_path / "slices" / "003").iterdir())
     assert "max-030.png" in names and any(n.startswith("clear-") for n in names)
     assert np.asarray(Image.open(tmp_path / "slices" / "003" / "max-030.png")).max() == 255
+    assert [p.name for p in tmp_path.iterdir()] == ["slices"]  # nothing unpacked is left behind
     convert.pituitary({"id": "x"}, tmp_path, [fetch.File("u.zip", "u.zip")])  # done patients are skipped
+
+
+def test_meningioma_volumes_are_read_from_one_stream(tmp_path, monkeypatch):
+    nib = pytest.importorskip("nibabel")
+
+    def volume(values):
+        return gzip.compress(nib.Nifti1Image(values.astype(np.float32), np.eye(4)).to_bytes())
+
+    head = np.zeros((30, 30, 60))
+    head[5:25, 5:25, 5:55] = 500
+    tumour = np.zeros_like(head)
+    tumour[10:22, 10:22, 20] = 1
+    packed = io.BytesIO()
+    with tarfile.open(fileobj=packed, mode="w:gz") as archive:
+        for name, body in (
+            ("data/normals/1/20200101/T1.nii.gz", b"not read"),
+            ("data/normals/1/20200101/truth.nii.gz", volume(np.zeros_like(head))),
+            ("data/normals/1/20200101/T1CE.nii.gz", volume(head)),
+            ("data/meningioma/2/20180505/T1CE.nii.gz", volume(head)),
+            ("data/meningioma/2/20180505/truth.nii.gz", volume(tumour)),
+            ("data/meningioma/3/20180505/T1CE.nii.gz", volume(head)),
+            ("data/meningioma/3/20180505/truth.nii.gz", volume(np.zeros_like(head))),  # empty: left out
+        ):
+            member = tarfile.TarInfo(name)
+            member.size = len(body)
+            archive.addfile(member, io.BytesIO(body))
+    monkeypatch.setattr(convert.remote, "ResumingStream", lambda url: io.BytesIO(packed.getvalue()))
+    convert.meningioma({"id": "x"}, tmp_path, [fetch.File("data.tar.gz", "u")])
+    assert sorted(p.name for p in (tmp_path / "slices").iterdir()) == ["meningioma-2", "normals-1"]
+    assert len(list((tmp_path / "slices" / "normals-1").glob("normal-*.png"))) == 5
+    assert (tmp_path / "slices" / "meningioma-2" / "max-020.png").exists()
 
 
 def test_each_dicom_series_becomes_its_patients_pictures(tmp_path, monkeypatch):

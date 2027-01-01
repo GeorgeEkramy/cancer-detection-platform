@@ -426,7 +426,7 @@
  "Where it falls short": "不足之处",
  "Let your own software, such as a picture archive, ask for the second opinion.": "让您的软件（如影像归档系统）请求第二意见。",
  "Check one picture": "检查一张图像",
- "The picture is the body of the request, PNG or JPEG. Use brain in place of breast for an MRI slice.": "图像即请求正文，PNG 或 JPEG。MRI 层面请用 brain 代替 breast。",
+ "The picture is the body of the request, PNG or JPEG. Use skin in place of breast for a skin spot photo.": "图像即请求正文，PNG 或 JPEG。皮肤斑点照片请用 skin 代替 breast。",
  "A saved case as a FHIR report": "将已保存病例导出为 FHIR 报告",
  "A preliminary DiagnosticReport in words, ready for a hospital record system. Needs a signed-in session, not a key.": "一份文字形式的初步 DiagnosticReport，可写入医院病历系统。需要已登录的会话，而不是密钥。",
  "A picture sent to the API is read in memory and is neither stored nor written to logs. For pictures that must not leave your building, run the server yourself.": "发送到 API 的图像只在内存中读取，不会保存，也不写入日志。若图像不得离开您的单位，请自行运行服务器。",
@@ -744,7 +744,7 @@
  "Find recruiting trials on ClinicalTrials.gov": "在 ClinicalTrials.gov 查找正在招募的临床试验",
  "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "仅带上肿瘤类型和最多一个标志物打开其搜索页面。这些文件中的其他内容不会发送。",
  "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "组织：一张约 0.07 毫米宽的染色（H&E）图块（20 倍放大下 150 像素）。",
- "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "为乳腺超声、脑部 MRI、皮肤斑点照片和结肠组织提供第二意见，并在没有把握时如实说明。",
+ "A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.": "为乳腺超声、皮肤斑点照片和结肠组织提供第二意见，并在没有把握时如实说明。",
  "Tumour tiles called tumour-free": "含肿瘤却被判为无肿瘤的图块",
  "Second tile set": "第二组图块",
  "Unseen slides": "未见过的切片",
@@ -788,5 +788,8 @@
  "Probability of carcinoma: {chance}": "癌的概率：{chance}",
  "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "“未见癌”不等于健康：异型增生等预警征象在这里也归为未见癌。",
  "Carcinoma": "癌",
- "No carcinoma seen": "未见癌"
+ "No carcinoma seen": "未见癌",
+ "Withdrawn: {check}": "已撤下：{check}",
+ "Withdrawn on 1 January 2027. On scans from hospitals it had never seen, it gave no answer for 34 of 44 gliomas and 65 of 68 pituitary tumours. It returns only when a version passes on patients it never learnt from.": "已于 2027 年 1 月 1 日撤下。在它从未见过的医院的扫描上，44 例胶质瘤中有 34 例、68 例垂体瘤中有 65 例没有给出答案。只有当新版本在从未用于训练的患者上通过测试后，它才会回来。",
+ "Check withdrawn": "该检查已撤下"
 }

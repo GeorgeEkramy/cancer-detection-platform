@@ -8,6 +8,10 @@ say where each check fails.
 of camera (skin), a second tile set from the same research group (colon). The breast check has since met a second one,
 in [Poland](Results.md#a-second-country-for-the-breast-check).
 
+**Brain MRI is [withdrawn](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/model-card-brain.md#tested-on-other-hospitals)** (1 January 2027): on scans from
+other hospitals it gave no answer for most tumours. Its rows below come from the public collections and are kept for
+the record; the figures no longer show it.
+
 **On this page:** [How well it ranks (AUC)](Results.md#how-well-it-ranks-auc) · [The error that matters: cancer called harmless](Results.md#the-error-that-matters-cancer-called-harmless) · [How often it says "not sure"](Results.md#how-often-it-says-not-sure) · [Right when it does answer](Results.md#right-when-it-does-answer) · [Are the probabilities honest](Results.md#are-the-probabilities-honest) · [Read with care](Results.md#read-with-care) · [Damaged pictures](Results.md#damaged-pictures) · [Against larger models](Results.md#against-larger-models) · [A second country](Results.md#a-second-country-for-the-breast-check)
 
 ## How well it ranks (AUC)
@@ -17,7 +21,7 @@ in [Poland](Results.md#a-second-country-for-the-breast-check).
 | Check | Unseen patients | Elsewhere |
 |---|---|---|
 | Breast ultrasound | 0.926 (0.889–0.957) | 0.909 (0.839–0.957) |
-| Brain MRI | 1.000 (1.000–1.000) | 0.996 (0.991–1.000) |
+| Brain MRI (withdrawn) | 1.000 (1.000–1.000) | 0.996 (0.991–1.000) |
 | Skin photograph | 0.980 (0.963–0.992) | 0.748 (0.718–0.778) |
 | Colon tissue | 0.998 (0.995–1.000) | 0.983 (0.974–0.990) |
 
@@ -30,7 +34,7 @@ in [Poland](Results.md#a-second-country-for-the-breast-check).
 | Check | Unseen patients | Elsewhere |
 |---|---|---|
 | Breast ultrasound | 4.3% (1.8–9.6) | 6.7% (3.1–13.8) |
-| Brain MRI | 0.0% (0.0–0.6) | 0.0% (0.0–0.7) |
+| Brain MRI (withdrawn) | 0.0% (0.0–0.6) | 0.0% (0.0–0.7) |
 | Skin photograph | 2.7% (1.3–5.5) | 26.9% (22.1–32.2) |
 | Colon tissue | 0.0% (0.0–2.7) | 1.7% (0.8–3.5) |
 
@@ -39,7 +43,7 @@ in [Poland](Results.md#a-second-country-for-the-breast-check).
 | Check | Unseen patients | Elsewhere |
 |---|---|---|
 | Breast ultrasound | 25.6% (21.3–30.3) | 29.9% (24.7–35.7) |
-| Brain MRI | 5.0% (3.8–6.7) | 18.1% (15.8–20.7) |
+| Brain MRI (withdrawn) | 5.0% (3.8–6.7) | 18.1% (15.8–20.7) |
 | Skin photograph | 41.3% (36.1–46.7) | 48.1% (45.8–50.4) |
 | Colon tissue | 18.4% (16.0–21.1) | 16.9% (15.3–18.5) |
 
@@ -48,7 +52,7 @@ in [Poland](Results.md#a-second-country-for-the-breast-check).
 | Check | Unseen patients | Elsewhere |
 |---|---|---|
 | Breast ultrasound | 90.3% (86.2–93.3) | 90.3% (85.1–93.8) |
-| Brain MRI | 99.9% (99.3–100.0) | 99.5% (98.7–99.8) |
+| Brain MRI (withdrawn) | 99.9% (99.3–100.0) | 99.5% (98.7–99.8) |
 | Skin photograph | 91.7% (86.9–94.8) | 86.4% (84.0–88.4) |
 | Colon tissue | 92.9% (90.7–94.5) | 97.4% (96.6–98.1) |
 
@@ -62,7 +66,7 @@ camera.
 
 ## Read with care
 
-- **Brain:** near-perfect because the public data is easy to tell apart and numbers no patients
+- **Brain (withdrawn):** near-perfect because the public data is easy to tell apart and numbers no patients
   ([why](https://github.com/GeorgeEkramy/cancer-detection-platform/blob/main/docs/model-card-brain.md#why-the-scores-flatter-it)).
 - **Skin:** for close-up phone photographs only. On another camera it is barely ahead of
   [colour alone](Shortcut-learning.md).

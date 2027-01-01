@@ -426,7 +426,7 @@
  "Where it falls short": "أين يقصّر",
  "Let your own software, such as a picture archive, ask for the second opinion.": "اسمح لبرنامجك، مثل أرشيف الصور، بطلب الرأي الثاني.",
  "Check one picture": "فحص صورة واحدة",
- "The picture is the body of the request, PNG or JPEG. Use brain in place of breast for an MRI slice.": "الصورة هي جسم الطلب، بصيغة PNG أو JPEG. استخدم brain بدل breast لشريحة الرنين.",
+ "The picture is the body of the request, PNG or JPEG. Use skin in place of breast for a skin spot photo.": "الصورة هي جسم الطلب، بصيغة PNG أو JPEG. استخدم skin بدل breast لصورة بقعة جلدية.",
  "A saved case as a FHIR report": "حالة محفوظة كتقرير FHIR",
  "A preliminary DiagnosticReport in words, ready for a hospital record system. Needs a signed-in session, not a key.": "تقرير DiagnosticReport أولي بالكلمات، جاهز لنظام سجلات المستشفى. يتطلب جلسة تسجيل دخول، لا مفتاحًا.",
  "A picture sent to the API is read in memory and is neither stored nor written to logs. For pictures that must not leave your building, run the server yourself.": "الصورة المرسلة إلى الواجهة البرمجية تُقرأ في الذاكرة ولا تُخزن ولا تُكتب في السجلات. للصور التي يجب ألا تغادر مبناك، شغّل الخادم بنفسك.",
@@ -744,7 +744,7 @@
  "Find recruiting trials on ClinicalTrials.gov": "ابحث عن تجارب سريرية مفتوحة للتسجيل في ClinicalTrials.gov",
  "Opens their search with the kind of tumour and at most one marker. Nothing else from these papers is sent.": "يفتح صفحة البحث لديهم بنوع الورم ومؤشر واحد على الأكثر. لا يُرسل أي شيء آخر من هذه الأوراق.",
  "Tissue: one stained (H&E) tile about 0.07 mm across (150 pixels at 20× magnification).": "النسيج: قطعة واحدة مصبوغة (H&E) بعرض نحو 0.07 مم (150 بكسل بتكبير 20×).",
- "A second opinion on breast ultrasound, brain MRI, skin spot photos and colon tissue, saying when it is unsure.": "رأي ثانٍ في تصوير الثدي بالموجات فوق الصوتية ورنين المخ وصور بقع الجلد ونسيج القولون، ويقول متى لا يكون متأكدًا.",
+ "A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.": "رأي ثانٍ في تصوير الثدي بالموجات فوق الصوتية وصور بقع الجلد ونسيج القولون، ويقول متى لا يكون متأكدًا.",
  "Tumour tiles called tumour-free": "قطع بها ورم صُنّفت خالية من الورم",
  "Second tile set": "مجموعة القطع الثانية",
  "Unseen slides": "شرائح لم يرها",
@@ -788,5 +788,8 @@
  "Probability of carcinoma: {chance}": "احتمال السرطانة: {chance}",
  "No carcinoma does not mean healthy: a warning sign such as dysplasia counts as no carcinoma here.": "عدم وجود سرطانة لا يعني أن النسيج سليم: علامة إنذار مثل خلل التنسج تُحسب هنا ضمن «لا سرطانة».",
  "Carcinoma": "سرطانة",
- "No carcinoma seen": "لا تظهر سرطانة"
+ "No carcinoma seen": "لا تظهر سرطانة",
+ "Withdrawn: {check}": "سُحب: {check}",
+ "Withdrawn on 1 January 2027. On scans from hospitals it had never seen, it gave no answer for 34 of 44 gliomas and 65 of 68 pituitary tumours. It returns only when a version passes on patients it never learnt from.": "سُحب في 1 يناير 2027. في صور من مستشفيات لم يرها من قبل، لم يقدّم إجابة في 34 من 44 ورمًا دبقيًا و65 من 68 ورمًا في الغدة النخامية. ولن يعود إلا حين تنجح نسخة منه على مرضى لم يتعلّم منهم قط.",
+ "Check withdrawn": "الفحص مسحوب"
 }
