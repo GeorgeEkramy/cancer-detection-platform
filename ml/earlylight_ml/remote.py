@@ -65,7 +65,9 @@ def span(url: str, start: int, end: int, tries: int = 12) -> tuple[bytes, int]:
             if len(body) == min(end, size - 1) - start + 1:
                 return body, size
         except urllib.error.HTTPError as error:
-            if (error.code < 500 and error.code not in (408, 429)) or attempt == tries:
+            # 403 as well: a signed address that ran out, or a host asking to slow down for a moment
+            retry = error.code >= 500 or error.code in (403, 408, 429)
+            if not retry or attempt == tries:
                 raise
         except BROKEN:
             if attempt == tries:

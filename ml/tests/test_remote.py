@@ -1,4 +1,5 @@
 import io
+import urllib.error
 import zipfile
 
 import pytest
@@ -70,6 +71,38 @@ def test_a_stream_is_taken_up_where_the_connection_broke(monkeypatch):
     monkeypatch.setattr(remote.time, "sleep", lambda _: None)
     assert io.BufferedReader(remote.ResumingStream("u"), 16).read() == body
     assert asked[0] == 0 and asked == sorted(asked) and len(asked) > 2
+
+
+def test_a_part_refused_with_403_is_asked_for_again(monkeypatch):
+    body, refused = b"0123456789", [True]
+
+    class Response(io.BytesIO):
+        status = 206
+        headers = {"Content-Range": f"bytes 2-5/{len(body)}"}
+
+    def opened(url, headers, timeout=300):
+        if refused[0]:
+            refused[0] = False
+            raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+        return Response(body[2:6])
+
+    monkeypatch.setattr(remote, "_open", opened)
+    monkeypatch.setattr(remote.time, "sleep", lambda _: None)
+    assert remote.span("u", 2, 5) == (body[2:6], len(body))
+
+
+def test_a_missing_part_is_not_asked_for_again(monkeypatch):
+    asked = []
+
+    def opened(url, headers, timeout=300):
+        asked.append(1)
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+    monkeypatch.setattr(remote, "_open", opened)
+    monkeypatch.setattr(remote.time, "sleep", lambda _: None)
+    with pytest.raises(urllib.error.HTTPError):
+        remote.span("u", 0, 10)
+    assert len(asked) == 1
 
 
 def test_a_connection_that_crawls_is_given_up(monkeypatch):
