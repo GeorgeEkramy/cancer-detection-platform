@@ -204,9 +204,10 @@ check like that is not offered. [Model card](docs/model-card-thyroid.md).
 
 ### Mammogram: trained, not released
 
-Trained again on 3,377 mammograms from two hospitals, it ranks cancers well elsewhere (AUC 0.97 on an Iraqi
-collection, 0.73 on a Cypriot one) but misses the limits fixed before training: it calls 43% of the Cypriot cancers
-benign and says "not sure" to 71% of its CMMD test pictures. [Model card](docs/model-card-mammogram.md).
+Trained on 3,377 mammograms from two collections at 512 pixels, it ranks cancers well on one outside collection (AUC
+0.96, Iraq) and poorly on another (0.72, Cyprus), and misses the limits fixed before training: it calls 51% of the
+Cypriot cancers benign and says "not sure" to 58% of its CMMD test pictures.
+[Model card](docs/model-card-mammogram.md).
 
 ### Cervical smear: trained, not released
 
