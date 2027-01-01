@@ -60,8 +60,11 @@ export default function Check() {
     if (!KINDS.includes(file.type)) return setProblem(new AppError(msg("Send a PNG or JPEG picture.")));
     if (file.size > MOST_BYTES) return setProblem(new AppError(msg("The file is too large. Choose a smaller one."), {}, 413));
     setPicture({ file, url: URL.createObjectURL(file), credit, scan });
-    setReading("");
-    if (picture) setPatient({}); // a second picture may be of another patient
+    // A second picture may be of another patient. Before the first, what has been filled in is about this one.
+    if (picture) {
+      setReading("");
+      setPatient({});
+    }
     check.reset();
   }
 
