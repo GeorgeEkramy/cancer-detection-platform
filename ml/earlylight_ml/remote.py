@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 BROKEN = (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError)
 AGENT = {"User-Agent": "earlylight-fetch"}
 PIECE = 8 << 20  # bytes asked for at once
-TOGETHER = 4  # pieces of one large member asked for at a time: hosts slow each connection, not the sum
+TOGETHER = 16  # pieces of one large member asked for at a time: hosts slow each connection, not the sum
 # A connection slower than this for this long is dropped and taken up again: a new one is usually quick. The
 # figures allow several connections to share a slow link.
 SLOWEST, PATIENCE = 20_000, 60  # bytes a second, seconds
