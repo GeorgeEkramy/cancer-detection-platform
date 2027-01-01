@@ -8,6 +8,8 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- A short video of the app in the README, recorded by `deploy/record_demo.py` so that it can be recorded again
+  whenever the app changes ([#236](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/236)).
 - A second dermoscope check, trained on 11,074 pictures, is **held back**: at Imperial College London it called 1.0% of
   cancers benign, but it answered "not sure" to 73% of Dr. Navarrete's harmless keratoses, over the 50% limit
   ([#168](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/168),

@@ -64,6 +64,14 @@ New code keeps to the same shape: the services do not import FastAPI or SQLAlche
 `backend/app/api/deps.py`, and anything a deployment may want to change is a setting in
 `backend/app/core/config.py`, not a constant buried in a function.
 
+Before a release that changes what the app shows, record the README's video again and commit both files
+(the server needs the released models and `EARLYLIGHT_SIGNUP=true`):
+
+```bash
+pip install playwright==1.65.3 imageio-ffmpeg && python -m playwright install chromium
+python deploy/record_demo.py http://127.0.0.1:8000
+```
+
 ## How a change gets in
 
 1. Open an issue, or pick one. Say what the problem is and how we will know it is solved.

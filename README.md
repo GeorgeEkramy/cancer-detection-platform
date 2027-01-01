@@ -56,7 +56,14 @@ nobody can say which one is urgent.
 
 ## The app
 
-<img src="docs/app-check.png" width="72%" alt="A breast ultrasound checked: malignant, how likely, and the lump outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
+![A walkthrough of the app: a doctor signs in, gives a reading, and a breast ultrasound is checked with the lump outlined; the case goes on a worklist; a skin photo given to the breast check is turned away; survival figures, the tested figures of every check, and the app in Arabic](docs/demo.webp)
+
+[The same in full quality (MP4, about a minute and a half)](docs/demo.mp4). Example pictures: BUSI and PAD-UFES-20, CC BY 4.0.
+Recorded from the app by [`deploy/record_demo.py`](deploy/record_demo.py).
+
+It fits a phone too:
+
+<img src="docs/app-phone.png" width="22%" alt="A breast ultrasound checked on a phone">
 
 **Check a scan** takes PNG, JPEG or DICOM. The picture is taken out of a DICOM file in the browser, so nothing else
 in the file is sent, and the file's pixel spacing gives sizes in millimetres. Uncompressed, baseline JPEG and
