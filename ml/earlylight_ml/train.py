@@ -36,8 +36,41 @@ FORGET = 0.3  # share of training cases whose answers are hidden, so that a phot
 STAINS = ((0.65, 0.70, 0.29), (0.07, 0.99, 0.11), (0.27, 0.57, 0.78))
 
 
+LOG_FILE: Path | None = None  # set by --log: every line shown is also written here
+
+
 def log(message: str) -> None:
-    print(f"{dt.datetime.now():%H:%M:%S} {message}", flush=True)
+    line = f"{dt.datetime.now():%H:%M:%S} {message}"
+    print(line, flush=True)
+    if LOG_FILE is not None:
+        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with LOG_FILE.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+
+
+def choose_device(choice: str = "auto") -> str:
+    """The graphics card when there is one; 'cuda' refuses to train without one; CPU only when named."""
+    if choice == "cpu":
+        return "cpu"
+    if torch.cuda.is_available():
+        return "cuda"
+    if choice == "cuda":
+        raise SystemExit("no usable NVIDIA graphics card was found: training runs on the GPU only")
+    return "cpu"
+
+
+def device_name(device: str) -> str:
+    if device == "cuda":
+        card = torch.cuda.get_device_properties(0)
+        return f"cuda ({card.name}, {card.total_memory / 2**30:.1f} GB)"
+    return "cpu"
+
+
+def clock(seconds: float) -> str:
+    """Seconds as m:ss, or h:mm:ss from an hour on."""
+    seconds = round(max(0.0, seconds))
+    hours, rest = divmod(seconds, 3600)
+    return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
 
 
 def card_temperature() -> int | None:
@@ -204,12 +237,18 @@ def predict(model, images, masks, index: np.ndarray, device: str, asked=None, si
 
 
 def fit(
-    task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True, seed: int = 0
+    task: str,
+    work: Path,
+    out: Path,
+    epochs: int | None = None,
+    pretrained: bool = True,
+    seed: int = 0,
+    device: str = "auto",
 ) -> Path:
     config, rows, images, masks, labels = load(task, work)
     hp = config["train"]
     epochs = epochs or hp["epochs"]
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = choose_device(device)
     torch.manual_seed(seed)
     if device == "cuda":
         # Past the card's own memory Windows spills into ordinary memory and training crawls (16 times slower
@@ -263,10 +302,16 @@ def fit(
         start, best, waited, history = saved["epoch"] + 1, saved["best"], saved["waited"], saved["history"]
         log(f"carrying on after epoch {start}")
 
-    log(f"training on {device}: {len(train)} images, {len(val)} to validate, {steps} steps an epoch")
+    log(
+        f"training on {device_name(device)}: {len(train)} images, {len(val)} to validate, "
+        f"{steps} steps an epoch, {epochs} epochs"
+    )
+    every = max(1, steps // 10)  # ten reports an epoch: often enough to watch, rare enough to read
+    run_started = time.monotonic()
     for epoch in range(start, epochs):
         if waited >= hp["patience"]:
             break
+        epoch_started = time.monotonic()
         model.train()
         if hp.get("freeze_norm"):  # a few large pictures a step say too little to re-estimate these from
             model.encoder.apply(lambda m: m.eval() if isinstance(m, torch.nn.BatchNorm2d) else None)
@@ -301,6 +346,13 @@ def fit(
             total += float(loss.detach())
             if step % 20 == 0:
                 cool_down()
+            if (step + 1) % every == 0 or step + 1 == steps:
+                each = (time.monotonic() - epoch_started) / (step + 1)
+                log(
+                    f"epoch {epoch + 1}/{epochs} step {step + 1}/{steps} ({100 * (step + 1) // steps}%) "
+                    f"loss {total / (step + 1):.3f}, {each:.2f} s/step, "
+                    f"{clock(each * (steps - step - 1))} left in this epoch"
+                )
         # no gradients to keep, so twice the training batch fits; more runs out of memory on large pictures
         scores, overlap = predict(model, images, masks, val, device, asked, size=2 * hp["batch"])
         chances = metrics.softmax(scores)
@@ -316,9 +368,12 @@ def fit(
                 "val_dice": drawn,
             }
         )
+        spent = time.monotonic() - epoch_started
+        left = (time.monotonic() - run_started) / (epoch + 1 - start) * (epochs - 1 - epoch)
         log(
             f"epoch {epoch + 1}/{epochs} loss {total / steps:.3f} val AUC {auc:.3f}"
             + ("" if drawn is None else f" dice {drawn:.3f}")
+            + f" ({clock(spent)} this epoch, {clock(left)} left in the run)"
         )
         if score > best:
             best, waited = score, 0
@@ -470,11 +525,15 @@ def evaluate(task: str, work: Path, out: Path) -> dict:
     return result
 
 
-def run(task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True) -> dict:
+def run(
+    task: str, work: Path, out: Path, epochs: int | None = None, pretrained: bool = True, device: str = "auto"
+) -> dict:
     config = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))[task]
     out = out / task
     count = config["train"].get("members", 1)
-    weights = [fit(task, work, out / f"member{k}", epochs, pretrained, seed=k) for k in range(count)]
+    weights = [
+        fit(task, work, out / f"member{k}", epochs, pretrained, seed=k, device=device) for k in range(count)
+    ]
     shutil.copy(out / "member0" / "history.json", out / "history.json")
     asked = len(encode(config["answers"], {})) if "answers" in config else 0
     model = export(weights, out, config["size"], 3 if config["colour"] else 1, len(config["classes"]), asked)
@@ -509,9 +568,18 @@ def main() -> None:
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--epochs", type=int)
+    parser.add_argument(
+        "--device",
+        choices=("auto", "cuda", "cpu"),
+        default="auto",
+        help="auto: the graphics card when there is one; cuda: refuse to train without one; cpu: tests only",
+    )
+    parser.add_argument("--log", type=Path, help="also write every line shown to this file")
     args = parser.parse_args()
+    global LOG_FILE
+    LOG_FILE = args.log
     keep_awake()
-    meta = run(args.task, args.work, args.out, args.epochs)
+    meta = run(args.task, args.work, args.out, args.epochs, device=args.device)
     for name, entry in meta["results"].items():
         log(f"{name}: " + ", ".join(f"{k} {v:.3f}" for k, v in entry.items() if isinstance(v, float)))
 

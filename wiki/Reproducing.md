@@ -21,7 +21,11 @@ python -m earlylight_ml.prepare breast --data data/raw --out data/work
 python -m earlylight_ml.shortcut breast --work data/work
 
 # either train it again (about an hour on a 2 GB NVIDIA card)...
-python -m earlylight_ml.train breast --work data/work --out runs
+# on Windows, this opens the run in its own console window, on the GPU only, with a line every tenth of an epoch
+# (running loss, seconds a step, time left); the same lines are saved to runs/train-breast.log
+python deploy/train_window.py breast --work data/work --out runs
+# or the same training directly, with --device cuda to refuse the CPU and --log FILE to save the lines shown
+python -m earlylight_ml.train breast --work data/work --out runs --device cuda
 python -m earlylight_ml.gate breast --work data/work --out runs --data data/raw --wrong brisc kather-2016 lbc-cervix
 python -m earlylight_ml.gate breast --work data/work --out runs --blur     # the limit for blurred pictures
 
