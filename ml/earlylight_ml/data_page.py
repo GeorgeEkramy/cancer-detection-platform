@@ -17,6 +17,7 @@ PAGES = {
     "figshare": "https://doi.org/10.6084/m9.figshare.{ref}",
     "huggingface": "https://huggingface.co/datasets/{ref}",
     "gdc": "https://portal.gdc.cancer.gov/",
+    "openneuro": "https://openneuro.org/datasets/{ref}",
 }
 ROLES = {"train": "Training", "outside test": "Outside test", "choosing": "Choosing a threshold"}
 # uses that no list of the picture checks records
