@@ -16,7 +16,9 @@ def test_every_figure_is_drawn_from_the_results(tmp_path):
     }
     results = tmp_path / "results"
     results.mkdir()
-    (results / "breast.json").write_text(json.dumps({"splits": {"test": side, "outside": side}}), "utf-8")
+    measured = json.dumps({"splits": {"test": side, "outside": side}})
+    for task in ("breast", "brain"):  # the brain check is withdrawn: its results are not drawn as released
+        (results / f"{task}.json").write_text(measured, "utf-8")
     table = {"breast": {"test": [0.9, 0.5], "outside": [0.85, 0.6]}, "cervix": {"outside": [0.6, None]}}
     (results / "colour-alone.json").write_text(json.dumps(table), "utf-8")
     cell = {"harmful_called_harmless": [0.05, 0.02, 0.1], "refused": [0.2, 0.1, 0.3]}
@@ -32,4 +34,5 @@ def test_every_figure_is_drawn_from_the_results(tmp_path):
         "robustness.svg",
         "roc.svg",
     ]
-    assert (tmp_path / "out" / "auc.svg").read_text("utf-8").count("Breast ultrasound") == 1
+    auc = (tmp_path / "out" / "auc.svg").read_text("utf-8")
+    assert auc.count("Breast ultrasound") == 1 and "Brain" not in auc

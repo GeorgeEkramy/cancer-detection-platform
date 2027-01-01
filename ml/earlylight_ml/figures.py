@@ -17,7 +17,7 @@ from earlylight_ml.report import GRID, INK, MUTED, SETS
 
 NAMES = {
     "breast": "Breast ultrasound",
-    "brain": "Brain MRI",
+    "brain": "Brain MRI (withdrawn)",
     "skin": "Skin photograph",
     "colon": "Colon tissue",
     "lymph": "Lymph node tissue (held back)",
@@ -177,7 +177,7 @@ def draw_all(results: Path, out: Path) -> list[str]:
     found = {
         t: json.loads((results / f"{t}.json").read_text(encoding="utf-8"))
         for t in NAMES
-        if (results / f"{t}.json").exists() and "held back" not in NAMES[t]  # released only
+        if (results / f"{t}.json").exists() and "(" not in NAMES[t]  # released only
     }
     forest(plt, found, "auc", "AUC, 95% interval", (0.7, 1.05), out / "auc.svg")
     forest(
