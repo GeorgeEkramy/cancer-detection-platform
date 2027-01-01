@@ -32,6 +32,8 @@ from earlylight_ml.picture import answers, encode
 HERE = Path(__file__).parent
 TOO_HOT, COOL_ENOUGH = 85, 75  # degrees Celsius
 FORGET = 0.3  # share of training cases whose answers are hidden, so that a photograph alone still works
+# What each stain takes of red, green and blue light: haematoxylin, eosin, DAB (Ruifrok and Johnston 2001).
+STAINS = ((0.65, 0.70, 0.29), (0.07, 0.99, 0.11), (0.27, 0.57, 0.78))
 
 
 def log(message: str) -> None:
@@ -98,7 +100,8 @@ def augment(
     `extra` adds what differs between the machines and laboratories the model has not seen (tasks.json
     "augment"): stretch, width against height; speckle, ultrasound's grain; gain, brighter or darker with
     depth; shadow, the dark strip behind a dense lesion; tint, each colour channel on its own, as stains
-    differ; soften, a smaller picture or softer lens.
+    differ; stain, more or less of each tissue stain, as laboratories differ; soften, a smaller picture or
+    softer lens.
     """
     extra = extra or {}
     n, device = images.shape[0], images.device
@@ -128,6 +131,8 @@ def scanner_changes(images: torch.Tensor, extra: dict) -> torch.Tensor:
         scale = 1 / (1 + extra["soften"] * some(1).item())
         small = F.interpolate(images, scale_factor=scale, mode="bilinear", antialias=True)
         images = F.interpolate(small, size=(height, width), mode="bilinear")
+    if "stain" in extra:
+        images = restained(images, extra["stain"])
     if "tint" in extra:
         images = images * (1 + (some(n, channels, 1, 1) - 0.5) * extra["tint"])
     if "gain" in extra:
@@ -144,6 +149,19 @@ def scanner_changes(images: torch.Tensor, extra: dict) -> torch.Tensor:
         grain = torch.randn((n, 1, height, width), device=device)
         images = images * (1 + extra["speckle"] * some(n, 1, 1, 1) * grain)
     return images
+
+
+def restained(images: torch.Tensor, spread: float) -> torch.Tensor:
+    """The same tissue as another laboratory might stain it (Tellez et al. 2019, arXiv:1902.06543): the
+    picture is taken apart into its stains, each stain's amount is scaled by up to 1 +/- `spread` and moved
+    by up to a third of that, and the stains are put back together."""
+    n, device = images.shape[0], images.device
+    mix = torch.tensor(STAINS, device=device)
+    absorbed = -torch.log(images.clamp(1 / 255, 1))  # optical density, which adds up stain by stain
+    amounts = torch.einsum("nchw,cs->nshw", absorbed, torch.linalg.inv(mix))
+    draw = lambda: (torch.rand(n, 3, 1, 1, device=device) - 0.5) * 2  # noqa: E731 - from -1 to 1
+    amounts = amounts * (1 + spread * draw()) + spread / 3 * draw()
+    return torch.exp(-torch.einsum("nshw,sc->nchw", amounts, mix)).clamp(0, 1)
 
 
 def losses(scores, outline, labels, masks, outlined, weight) -> tuple[torch.Tensor, torch.Tensor]:

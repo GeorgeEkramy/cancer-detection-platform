@@ -8,7 +8,7 @@ pytest.importorskip("torchvision")
 
 from earlylight_ml import train  # noqa: E402
 from earlylight_ml.model import Net  # noqa: E402
-from earlylight_ml.train import augment, fit, load, losses  # noqa: E402
+from earlylight_ml.train import augment, fit, load, losses, restained  # noqa: E402
 
 
 def test_one_pass_gives_a_class_an_outline_and_a_heat_map():
@@ -35,6 +35,15 @@ def test_scanner_changes_leave_shapes_where_they_are_and_values_in_range():
     assert images.shape == picture.shape and images.min() >= 0 and images.max() <= 1
     assert set(masks.unique().tolist()) <= {0.0, 1.0}
     assert not torch.equal(images, picture)
+
+
+def test_restaining_keeps_the_picture_when_nothing_is_asked_and_the_shapes_otherwise():
+    torch.manual_seed(0)
+    picture = torch.rand(4, 3, 16, 16).clamp(1 / 255, 1)
+    assert torch.allclose(restained(picture, 0), picture, atol=1e-5)  # taken apart and put back
+    other = restained(picture, 0.3)
+    assert other.shape == picture.shape and other.min() >= 0 and other.max() <= 1
+    assert (other - picture).abs().mean() > 0.01
 
 
 def test_without_extra_changes_a_seed_gives_the_same_result_as_before():
