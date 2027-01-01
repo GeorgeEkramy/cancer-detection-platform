@@ -56,6 +56,8 @@ nobody can say which one is urgent.
 
 ## The app
 
+<img src="docs/app-check.png" width="72%" alt="A breast ultrasound checked: malignant, how likely, and the lump outlined and measured"> <img src="docs/app-phone.png" width="22%" alt="The same check on a phone">
+
 **Check a scan** takes PNG, JPEG or DICOM. The picture is taken out of a DICOM file in the browser, so nothing else
 in the file is sent, and the file's pixel spacing gives sizes in millimetres. Uncompressed, baseline JPEG and
 lossless JPEG files open, the last being how many hospital archives store them. An ultrasound uploaded as a capture of the
