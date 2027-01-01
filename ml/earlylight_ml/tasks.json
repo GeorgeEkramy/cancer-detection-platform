@@ -79,7 +79,7 @@
    "test": ["camelyon17:0-10", "camelyon17:3-75", "camelyon17:4-99"]
   },
   "train": {"epochs": 12, "batch": 64, "lr": 2e-4, "patience": 4, "members": 3, "turn": 360,
-   "augment": {"stain": 0.3, "tint": 0.4}}
+   "augment": {"tint": 0.4}}
  },
  "cervix": {
   "datasets": ["lbc-cervix"],
