@@ -39,6 +39,19 @@ def test_members_of_a_zip_on_a_server_are_read_one_at_a_time(served, monkeypatch
         archive.read("a")
 
 
+def test_a_zip_kept_unpacked_inside_another_is_read_in_parts(served):
+    inner = zipped(scan=b"pixels" * 300)
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w") as archive:
+        archive.writestr("inner.zip", inner, zipfile.ZIP_STORED)
+        archive.writestr("packed.zip", inner, zipfile.ZIP_DEFLATED)
+    served["u"] = packed.getvalue()
+    outer = remote.RangeZip("u")
+    assert outer.inside("inner.zip").read("scan") == b"pixels" * 300
+    with pytest.raises(ValueError, match="cannot be read in parts"):
+        outer.inside("packed.zip")
+
+
 def test_a_stream_is_taken_up_where_the_connection_broke(monkeypatch):
     body, asked = b"0123456789" * 10, []
 
