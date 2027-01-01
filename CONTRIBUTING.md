@@ -45,6 +45,12 @@ Tests that need the training libraries (`torch`, `lifelines`, `pandas`) skip the
 installed, and CI does not install them. If you change training code, install `".[train,dev]"` and run `pytest`
 yourself, and say so in the pull request.
 
+Train on the graphics card. On Windows,
+`python deploy/train_window.py TASK --work DIR --out DIR` opens the run in its own console window and shows
+progress during every epoch (step, percent, running loss, seconds a step, time left), also saved to
+`<out>/train-<task>.log`. It always asks for the GPU (`--device cuda`), which stops with a plain sentence instead of
+training on the CPU when no usable card is found; `--device cpu` is for tests only.
+
 CI also builds the containers and runs `deploy/smoke_test.py` against them, and checks the Terraform
 ([how to run that](infra/README.md)).
 
