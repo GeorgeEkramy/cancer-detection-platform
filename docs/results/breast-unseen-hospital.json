@@ -1,0 +1,88 @@
+{
+ "protocol": "https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66#issuecomment-8269572794",
+ "augment": {
+  "stretch": 0.3,
+  "speckle": 0.2,
+  "gain": 0.4,
+  "shadow": 0.5
+ },
+ "released_model_sha256": "448e66a436b42c8be17b2dd272f97cec1d63e549ee536183411d9ccdbdf9b59d",
+ "augmented_model_sha256": "0cf19693b2c1eb7e1024da771a441d91d5848481c31cde1b6c9242ef065a53ea",
+ "leave_one_hospital_out": {
+  "bus-bra-plain": {
+   "held_out": "busi",
+   "dice": 0.663,
+   "auc": 0.8839
+  },
+  "bus-bra-augmented": {
+   "held_out": "busi",
+   "dice": 0.685,
+   "auc": 0.8792
+  },
+  "busi-plain": {
+   "held_out": "bus-bra",
+   "dice": 0.6575,
+   "auc": 0.7708
+  },
+  "busi-augmented": {
+   "held_out": "bus-bra",
+   "dice": 0.6968,
+   "auc": 0.7613
+  }
+ },
+ "mean_held_out_dice_gain": 0.0307,
+ "validation": {
+  "released": {
+   "auc": 0.9614,
+   "dice": 0.8429
+  },
+  "augmented": {
+   "auc": 0.9502,
+   "dice": 0.839
+  },
+  "pictures": 359,
+  "cancers": 116
+ },
+ "unseen_patients": {
+  "released": {
+   "cases": 360,
+   "malignant": 117,
+   "auc": 0.9259,
+   "dice": 0.8605,
+   "unsure": 0.2556,
+   "cancers_called_benign": 0.0427,
+   "benign_called_malignant": 0.0864
+  },
+  "augmented": {
+   "cases": 360,
+   "malignant": 117,
+   "auc": 0.9216,
+   "dice": 0.8656,
+   "unsure": 0.3139,
+   "cancers_called_benign": 0.0256,
+   "benign_called_malignant": 0.07
+  }
+ },
+ "spain_never_seen": {
+  "released": {
+   "cases": 264,
+   "malignant": 90,
+   "auc": 0.9086,
+   "dice": 0.7193,
+   "unsure": 0.2992,
+   "cancers_called_benign": 0.0667,
+   "benign_called_malignant": 0.069
+  },
+  "augmented": {
+   "cases": 264,
+   "malignant": 90,
+   "auc": 0.905,
+   "dice": 0.7255,
+   "unsure": 0.3371,
+   "cancers_called_benign": 0.0667,
+   "benign_called_malignant": 0.0632
+  }
+ },
+ "released": false,
+ "why": "validation AUC 0.950 is more than 0.01 under the released model's 0.961, the rule on the issue"
+}
