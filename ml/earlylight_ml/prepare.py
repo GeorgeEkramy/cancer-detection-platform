@@ -137,6 +137,16 @@ def read(archive: zipfile.ZipFile, name: str, mode: str) -> Image.Image:
         return image.convert(mode)
 
 
+def toned(image: Image.Image, grey: int) -> Image.Image:
+    """A gamma that puts the median of what is not background at `grey`, for a set published washed out
+    (`median_grey` in datasets.json). Black stays black and white stays white."""
+    values = np.asarray(image, dtype=np.float32)
+    if not (values > 10).any():
+        return image
+    gamma = np.log(grey / 255) / np.log(np.clip(np.median(values[values > 10]), 11, 254) / 255)
+    return Image.fromarray(np.rint(255 * (values / 255) ** gamma).astype(np.uint8), image.mode)
+
+
 def outline(archive: zipfile.ZipFile, sample: Sample, size: tuple[int, int]) -> Image.Image:
     joined = np.zeros(size[::-1], dtype=bool)
     for name in sample.masks or ():
@@ -168,6 +178,8 @@ def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None)
         with open_set(data, dataset) as archive:
             for sample in READERS[dataset](archive):
                 image = read(archive, sample.image, mode)
+                if grey := registry[dataset].get("median_grey"):
+                    image = toned(image, grey)
                 if sample.crop:
                     left, top = (image.width - sample.crop) // 2, (image.height - sample.crop) // 2
                     image = image.crop((left, top, left + sample.crop, top + sample.crop))
