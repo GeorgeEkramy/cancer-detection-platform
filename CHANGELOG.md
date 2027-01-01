@@ -8,6 +8,10 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The lymph node check's per-site calibration was studied (`python -m earlylight_ml.calibrate`): refitting its
+  output on up to 1,600 of a hospital's own tiles does not keep missed tumour under 5% at both hospitals with
+  "not sure" under 30%, so the check stays held back
+  ([#153](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/153)).
 - A draft protocol for validating the breast check on one hospital's consecutive patients, with proposed pass
   limits ([#65](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/65)).
 - The one-page brief lets the doctor mark each value **checked against the report**; a mark belongs to the words
