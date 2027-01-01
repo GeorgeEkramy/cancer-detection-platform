@@ -18,6 +18,7 @@ import shutil
 import tarfile
 import tempfile
 import zipfile
+import zlib
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -152,8 +153,19 @@ def _nifti(data: bytes, scratch: Path):
 
     if data[:2] != b"\x1f\x8b":
         return nib.Nifti1Image.from_bytes(data)
-    with gzip.GzipFile(fileobj=io.BytesIO(data)) as packed, scratch.open("wb") as out:
-        shutil.copyfileobj(packed, out, 1 << 20)
+    packed = io.BytesIO(data)
+    with scratch.open("wb") as out:
+        while data[packed.tell() : packed.tell() + 2] == b"\x1f\x8b":
+            # one packed stream at a time; stray bytes after the last are left alone
+            whole = zlib.decompressobj(31)
+            while not whole.eof:
+                part = packed.read(1 << 20)
+                if not part:
+                    raise EOFError("a packed scan ended before its end")
+                out.write(whole.decompress(part))
+            out.write(whole.flush())
+            if extra := whole.unused_data:
+                packed.seek(-len(extra), io.SEEK_CUR)
     return nib.load(scratch)
 
 

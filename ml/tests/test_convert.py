@@ -89,7 +89,8 @@ def test_pituitary_scans_become_slices(served, tmp_path):
     tumour[10:22, 10:22, 30] = 1
     served["u.zip"] = zipped(
         **{
-            "3_T1.nii.gz": volume(scan),
+            # one patient's scan carries stray bytes after the packed file
+            "3_T1.nii.gz": volume(scan) + b"\x85Cjunk",
             "3_tumor_f.nii.gz": volume(tumour),
             "__MACOSX__._3_T1.nii.gz": b"junk",
         }
