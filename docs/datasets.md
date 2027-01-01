@@ -57,8 +57,8 @@ it differs from what the original publisher states.
 | [isic2024-permissive](https://challenge.isic-archive.com/data/) | Lesion close-ups cut from whole-body 3D photographs | several | CC-BY-4.0 | 679 MB | Outside test: skin | `isic2024-permissive` |
 | [isic-dermoscopy](https://www.isic-archive.com) | Dermoscope pictures confirmed by biopsy, New York and unattributed | several | CC-BY-4.0 | 73 MB | Training: dermoscopy | `isic-dermoscopy` |
 | [isic-dermoscopy-outside](https://www.isic-archive.com) | Dermoscope pictures confirmed by biopsy, Buenos Aires, Sydney, Brisbane and Athens | several | CC-BY-4.0 | 12 MB | Outside test: dermoscopy | `isic-dermoscopy-outside` |
-| [isic-dermoscopy-more](https://www.isic-archive.com) | More dermoscope pictures confirmed by biopsy, most with no patient number: learnt from only | several | CC-BY-4.0 | 62 MB | Training: no released check | `isic-dermoscopy-more` |
-| [isic-dermoscopy-fresh](https://www.isic-archive.com) | Dermoscope pictures confirmed by biopsy: Imperial College London (all cancers) and Navarrete (all harmless) | several | CC-BY-4.0 | 15 MB | Outside test: no released check | `isic-dermoscopy-fresh` |
+| [isic-dermoscopy-more](https://www.isic-archive.com) | More dermoscope pictures confirmed by biopsy, most with no patient number: learnt from only | several | CC-BY-4.0 | 62 MB | Training: dermoscopy | `isic-dermoscopy-more` |
+| [isic-dermoscopy-fresh](https://www.isic-archive.com) | Dermoscope pictures confirmed by biopsy: Imperial College London (all cancers) and Navarrete (all harmless) | several | CC-BY-4.0 | 15 MB | Outside test: dermoscopy | `isic-dermoscopy-fresh` |
 
 ## Many cancers
 
