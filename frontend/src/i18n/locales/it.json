@@ -823,5 +823,9 @@
  "The hospital archive refused the request. Check its address and sign-in settings.": "L'archivio dell'ospedale ha rifiutato la richiesta. Controlli l'indirizzo e le impostazioni di accesso.",
  "The hospital archive sent an answer that could not be read.": "L'archivio dell'ospedale ha inviato una risposta illeggibile.",
  "The scan from the hospital archive is too large to open here.": "La scansione dall'archivio dell'ospedale è troppo grande per essere aperta qui.",
- "Use this picture": "Usa questa immagine"
+ "Use this picture": "Usa questa immagine",
+ "Organ of lesion {number}": "Organo della lesione {number}",
+ "such as liver or lung": "per esempio fegato o polmone",
+ "RECIST 1.1 takes at most two target lesions from one organ: {count} are from {organ}.": "RECIST 1.1 accetta al massimo due lesioni bersaglio per organo: {count} provengono da {organ}.",
+ "Lymph node": "Linfonodo"
 }

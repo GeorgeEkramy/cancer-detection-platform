@@ -823,5 +823,9 @@
  "The hospital archive refused the request. Check its address and sign-in settings.": "رفض أرشيف المستشفى الطلب. تحقّق من عنوانه وإعدادات تسجيل الدخول.",
  "The hospital archive sent an answer that could not be read.": "أرسل أرشيف المستشفى ردًّا تعذّرت قراءته.",
  "The scan from the hospital archive is too large to open here.": "الفحص الوارد من أرشيف المستشفى أكبر من أن يُفتح هنا.",
- "Use this picture": "استخدم هذه الصورة"
+ "Use this picture": "استخدم هذه الصورة",
+ "Organ of lesion {number}": "عضو الآفة {number}",
+ "such as liver or lung": "مثل الكبد أو الرئة",
+ "RECIST 1.1 takes at most two target lesions from one organ: {count} are from {organ}.": "يأخذ RECIST 1.1 آفتين مستهدفتين على الأكثر من العضو الواحد: {count} منها من {organ}.",
+ "Lymph node": "عقدة لمفية"
 }

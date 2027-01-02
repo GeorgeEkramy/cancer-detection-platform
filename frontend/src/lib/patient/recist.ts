@@ -5,6 +5,8 @@ export interface Lesion {
   node: boolean;
   /** Longest diameter in mm; for a lymph node, the short axis. 0 once it can no longer be seen. */
   mm: number;
+  /** Where it is, in the clinician's words, if they said; only used to check the two-per-organ limit. */
+  organ?: string;
 }
 export interface Visit {
   date: string;
@@ -45,10 +47,26 @@ export function assess(visits: Visit[]): Assessment[] {
   });
 }
 
-export type Problem = { kind: "too-small"; id: string } | { kind: "too-many" };
+export type Problem =
+  | { kind: "too-small"; id: string }
+  | { kind: "too-many" }
+  | { kind: "two-per-organ"; organ: string; count: number };
+
+/** "Liver", "liver" and " liver  " are the same organ; the first spelling is kept to show it. */
+const organKey = (organ: string) => organ.trim().replace(/\s+/g, " ").toLowerCase();
 
 /** What makes a first visit's choice of lesions unusable for RECIST. */
 export function problems(first: Visit): Problem[] {
   const small: Problem[] = first.lesions.filter((l) => l.mm < (l.node ? 15 : 10)).map((l) => ({ kind: "too-small", id: l.id }));
-  return first.lesions.length > 5 ? [...small, { kind: "too-many" }] : small;
+  const organs = new Map<string, { organ: string; count: number }>();
+  for (const lesion of first.lesions) {
+    const key = organKey(lesion.organ ?? "");
+    if (!key) continue;
+    const seen = organs.get(key);
+    if (seen) seen.count += 1;
+    else organs.set(key, { organ: lesion.organ!.trim().replace(/\s+/g, " "), count: 1 });
+  }
+  const crowded: Problem[] = [...organs.values()].filter((one) => one.count > 2).map((one) => ({ kind: "two-per-organ", organ: one.organ, count: one.count }));
+  const many: Problem[] = first.lesions.length > 5 ? [{ kind: "too-many" }] : [];
+  return [...small, ...many, ...crowded];
 }

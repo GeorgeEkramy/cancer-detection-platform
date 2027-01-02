@@ -8,6 +8,12 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- The RECIST 1.1 card in the patient file now lets each target lesion name the organ it is in (free text with
+  suggestions of common organs) and warns when the first visit has more than two target lesions from one organ,
+  ignoring case and extra spaces, as RECIST 1.1 requires. The organ is optional and shown beside the lesion in the
+  printed list; the response itself is worked out as before. The made-up patients carry their organs (two liver
+  lesions for the colon patient). All new text is in the nine other languages
+  ([#254](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/254)).
 - Studies from a hospital's DICOMweb archive ([#250](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/250)):
   when the server is configured with the archive's address (and optional bearer token, or username and password), the
   Check page offers **From hospital archive**. A signed-in clinician can search studies (QIDO-RS) by patient name,

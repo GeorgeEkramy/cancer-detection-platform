@@ -218,8 +218,21 @@ describe("the patient file", () => {
 
     const response = screen.getByRole("region", { name: "Response by visit" });
     expect(response).toHaveTextContent("Partial response"); // 81 mm to 47 mm
-    // On paper each size keeps the sentence it was read from.
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(expect.arrayContaining([expect.stringMatching(/Lesion 1: .*mass now 2\.6/)]));
+    // On paper each size keeps the sentence it was read from, and the organ it is in.
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(expect.arrayContaining([expect.stringMatching(/Lesion 1 \(Lung\): .*mass now 2\.6/)]));
+    // RECIST 1.1 takes at most two target lesions from one organ; the made-up patient has one each in lung, node and liver.
+    const liver = screen.getByLabelText("Organ of lesion 1");
+    await user.clear(liver);
+    await user.type(liver, "Liver");
+    expect(screen.queryByText(/at most two target lesions from one organ/)).not.toBeInTheDocument();
+    const node = screen.getByLabelText("Organ of lesion 2");
+    await user.clear(node);
+    await user.type(node, "liver");
+    expect(screen.getByText("RECIST 1.1 takes at most two target lesions from one organ: 3 are from Liver.")).toBeInTheDocument();
+    expect(response).toHaveTextContent("Partial response"); // a warning, not a stop
+    await user.clear(liver);
+    await user.type(liver, "Lung");
+    expect(screen.queryByText(/at most two target lesions from one organ/)).not.toBeInTheDocument();
     // Disease that is followed but not measured counts too, and paper says why the response changed.
     await user.selectOptions(screen.getAllByRole("combobox", { name: "Non-target disease" }).at(-1)!, "progressed");
     expect(response).toHaveTextContent("Progressive disease");

@@ -12,6 +12,8 @@ export interface DemoCase {
   visits: { date: string; text: string; targets?: string[]; newLesions?: boolean }[];
   /** Target lesions that are lymph nodes, judged on their short side. */
   nodes?: string[];
+  /** Where each target lesion is, by lesion number. */
+  organs?: Record<string, string>;
 }
 
 export const CASES: DemoCase[] = [
@@ -20,6 +22,7 @@ export const CASES: DemoCase[] = [
     title: msg("Lung cancer on chemotherapy"),
     about: msg("Shrinking on treatment: response, a tumour marker and a dose change."),
     nodes: ["2"],
+    organs: { "1": msg("Lung"), "2": msg("Lymph node"), "3": msg("Liver") },
     visits: [
       {
         date: "2026-03-02",
@@ -37,6 +40,7 @@ export const CASES: DemoCase[] = [
     id: "breast",
     title: msg("Breast cancer treated before surgery"),
     about: msg("Receptor markers, a tumour that shrinks, falling white cells."),
+    organs: { "1": msg("Breast") },
     visits: [
       {
         date: "2026-01-12",
@@ -58,6 +62,7 @@ export const CASES: DemoCase[] = [
     id: "colon",
     title: msg("Colon cancer that has spread to the liver"),
     about: msg("A response, then progression with a new lesion and a rising marker."),
+    organs: { "1": msg("Liver"), "2": msg("Liver") },
     visits: [
       {
         date: "2026-02-03",
@@ -95,8 +100,9 @@ export const CASES: DemoCase[] = [
 ];
 
 /** The matching a case starts with, keyed as the response table keys it: visit number, then place in the report. */
-export const matched = ({ visits, nodes = [] }: DemoCase) => ({
+export const matched = ({ visits, nodes = [], organs = {} }: DemoCase) => ({
   chosen: Object.fromEntries(visits.flatMap((v, i) => (v.targets ?? []).flatMap((lesion, j) => (lesion ? [[`${i + 1}:${j}`, lesion]] : [])))),
   nodes: Object.fromEntries(nodes.map((id) => [id, true])),
   fresh: Object.fromEntries(visits.flatMap((v, i) => (v.newLesions ? [[i + 1, true]] : []))),
+  organs: { ...organs },
 });

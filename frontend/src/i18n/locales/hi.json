@@ -823,5 +823,9 @@
  "The hospital archive refused the request. Check its address and sign-in settings.": "अस्पताल के संग्रह ने अनुरोध अस्वीकार कर दिया। उसका पता और साइन-इन सेटिंग जाँचें।",
  "The hospital archive sent an answer that could not be read.": "अस्पताल के संग्रह ने ऐसा जवाब भेजा जिसे पढ़ा नहीं जा सका।",
  "The scan from the hospital archive is too large to open here.": "अस्पताल के संग्रह से आया स्कैन यहाँ खोलने के लिए बहुत बड़ा है।",
- "Use this picture": "यह छवि उपयोग करें"
+ "Use this picture": "यह छवि उपयोग करें",
+ "Organ of lesion {number}": "घाव {number} का अंग",
+ "such as liver or lung": "जैसे यकृत या फेफड़ा",
+ "RECIST 1.1 takes at most two target lesions from one organ: {count} are from {organ}.": "RECIST 1.1 एक अंग से अधिकतम दो लक्ष्य घाव लेता है: {count} घाव {organ} से हैं।",
+ "Lymph node": "लिम्फ़ नोड"
 }
