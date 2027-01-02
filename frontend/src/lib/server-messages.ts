@@ -26,6 +26,8 @@ export const SERVER_MESSAGES = [
   msg("Recovery code"),
   msg("Role"),
   msg("Send a PNG or JPEG picture."),
+  msg("Single sign-on is not set up on this server."),
+  msg("Single sign-on took too long or started elsewhere. Please try again."),
   msg("Something went wrong on our side. Please try again. If it keeps happening, give your administrator this code: {reference}"),
   msg("Start setting up two-step sign-in first."),
   msg("That API key is not valid. It may have been deleted."),

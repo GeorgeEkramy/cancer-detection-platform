@@ -27,6 +27,7 @@ flowchart LR
   db[("Database:<br/>SQLite or PostgreSQL")]
   counts[("Rate-limit counters:<br/>memory, database or Redis")]
   log["Request log on standard output"]
+  idp["Hospital sign-in provider<br/>(OpenID Connect), only if switched on"]
 
   picture -->|"POST /api/v1/analyse"| check
   check -->|"answer, probability, outline, heat map"| shown
@@ -36,6 +37,8 @@ flowchart LR
   software --> surv
   work --> db
   acct --> db
+  acct -->|"browser sent there to sign in;<br/>code and signed identity come back"| idp
+  server -->|"asks for public keys, exchanges the code"| idp
   server --> counts
   server --> log
   papers --> local
@@ -44,8 +47,11 @@ flowchart LR
   local --> files
 ```
 
-The web app asks nothing of any other site: the page's security policy allows its own origin only, and the text
-reader for photographs is served by the same server.
+The page loads nothing from any other site: its security policy allows its own origin only, and the text reader for
+photographs is served by the same server. If a hospital switches on single sign-on, the browser is sent to that
+hospital's OpenID Connect provider to sign in, and the server asks that provider for its public keys and exchanges the
+one-time code. No picture, report, case or password is sent to it; what comes back is the signed identity (provider
+subject, username, email address).
 
 ## Each kind of data
 
@@ -58,6 +64,7 @@ reader for photographs is served by the same server.
 | Case answer, probability, your reading, outcome, check, model file | Only on Save | Yes, **not encrypted** | Only you read them | You delete the case or your account |
 | Username | Yes | Yes, in plain text | | Account deleted (but see the audit log) |
 | Password | Yes | Argon2id hash only | Rate limited | Account deleted |
+| Hospital sign-in link: provider issuer and subject, email address if the provider sends one | To the hospital's provider, if switched on | Yes, on the account | Signed identity checked; optional allowed email domains; only the sign-in code is exchanged | Account deleted |
 | Recovery code, refresh token | Yes | SHA-256 digest only | Refresh token in an `HttpOnly`, `SameSite=Strict` cookie, used once | Account deleted |
 | Authenticator secret | Shown to you once | Encrypted | | Turned off, password reset or account deleted |
 | API key | Shown to you once | Keyed digest, first characters and name | Can analyse and estimate, never read the worklist | Deleted, password reset or account deleted |

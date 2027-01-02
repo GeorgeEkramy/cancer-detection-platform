@@ -1,17 +1,22 @@
 """Sessions. The refresh token lives in an HttpOnly cookie that scripts cannot read."""
 
 from typing import Annotated
+from urllib.parse import urlsplit, urlunsplit
 
 from fastapi import APIRouter, Cookie, Depends, Header, Request, Response
+from fastapi.responses import RedirectResponse
 
 from ...core.errors import AuthenticationError, NotFoundError, PermissionDeniedError
 from ...services.auth import AuthService, Session
-from ..deps import User, auth_service, client_ip, enforce_limit, ip_limit
+from ...services.sso import SsoError
+from ..deps import Sso, User, auth_service, client_ip, enforce_limit, ip_limit
 from ..schemas import LoginRequest, SessionResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 Auth = Annotated[AuthService, Depends(auth_service)]
 COOKIE, COOKIE_PATH = "refresh_token", "/api/v1/auth"
+SSO_COOKIE, SSO_COOKIE_PATH, SSO_COOKIE_MAX_AGE = "sso_state", "/api/v1/auth/sso", 600
+SSO_REASONS = {"state", "provider", "token", "domain", "account"}
 
 
 def csrf_guard(x_requested_with: Annotated[str | None, Header()] = None) -> None:
@@ -54,7 +59,54 @@ def login(body: LoginRequest, request: Request, response: Response, auth: Auth) 
 def options(request: Request) -> dict:
     """What a visitor can do without being given an account."""
     settings = request.app.state.settings
-    return {"demo": settings.demo, "signup": settings.signup}
+    return {"demo": settings.demo, "signup": settings.signup, "sso": settings.sso_enabled}
+
+
+def _app_home(request: Request) -> str:
+    """The app's own front page: the origin of the configured callback address."""
+    parts = urlsplit(request.app.state.settings.sso_redirect_url)
+    return urlunsplit((parts.scheme, parts.netloc, "/", "", ""))
+
+
+@router.get("/sso/start", dependencies=[ip_limit("limit_login")])
+def sso_start(request: Request, sso: Sso) -> RedirectResponse:
+    """Send the browser to the hospital's sign-in provider, with a signed cookie that must come back."""
+    url, state_token = sso.start()
+    response = RedirectResponse(url, status_code=303)
+    response.set_cookie(
+        SSO_COOKIE,
+        state_token,
+        max_age=SSO_COOKIE_MAX_AGE,
+        path=SSO_COOKIE_PATH,
+        httponly=True,
+        secure=request.app.state.settings.production,
+        samesite="lax",  # the provider returns by a top-level navigation from another site
+    )
+    return response
+
+
+@router.get("/sso/callback", dependencies=[ip_limit("limit_login")])
+def sso_callback(
+    request: Request,
+    sso: Sso,
+    state: str | None = None,
+    code: str | None = None,
+    sso_state: Annotated[str | None, Cookie()] = None,
+) -> RedirectResponse:
+    """Finish sign-in and return to the app. The access token never travels in an address."""
+    try:
+        session = sso.finish(sso_state, code, state, client_ip(request))
+    except SsoError as error:
+        reason = error.reason if error.reason in SSO_REASONS else "failed"
+        response = RedirectResponse(f"{_app_home(request)}login?sso_error={reason}", status_code=303)
+        response.delete_cookie(SSO_COOKIE, path=SSO_COOKIE_PATH)
+        return response
+    response = RedirectResponse(_app_home(request), status_code=303)
+    respond(
+        request, response, session
+    )  # the refresh cookie; the page then asks for its short-lived access token
+    response.delete_cookie(SSO_COOKIE, path=SSO_COOKIE_PATH)
+    return response
 
 
 @router.post("/demo", dependencies=[Depends(csrf_guard), ip_limit("limit_login")])

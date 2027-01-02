@@ -5,6 +5,7 @@ import re
 import secrets
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -29,6 +30,14 @@ class Settings(BaseSettings):
 
     admin_username: str = "admin"
     admin_password: SecretStr = SecretStr("")
+
+    # Single sign-on with a hospital's OpenID Connect provider. All four must be set together.
+    sso_issuer: str = ""
+    sso_client_id: str = ""
+    sso_client_secret: SecretStr = SecretStr("")
+    sso_redirect_url: str = ""  # the public address of /api/v1/auth/sso/callback
+    sso_scopes: str = "openid email profile"
+    sso_allowed_domains: list[str] = []  # optional email domains allowed to create an account
 
     cors_origins: list[str] = ["http://localhost:5173"]
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "testserver"]
@@ -59,15 +68,57 @@ class Settings(BaseSettings):
     def docs_enabled(self) -> bool:
         return not self.production if self.enable_docs is None else self.enable_docs
 
+    @property
+    def sso_enabled(self) -> bool:
+        return all(
+            (
+                self.sso_issuer,
+                self.sso_client_id,
+                self.sso_client_secret.get_secret_value(),
+                self.sso_redirect_url,
+            )
+        )
+
     @model_validator(mode="after")
     def _check_secrets(self):
         secret = self.jwt_secret.get_secret_value()
-        if len(secret) >= 32:
-            return self
-        if self.production or secret:
-            raise ValueError("EARLYLIGHT_JWT_SECRET must be at least 32 characters")
-        logger.warning("EARLYLIGHT_JWT_SECRET not set: using a random one, sessions end on restart")
-        self.jwt_secret = SecretStr(secrets.token_urlsafe(48))
+        if len(secret) < 32:
+            if self.production or secret:
+                raise ValueError("EARLYLIGHT_JWT_SECRET must be at least 32 characters")
+            logger.warning("EARLYLIGHT_JWT_SECRET not set: using a random one, sessions end on restart")
+            self.jwt_secret = SecretStr(secrets.token_urlsafe(48))
+        sso = (
+            self.sso_issuer,
+            self.sso_client_id,
+            self.sso_client_secret.get_secret_value(),
+            self.sso_redirect_url,
+        )
+        if any(sso) and not all(sso):
+            raise ValueError(
+                "Set EARLYLIGHT_SSO_ISSUER, EARLYLIGHT_SSO_CLIENT_ID, EARLYLIGHT_SSO_CLIENT_SECRET and "
+                "EARLYLIGHT_SSO_REDIRECT_URL together"
+            )
+        if all(sso):
+            for name, value in (
+                ("EARLYLIGHT_SSO_ISSUER", self.sso_issuer),
+                ("EARLYLIGHT_SSO_REDIRECT_URL", self.sso_redirect_url),
+            ):
+                parts = urlsplit(value)
+                if (
+                    parts.scheme not in ("http", "https")
+                    or not parts.netloc
+                    or parts.username
+                    or parts.query
+                    or parts.fragment
+                ):
+                    raise ValueError(f"{name} must be a plain http(s) address")
+                if self.production and parts.scheme != "https":
+                    raise ValueError(f"{name} must use https in production")
+            if "openid" not in self.sso_scopes.split():
+                raise ValueError("EARLYLIGHT_SSO_SCOPES must include openid")
+            self.sso_allowed_domains = [
+                domain.strip().lower().lstrip("@") for domain in self.sso_allowed_domains if domain.strip()
+            ]
         return self
 
 

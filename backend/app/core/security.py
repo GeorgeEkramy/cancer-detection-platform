@@ -19,6 +19,8 @@ _ALGORITHM = "HS256"  # pinned: never taken from the token header
 _ISSUER, _AUDIENCE = "earlylight-api", "earlylight"
 _READING_AUDIENCE = "earlylight:reading"  # its own, so that a result cannot sign anyone in, nor the reverse
 _READING_LIFETIME = timedelta(hours=24)
+_SSO_AUDIENCE = "earlylight:sso-state"
+_SSO_LIFETIME = timedelta(minutes=10)
 
 
 class Argon2Hasher:
@@ -70,6 +72,36 @@ class TokenService:
             return Principal(int(claims["sub"]), claims["name"], Role(claims["role"]))
         except (jwt.PyJWTError, ValueError) as error:
             raise AuthenticationError("Your session has ended. Please sign in again.") from error
+
+    def sign_sso_state(self, state: str, nonce: str, verifier: str) -> str:
+        """A short-lived signed cookie: the browser that started sign-in is the one that finishes it."""
+        now = datetime.now(UTC)
+        claims = {
+            "state": state,
+            "nonce": nonce,
+            "verifier": verifier,
+            "iat": now,
+            "exp": now + _SSO_LIFETIME,
+            "iss": _ISSUER,
+            "aud": _SSO_AUDIENCE,
+        }
+        return jwt.encode(claims, self._secret, algorithm=_ALGORITHM)
+
+    def open_sso_state(self, token: str) -> dict:
+        try:
+            claims = jwt.decode(
+                token,
+                self._secret,
+                algorithms=[_ALGORITHM],
+                audience=_SSO_AUDIENCE,
+                issuer=_ISSUER,
+                options={"require": ["exp", "iat", "state", "nonce", "verifier"]},
+            )
+        except jwt.PyJWTError as error:
+            raise AuthenticationError(
+                "Single sign-on took too long or started elsewhere. Please try again."
+            ) from error
+        return claims
 
     def sign_reading(self, user_id: int, reading: dict) -> str:
         """What the model said, signed, so that what is saved later is what was said and nothing else."""

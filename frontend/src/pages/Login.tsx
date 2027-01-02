@@ -1,7 +1,7 @@
 import { FolderOpen, ScanSearch, ShieldCheck, Sunrise } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import * as api from "../lib/api";
 import { AppError } from "../lib/errors";
 import { useAuth } from "../lib/auth";
@@ -21,6 +21,21 @@ const TITLES: Record<Mode, string> = {
 
 const link = "flex min-h-11 items-center text-sm font-medium text-brand underline";
 
+const SSO_FAILURES: Record<string, string> = {
+  state: msg("Sign-in expired or was started elsewhere. Please try again."),
+  domain: msg("Your email address is not from an allowed hospital."),
+  account: msg("Your account has been switched off. Ask an administrator."),
+};
+
+/** What the server said went wrong at the hospital's sign-in page, as a sentence. */
+function ssoFailure(reason: string) {
+  return new AppError(
+    SSO_FAILURES[reason] ?? msg("Single sign-on did not work. Please try again or sign in with your password."),
+    {},
+    400,
+  );
+}
+
 const OFFERS = [
   { icon: ScanSearch, title: msg("Check a scan"), text: msg("A second opinion on breast ultrasound, skin spot photos and colon tissue, saying when it is unsure.") },
   { icon: FolderOpen, title: msg("Patient file"), text: msg("Lab results and scan sizes from reports, side by side over time. They never leave your device.") },
@@ -32,6 +47,8 @@ export default function Login({ start = "login" }: { start?: Mode }) {
   const { signIn, signInDemo, enter, notice } = useAuth();
   const options = useQuery({ queryKey: ["auth-options"], queryFn: api.authOptions, retry: false });
   const { pathname } = useLocation();
+  const [search] = useSearchParams();
+  const [ssoProblem] = useState(() => search.get("sso_error")); // set when the hospital's sign-in page sent us back
   const elsewhere = !["/login", "/register", "/reset"].includes(pathname);
   const [mode, setMode] = useState<Mode>(start);
   const [error, setError] = useState<unknown>(null);
@@ -69,6 +86,8 @@ export default function Login({ start = "login" }: { start?: Mode }) {
     });
   }
 
+  const shownError = error ?? notice ?? (ssoProblem ? ssoFailure(ssoProblem) : null);
+
   function change(next: Mode) {
     setError(null);
     setNeedsCode(false);
@@ -103,6 +122,17 @@ export default function Login({ start = "login" }: { start?: Mode }) {
               </div>
             )}
 
+            {options.data?.sso && mode === "login" && (
+              <div className="mt-6 border-b border-line pb-6">
+                <a
+                  href="/api/v1/auth/sso/start"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-raised"
+                >
+                  {t("Sign in with hospital account")}
+                </a>
+              </div>
+            )}
+
             {/* A form of its own for each mode, so that typing does not carry over. */}
             <form key={mode} onSubmit={submit} className="mt-6 space-y-4">
               <Field label={t("Username")} name="username" autoComplete="username" required maxLength={32}
@@ -116,7 +146,7 @@ export default function Login({ start = "login" }: { start?: Mode }) {
                 {...(mode !== "login" ? { minLength: 12, hint: t("At least 12 characters") } : {})}
               />
               {needsCode && mode === "login" && <CodeField focus hint={t("Enter the code your authenticator app shows.")} />}
-              {(error ?? notice) !== null && <ErrorNote error={error ?? notice} />}
+              {shownError !== null && <ErrorNote error={shownError} />}
               <Button type="submit" variant={options.data?.demo && mode !== "reset" ? "secondary" : "primary"} busy={busy} className="w-full">
                 {mode === "login" ? t("Sign in") : mode === "register" ? t("Create account") : t("Set new password")}
               </Button>

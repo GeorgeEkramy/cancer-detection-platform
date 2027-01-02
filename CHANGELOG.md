@@ -8,6 +8,14 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- Single sign-on with a hospital's OpenID Connect provider ([#248](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/248)):
+  when the server is configured with the hospital's issuer, client, secret and callback address, the sign-in page
+  offers **Sign in with hospital account**. Sign-in uses authorization code with PKCE and a short-lived signed state
+  cookie; only the provider's signed ID token (asymmetric algorithms, issuer, audience, expiry, nonce) is accepted;
+  the provider's subject is linked to a member account created on first visit, optionally only for verified email
+  addresses of allowed domains; disabled accounts are refused and erasing an account removes its hospital link.
+  All new text is in the nine other languages. The provider's settings are documented in `.env.example`, the
+  [threat model](docs/security/threat-model.md) and [data flow](docs/data-flow.md).
 - Training shows its progress while it runs: ten reports an epoch give the step, percent, running loss, seconds a
   step and time left in the epoch, and each epoch line adds the time it took and the time left in the run
   ([#243](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/243)). `--device cuda` refuses to start

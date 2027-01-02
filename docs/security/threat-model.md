@@ -66,7 +66,8 @@ case stays open until a person records what it turned out to be.
 | Tampered model file | ONNX, NPZ without pickles and JSON only; SHA-256 checked on download and at start; no upload route | `test_a_changed_model_file_is_refused`, `ml/tests/test_get_models.py` |
 | Path traversal | Static files are served only from inside the web folder | `test_nothing_outside_the_web_folder_or_internal_is_served` |
 | Information leaks | Errors never repeat the input or show a stack trace; answers about a patient travel in a header, not the address; `/metrics` not public; API docs off in production | `test_validation_problems_are_sentences_that_never_repeat_the_input`, `deploy/smoke_test.py` |
-| Server-side request forgery | The server makes no outgoing web request | code review |
+| Forged or replayed single sign-on | Only the hospital provider's signed ID token signs anyone in: asymmetric algorithms only, keys from the provider's published set (fetched again when it rotates), issuer, audience, expiry and nonce checked; a signed ten-minute state cookie binds the browser that started sign-in and PKCE its code exchange; codes are never put in logs | `test_callback_without_the_browser_cookie_is_refused`, `test_callback_with_a_mismatched_state_is_refused`, `test_a_token_signed_by_another_key_is_refused`, `test_an_unsigned_or_symmetric_token_is_refused`, `test_a_token_meant_for_someone_else_or_out_of_date_is_refused`, `test_a_multi_audience_token_needs_this_app_as_authorized_party` |
+| Server-side request forgery | The server contacts only the configured sign-in provider's published addresses, checked against that issuer; https only in production; no user-supplied address is ever fetched | `test_discovery_must_match_the_configured_issuer_and_use_https_in_production`, `test_incomplete_or_unsafe_single_sign_on_settings_are_refused` |
 | Vulnerable or malicious dependencies | `pip-audit`, `npm audit`, CodeQL, Bandit, Trivy, ZAP, secret scanning, Dependabot; actions and images pinned by hash | CI |
 | Container escape and lateral movement | Non-root; in compose also a read-only filesystem, no capabilities, no new privileges | CI checks that they do not run as root |
 | A made-up or borrowed result saved to a worklist | Only a result the server signed for that account in the last day is kept | `test_a_result_cannot_be_borrowed_forged_or_kept_for_ever` |
@@ -88,5 +89,5 @@ case stays open until a person records what it turned out to be.
 | Per-address limits depend on the host passing the visitor's address | Checked on the public demo only | Check on any other host |
 | Python dependencies have lower bounds, not a lock file | A small project | Lock and review |
 | One Pillow advisory is excepted in CI | No fixed release; the affected function is not used | Remove the exception when fixed |
-| No single sign-on | Out of scope so far | Use the hospital's identity provider |
+| Single sign-on trusts the hospital's identity provider | Whichever person the provider signs in gets the matching member account; only its signed assertions, optional allowed verified email domains and account disable are checked | Agree with the hospital who its provider lets in; SAML is not supported |
 | Not certified, no data protection assessment, no independent penetration test | A project before clinical use | All three, before any real patient data |

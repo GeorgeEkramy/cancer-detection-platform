@@ -98,11 +98,11 @@ export async function login(username: string, password: string, code?: string): 
   );
 }
 
-/** What this server lets a visitor do: try the shared demo, create an account. */
-export async function authOptions(): Promise<{ demo: boolean; signup: boolean }> {
+/** What this server lets a visitor do: try the shared demo, create an account, use hospital sign-in. */
+export async function authOptions(): Promise<{ demo: boolean; signup: boolean; sso: boolean }> {
   const response = await call("/auth/options", {});
-  const body = response.ok ? await read<{ demo?: boolean; signup?: boolean }>(response) : {};
-  return { demo: body.demo === true, signup: body.signup === true };
+  const body = response.ok ? await read<{ demo?: boolean; signup?: boolean; sso?: boolean }>(response) : {};
+  return { demo: body.demo === true, signup: body.signup === true, sso: body.sso === true };
 }
 
 export async function demoLogin(): Promise<Session> {

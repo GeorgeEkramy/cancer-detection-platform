@@ -85,6 +85,7 @@ sure"). The limits for the last two are chosen on validation pictures and stored
 | Risk | What stands against it |
 |---|---|
 | Guessed passwords | 10 sign-in tries a minute for each address; Argon2; optional second factor |
+| Forged single sign-on | Only the hospital provider's signed ID token (asymmetric keys, issuer, audience, expiry, nonce); signed state cookie, short-lived, `SameSite=Lax`; PKCE; https endpoints in production |
 | One caller taking everything | 30 checks a minute for each account, its API keys included |
 | Huge or hostile uploads | Body limit before routing, pixel count before decoding |
 | Stolen database | Case labels and second-factor secrets encrypted with a key outside it |

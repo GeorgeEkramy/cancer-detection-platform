@@ -27,6 +27,7 @@ from .infrastructure.db import build_sessions
 from .infrastructure.models import load_all, load_kinds, load_outlook
 from .infrastructure.rate_limit import build_rate_limiter
 from .middleware import BodyLimitMiddleware, ObservabilityMiddleware, SecurityHeadersMiddleware
+from .services.sso import OidcProvider
 from .site import Site
 
 logger = logging.getLogger(__name__)
@@ -58,6 +59,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.hasher = Argon2Hasher()
     app.state.secrets = SecretBox(settings.jwt_secret.get_secret_value())
     app.state.tokens = TokenService(settings.jwt_secret.get_secret_value(), settings.access_token_minutes)
+    # One provider keeps the hospital's published keys cached between sign-ins.
+    app.state.oidc = OidcProvider(settings, app.state.tokens) if settings.sso_enabled else None
     app.state.inference = asyncio.Semaphore(settings.inference_slots)
     app.state.limiter = build_rate_limiter(settings.rate_limit_storage, app.state.sessions)
 
