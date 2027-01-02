@@ -56,8 +56,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  subgraph brain["Brain MRI"]
-    m1["BRISC 2025: 5,966"] --> m2["train 4,266"] & m3["validation 847"] & m4["test 853"]
+  subgraph brain["Brain MRI (version 2)"]
+    m1["BRISC 2025: 5,966"] --> m2["train 4,240"] & m3["validation 864"] & m4["test 862"]
+    g1["ReMIND (Boston): 378"] --> g2["train 311"] & g3["validation 40"] & g4["test 27"]
+    s1["Seoul (Zenodo): 795"] --> s2["train 551"] & s3["validation 109"] & s4["test 135"]
     m6["PMRAM, copies of BRISC removed"] --> m7["outside test 938"]
   end
 ```

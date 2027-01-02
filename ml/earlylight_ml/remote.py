@@ -15,10 +15,12 @@ import urllib.request
 import zipfile
 import zlib
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 
 BROKEN = (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError)
 AGENT = {"User-Agent": "earlylight-fetch"}
 PIECE = 8 << 20  # bytes asked for at once
+TOGETHER = 16  # pieces of one large member asked for at a time: hosts slow each connection, not the sum
 # A connection slower than this for this long is dropped and taken up again: a new one is usually quick. The
 # figures allow several connections to share a slow link.
 SLOWEST, PATIENCE = 20_000, 60  # bytes a second, seconds
@@ -63,7 +65,9 @@ def span(url: str, start: int, end: int, tries: int = 12) -> tuple[bytes, int]:
             if len(body) == min(end, size - 1) - start + 1:
                 return body, size
         except urllib.error.HTTPError as error:
-            if (error.code < 500 and error.code not in (408, 429)) or attempt == tries:
+            # 403 as well: a signed address that ran out, or a host asking to slow down for a moment
+            retry = error.code >= 500 or error.code in (403, 408, 429)
+            if not retry or attempt == tries:
                 raise
         except BROKEN:
             if attempt == tries:
@@ -73,11 +77,13 @@ def span(url: str, start: int, end: int, tries: int = 12) -> tuple[bytes, int]:
 
 
 class _Reader(io.RawIOBase):
-    """A file object over range requests, a megabyte at a time: enough for zipfile to read a directory."""
+    """A file object over range requests, a megabyte at a time: enough for zipfile to read a directory.
 
-    def __init__(self, url: str):
-        self.url, self.pos, self.at, self.block = url, 0, 0, b""
-        self.size = span(url, 0, 0)[1]
+    `start` and `size` make one part of the file at `url` a file of its own."""
+
+    def __init__(self, url: str, start: int = 0, size: int | None = None):
+        self.url, self.start, self.pos, self.at, self.block = url, start, 0, 0, b""
+        self.size = span(url, 0, 0)[1] if size is None else size
 
     def readable(self) -> bool:
         return True
@@ -98,7 +104,8 @@ class _Reader(io.RawIOBase):
             return b""
         if not (self.at <= self.pos and self.pos + n <= self.at + len(self.block)):
             self.at = self.pos
-            self.block = span(self.url, self.pos, min(self.size, self.pos + max(n, 1 << 20)) - 1)[0]
+            end = min(self.size, self.pos + max(n, 1 << 20)) - 1
+            self.block = span(self.url, self.start + self.pos, self.start + end)[0]
         out = self.block[self.pos - self.at : self.pos - self.at + n]
         self.pos += n
         return out
@@ -111,18 +118,30 @@ class RangeZip:
         self.url = url
         self.members = {i.filename: i for i in zipfile.ZipFile(_Reader(url)).infolist() if not i.is_dir()}
 
-    def read(self, name: str) -> bytes:
-        info = self.members[name]
+    def _start(self, info: zipfile.ZipInfo) -> int:
+        """Where a member's bytes begin."""
         # the local header's name and extra field may differ in length from the directory's: ask for some more
         head = span(self.url, info.header_offset, info.header_offset + 29)[0]
         name_length, extra_length = struct.unpack_from("<HH", head, 26)
-        begin = info.header_offset + 30 + name_length + extra_length
+        return info.header_offset + 30 + name_length + extra_length
+
+    def inside(self, name: str) -> zipfile.ZipFile:
+        """A zip kept unpacked inside this one, its members read in parts the same way."""
+        info = self.members[name]
+        if info.compress_type != zipfile.ZIP_STORED:
+            raise ValueError(f"{name} is compressed inside the archive: it cannot be read in parts")
+        return zipfile.ZipFile(_Reader(self.url, self._start(info), info.compress_size))
+
+    def read(self, name: str) -> bytes:
+        info = self.members[name]
+        begin = self._start(info)
         # a large member in pieces: a broken connection then costs one piece, not the whole of it
-        pieces = (
-            span(self.url, at, min(at + PIECE, begin + info.compress_size) - 1)[0]
-            for at in range(begin, begin + info.compress_size, PIECE)
-        )
-        data = b"".join(pieces)
+        end = begin + info.compress_size
+        with ThreadPoolExecutor(TOGETHER) as threads:
+            pieces = threads.map(
+                lambda at: span(self.url, at, min(at + PIECE, end) - 1)[0], range(begin, end, PIECE)
+            )
+            data = b"".join(pieces)
         if info.compress_type == zipfile.ZIP_DEFLATED:
             data = zlib.decompress(data, -15)
         elif info.compress_type != zipfile.ZIP_STORED:

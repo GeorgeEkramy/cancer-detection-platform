@@ -18,6 +18,7 @@ import shutil
 import tarfile
 import tempfile
 import zipfile
+import zlib
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -152,8 +153,19 @@ def _nifti(data: bytes, scratch: Path):
 
     if data[:2] != b"\x1f\x8b":
         return nib.Nifti1Image.from_bytes(data)
-    with gzip.GzipFile(fileobj=io.BytesIO(data)) as packed, scratch.open("wb") as out:
-        shutil.copyfileobj(packed, out, 1 << 20)
+    packed = io.BytesIO(data)
+    with scratch.open("wb") as out:
+        while data[packed.tell() : packed.tell() + 2] == b"\x1f\x8b":
+            # one packed stream at a time; stray bytes after the last are left alone
+            whole = zlib.decompressobj(31)
+            while not whole.eof:
+                part = packed.read(1 << 20)
+                if not part:
+                    raise EOFError("a packed scan ended before its end")
+                out.write(whole.decompress(part))
+            out.write(whole.flush())
+            if extra := whole.unused_data:
+                packed.seek(-len(extra), io.SEEK_CUR)
     return nib.load(scratch)
 
 
@@ -191,12 +203,13 @@ def _done(folder: Path, patient: str) -> bool:
 
 
 def pituitary(entry: dict, folder: Path, files: list) -> None:
-    """`{n}_T1.nii.gz` and `{n}_tumor_f.nii.gz` in one very large zip; every `every`-th patient by number."""
+    """`{n}_T1.nii.gz` and `{n}_tumor_f.nii.gz` in one very large zip; every `every`-th patient by number,
+    from the `start`-th on."""
     archive = remote.RangeZip(next(f.url for f in files if f.path.endswith(".zip")))
     patients = sorted(
         int(m[1]) for name in archive.members if (m := re.fullmatch(r"(\d+)_T1\.nii\.gz", name))
     )
-    for number in patients[:: entry.get("every", 1)]:
+    for number in patients[entry.get("start", 0) :: entry.get("every", 1)]:
         patient = f"{number:03d}"
         if _done(folder, patient):
             continue
@@ -250,6 +263,82 @@ def glioma(entry: dict, folder: Path, files: list) -> None:
         mask = scans.onto(mask, mask_affine, volume.shape, affine)
         values, spacing = scans.axial(volume, affine)
         _write(folder, patient, values, scans.axial(mask, affine)[0], spacing)
+
+
+def motum(entry: dict, folder: Path, files: list) -> None:
+    """MOTUM, several hospitals: the scanners' own DICOM files (the published NIfTI have the skull cut away)
+    with the expert's outline of the enhancing tumour. `metastases` takes those patients, not the gliomas."""
+    import openpyxl
+    import pydicom
+
+    archive = remote.RangeZip(next(f.url for f in files if f.path.endswith(".zip")))
+    originals = archive.inside("DICOM.zip")
+    book = openpyxl.load_workbook(io.BytesIO(archive.read("Participants.xlsx")), read_only=True)
+    rows = book.worksheets[0].iter_rows(values_only=True)
+    header = next(rows)
+    for row in (dict(zip(header, values, strict=False)) for values in rows):
+        patient = str(row["ID"] or "")
+        # "Origin" names the cancer a metastasis came from; a primary tumour has a stroke
+        metastasis = str(row["Origin"]).strip() != "/"
+        if not patient or metastasis != entry.get("metastases", False) or _done(folder, patient):
+            continue
+        series = f"DICOM/{patient}/t1ce/"
+        scan = [  # "._name" files are what a Mac leaves beside the real ones
+            n
+            for n in originals.namelist()
+            if n.startswith(series) and n.endswith(".dcm") and not n[len(series) :].startswith("._")
+        ]
+        outline = f"derivatives/{patient}/t1ce_seg_label2.nii.gz"
+        if not scan or outline not in archive.members:
+            print(f"  {folder.name}: {patient} left out: no scan with contrast or no outline", flush=True)
+            continue
+        volume, affine = scans.dicom_grid([pydicom.dcmread(io.BytesIO(originals.read(n))) for n in scan])
+        with tempfile.TemporaryDirectory(dir=folder, ignore_cleanup_errors=True) as scratch:
+            drawn = _nifti(archive.read(outline), Path(scratch) / "mask.nii")
+            mask = (drawn.get_fdata(dtype=np.float32) > 0.5).view(np.uint8)
+            mask = scans.onto(mask, drawn.affine, volume.shape, affine)
+        values, spacing = scans.axial(volume, affine)
+        _write(folder, patient, values, scans.axial(mask, affine)[0], spacing)
+
+
+def openneuro_meningioma(entry: dict, folder: Path, files: list) -> None:
+    """An OpenNeuro set of meningioma patients before surgery: the T1 run with contrast and the expert's
+    outline of the tumour. Folders ending in "fu" are the visits after surgery."""
+    urls = {f.path: f.url for f in files}
+    outlined = re.compile(r"derivatives/(sub-[A-Za-z0-9]+)/segmentation/\1_tumor_mask\.nii\.gz")
+    for path in sorted(urls):
+        if not (found := outlined.fullmatch(path)) or (patient := found[1]).endswith("fu"):
+            continue
+        if _done(folder, patient):
+            continue
+        runs = [
+            p.removesuffix(".json")
+            for p in urls
+            if p.startswith(f"{patient}/anat/")
+            and p.endswith("_T1w.json")
+            and p.removesuffix(".json") + ".nii.gz"
+            in urls  # some visits list a run whose scan was never uploaded
+        ]
+        contrast = [
+            run
+            for run in sorted(runs)
+            if "CE" in fetch._json(urls[f"{run}.json"]).get("SeriesDescription", "").upper().split("_")
+        ]
+        if not contrast:
+            print(f"  {folder.name}: {patient} left out: no T1 with contrast", flush=True)
+            continue
+        with tempfile.TemporaryDirectory(dir=folder, ignore_cleanup_errors=True) as scratch:
+            here = Path(scratch)
+            scan, mask = (
+                fetch.download(fetch.File(name, urls[source]), here)
+                for name, source in (("t1.nii.gz", f"{contrast[-1]}.nii.gz"), ("mask.nii.gz", path))
+            )
+            _slices(
+                folder,
+                patient,
+                _nifti(scan.read_bytes(), here / "t1.nii"),
+                _nifti(mask.read_bytes(), here / "mask.nii"),
+            )
 
 
 def _walk(url: str) -> Iterator[tuple[str, bytes]]:
@@ -329,5 +418,7 @@ MAKERS = {
     "pituitary": pituitary,
     "meningioma": meningioma,
     "glioma": glioma,
+    "motum": motum,
+    "openneuro_meningioma": openneuro_meningioma,
     "pcam": pcam,
 }

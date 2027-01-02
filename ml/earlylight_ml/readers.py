@@ -439,7 +439,8 @@ def scan_slices(tumour: str) -> Callable[[Folder], Iterator[Sample]]:
 
     def read(archive: Folder) -> Iterator[Sample]:
         enhancing = {}
-        if tumour == "glioma":  # low-grade gliomas often take up no contrast: worth counting apart
+        # ReMIND's low-grade gliomas often take up no contrast: worth counting apart
+        if tumour == "glioma" and (archive.root / "clinical.xlsx").exists():
             import openpyxl
 
             sheet = openpyxl.load_workbook(archive.root / "clinical.xlsx", read_only=True).worksheets[0]
@@ -468,7 +469,11 @@ def scan_slices(tumour: str) -> Callable[[Folder], Iterator[Sample]]:
 READERS: dict[str, Callable[[zipfile.ZipFile], Iterator[Sample]]] = {
     "brain-meningioma": scan_slices("meningioma"),
     "brain-pituitary": scan_slices("pituitary"),
+    "brain-pituitary-unread": scan_slices("pituitary"),
+    "brain-ogm": scan_slices("meningioma"),
     "brain-glioma": scan_slices("glioma"),
+    "brain-motum": scan_slices("glioma"),
+    "brain-motum-metastases": scan_slices("metastasis"),
     "isic-dermoscopy": dermoscopy,
     "isic-dermoscopy-outside": dermoscopy,
     "isic-dermoscopy-more": dermoscopy,

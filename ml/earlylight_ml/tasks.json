@@ -25,11 +25,14 @@
   "train": {"epochs": 30, "batch": 3, "accumulate": 2, "freeze_norm": true, "lr": 2e-4, "patience": 6, "members": 3}
  },
  "brain": {
-  "datasets": ["brisc", "pmram"],
+  "datasets": ["brisc", "pmram", "brain-glioma", "brain-meningioma"],
   "classes": ["no_tumor", "glioma", "meningioma", "pituitary"],
   "colour": false,
   "size": 256,
-  "train": {"epochs": 16, "batch": 12, "lr": 2e-4, "patience": 5, "members": 3}
+  "train": {
+    "epochs": 16, "batch": 12, "lr": 2e-4, "patience": 5, "members": 3,
+    "augment": {"gamma": 0.8, "soften": 1.0, "stretch": 0.2, "speckle": 0.1}
+  }
  },
  "skin": {
   "datasets": ["pad-ufes-20", "isic2024-permissive"],

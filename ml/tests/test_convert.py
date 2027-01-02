@@ -89,7 +89,8 @@ def test_pituitary_scans_become_slices(served, tmp_path):
     tumour[10:22, 10:22, 30] = 1
     served["u.zip"] = zipped(
         **{
-            "3_T1.nii.gz": volume(scan),
+            # one patient's scan carries stray bytes after the packed file
+            "3_T1.nii.gz": volume(scan) + b"\x85Cjunk",
             "3_tumor_f.nii.gz": volume(tumour),
             "__MACOSX__._3_T1.nii.gz": b"junk",
         }
@@ -100,6 +101,43 @@ def test_pituitary_scans_become_slices(served, tmp_path):
     assert np.asarray(Image.open(tmp_path / "slices" / "003" / "max-030.png")).max() == 255
     assert [p.name for p in tmp_path.iterdir()] == ["slices"]  # nothing unpacked is left behind
     convert.pituitary({"id": "x"}, tmp_path, [fetch.File("u.zip", "u.zip")])  # done patients are skipped
+
+
+def test_an_openneuro_run_without_its_scan_is_not_chosen(tmp_path, monkeypatch, capsys):
+    """A visit lists a second T1 with contrast, but only the scan of the first run was uploaded."""
+    base = "https://example"
+    listed = {
+        "sub-olf19/anat/sub-olf19_run-01_T1w.json": {"SeriesDescription": "sT1W_3D_CE"},
+        "sub-olf19/anat/sub-olf19_run-01_T1w.nii.gz": {},
+        "sub-olf19/anat/sub-olf19_run-02_T1w.json": {"SeriesDescription": "sT1W_3D_CE"},
+        "sub-olf20/anat/sub-olf20_run-01_T1w.json": {"SeriesDescription": "sT1W_3D"},
+        "sub-olf20/anat/sub-olf20_run-01_T1w.nii.gz": {},
+        "derivatives/sub-olf19/segmentation/sub-olf19_tumor_mask.nii.gz": {},
+        "derivatives/sub-olf20/segmentation/sub-olf20_tumor_mask.nii.gz": {},
+    }
+    files = [fetch.File(path, f"{base}/{path}") for path in listed]
+    asked, written = [], []
+
+    def download(file, folder):
+        asked.append(file.url.removeprefix(base + "/"))
+        target = folder / file.path
+        target.write_bytes(b"scan" if file.path == "t1.nii.gz" else b"mask")
+        return target
+
+    monkeypatch.setattr(fetch, "_json", lambda url: listed[url.removeprefix(base + "/")])
+    monkeypatch.setattr(fetch, "download", download)
+    monkeypatch.setattr(convert, "_nifti", lambda data, scratch: data)
+    monkeypatch.setattr(
+        convert, "_slices", lambda folder, patient, t1, mask: written.append((patient, t1, mask))
+    )
+
+    convert.openneuro_meningioma({"id": "x"}, tmp_path, files)
+
+    assert written == [("sub-olf19", b"scan", b"mask")]
+    assert [a for a in asked if a.endswith(".nii.gz") and "/anat/" in a] == [
+        "sub-olf19/anat/sub-olf19_run-01_T1w.nii.gz"
+    ]
+    assert "sub-olf20 left out: no T1 with contrast" in capsys.readouterr().out
 
 
 def test_meningioma_volumes_are_read_from_one_stream(tmp_path, monkeypatch):

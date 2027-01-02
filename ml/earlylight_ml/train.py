@@ -134,7 +134,7 @@ def augment(
     "augment"): stretch, width against height; speckle, ultrasound's grain; gain, brighter or darker with
     depth; shadow, the dark strip behind a dense lesion; tint, each colour channel on its own, as stains
     differ; stain, more or less of each tissue stain, as laboratories differ; soften, a smaller picture or
-    softer lens.
+    softer lens; gamma, mid greys lighter or darker, as MRI scanners and window settings differ.
     """
     extra = extra or {}
     n, device = images.shape[0], images.device
@@ -164,6 +164,8 @@ def scanner_changes(images: torch.Tensor, extra: dict) -> torch.Tensor:
         scale = 1 / (1 + extra["soften"] * some(1).item())
         small = F.interpolate(images, scale_factor=scale, mode="bilinear", antialias=True)
         images = F.interpolate(small, size=(height, width), mode="bilinear")
+    if "gamma" in extra:
+        images = images.clamp(0, 1) ** torch.exp((some(n, 1, 1, 1) - 0.5) * extra["gamma"])
     if "stain" in extra:
         images = restained(images, extra["stain"])
     if "tint" in extra:

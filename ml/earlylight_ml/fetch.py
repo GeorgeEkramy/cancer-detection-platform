@@ -15,6 +15,7 @@ import hashlib
 import http.client
 import io
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -217,6 +218,24 @@ def isic(entry: dict) -> tuple[str, dict, list[File]]:
     return label, {"url": entry["page"]}, [*files, listed]
 
 
+OPENNEURO = "https://s3.amazonaws.com/openneuro.org"
+
+
+def openneuro(entry: dict) -> tuple[str, dict, list[File]]:
+    """An OpenNeuro dataset: its licence from dataset_description.json, its files from the public bucket."""
+    ref, names, token = entry["ref"], [], ""
+    about = _json(f"{OPENNEURO}/{ref}/dataset_description.json")
+    while True:
+        page = _ask(f"{OPENNEURO}?list-type=2&prefix={ref}/{token}", {}, lambda r: r.read().decode())
+        names += re.findall(r"<Key>([^<]+)</Key>", page)
+        if not (more := re.search(r"<NextContinuationToken>([^<]+)<", page)):
+            break
+        token = "&continuation-token=" + urllib.parse.quote(more[1], safe="")
+    credit = {"title": about["Name"], "authors": about.get("Authors", []), "doi": about.get("DatasetDOI")}
+    files = [File(n[len(ref) + 1 :], f"{OPENNEURO}/{urllib.parse.quote(n)}") for n in sorted(names)]
+    return about.get("License", "none given"), credit, files
+
+
 TCIA = "https://services.cancerimagingarchive.net/nbia-api/services/v1"
 
 
@@ -241,6 +260,7 @@ HOSTS = {
     "direct": direct,
     "huggingface": huggingface,
     "isic": isic,
+    "openneuro": openneuro,
 }
 
 

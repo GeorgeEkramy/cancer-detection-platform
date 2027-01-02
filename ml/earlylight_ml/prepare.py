@@ -61,9 +61,18 @@ def alike(bits: np.ndarray, small: np.ndarray | None, i: int, limit: int, grey: 
 
 
 def groups_of(
-    patients: list[str], prints: np.ndarray, small: np.ndarray | None = None, grey: float = 0
+    patients: list[str],
+    prints: np.ndarray,
+    small: np.ndarray | None = None,
+    grey: float = 0,
+    numbered: np.ndarray | None = None,
 ) -> np.ndarray:
-    """One number per image, shared by everything that must stay on the same side of a split."""
+    """One number per image, shared by everything that must stay on the same side of a split.
+
+    `numbered` marks pictures from sets that number their patients. Two of those are told apart by the
+    numbers, not by their looks: with the skull cut away, different people's brain slices share one outline.
+    """
+    numbered = np.zeros(len(patients), dtype=bool) if numbered is None else numbered
     parent = list(range(len(patients)))
 
     def root(i: int) -> int:
@@ -78,7 +87,8 @@ def groups_of(
     for i in range(1, len(patients)):
         differing = np.bitwise_count(prints[:i] ^ prints[i]).sum(axis=1)
         for j in alike(differing, small, i, ALIKE, grey):
-            parent[root(int(j))] = root(i)
+            if not (numbered[i] and numbered[j]):
+                parent[root(int(j))] = root(i)
     return np.unique([root(i) for i in range(len(patients))], return_inverse=True)[1]
 
 
@@ -88,8 +98,10 @@ def disputed(
     prints: np.ndarray,
     small: np.ndarray | None = None,
     grey: float = 0,
+    numbered: np.ndarray | None = None,
 ) -> np.ndarray:
     """Images whose near-copy carries another label: one of the two is wrong and nobody can say which."""
+    numbered = np.zeros(len(labels), dtype=bool) if numbered is None else numbered
     bad = np.zeros(len(labels), dtype=bool)
     for group in np.unique(groups):
         members = np.flatnonzero(groups == group)
@@ -97,6 +109,8 @@ def disputed(
             close = members[np.bitwise_count(prints[members] ^ prints[i]).sum(axis=1) <= SAME]
             if small is not None:
                 close = close[np.abs(small[close] - small[i]).mean(axis=(1, 2)) < grey]
+            if numbered[i]:
+                close = close[~numbered[close] | (close == i)]
             bad[i] = len({labels[j] for j in close}) > 1
     return bad
 
@@ -137,6 +151,16 @@ def read(archive: zipfile.ZipFile, name: str, mode: str) -> Image.Image:
         return image.convert(mode)
 
 
+def toned(image: Image.Image, grey: int) -> Image.Image:
+    """A gamma that puts the median of what is not background at `grey`, for a set published washed out
+    (`median_grey` in datasets.json). Black stays black and white stays white."""
+    values = np.asarray(image, dtype=np.float32)
+    if not (values > 10).any():
+        return image
+    gamma = np.log(grey / 255) / np.log(np.clip(np.median(values[values > 10]), 11, 254) / 255)
+    return Image.fromarray(np.rint(255 * (values / 255) ** gamma).astype(np.uint8), image.mode)
+
+
 def outline(archive: zipfile.ZipFile, sample: Sample, size: tuple[int, int]) -> Image.Image:
     joined = np.zeros(size[::-1], dtype=bool)
     for name in sample.masks or ():
@@ -168,6 +192,8 @@ def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None)
         with open_set(data, dataset) as archive:
             for sample in READERS[dataset](archive):
                 image = read(archive, sample.image, mode)
+                if grey := registry[dataset].get("median_grey"):
+                    image = toned(image, grey)
                 if sample.crop:
                     left, top = (image.width - sample.crop) // 2, (image.height - sample.crop) // 2
                     image = image.crop((left, top, left + sample.crop, top + sample.crop))
@@ -215,14 +241,15 @@ def prepare(task: str, data: Path, out: Path, datasets: list[str] | None = None)
     small, grey = (np.stack(thumbs)[kept], config["same_grey"]) if thumbs else (None, 0)
     patients = [r["patient"] for r in table]
     labels = [r["label"] for r in table]
+    numbered = np.array([registry[r["dataset"]].get("numbered", False) for r in table])
 
     def grouped(who: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         theirs = [patients[i] for i in who]
         if not config.get("match_pictures", True):  # tissue tiles: bare fat looks the same from anyone
             return np.unique(theirs, return_inverse=True)[1], np.zeros(len(who), dtype=bool)
         looks = None if small is None else small[who]
-        groups = groups_of(theirs, hashes[who], looks, grey)
-        return groups, disputed(groups, [labels[i] for i in who], hashes[who], looks, grey)
+        groups = groups_of(theirs, hashes[who], looks, grey, numbered[who])
+        return groups, disputed(groups, [labels[i] for i in who], hashes[who], looks, grey, numbered[who])
 
     # Validation and test are drawn as if the sets in `train_only` were not there, so that adding pictures to
     # learn from leaves both the same people.
