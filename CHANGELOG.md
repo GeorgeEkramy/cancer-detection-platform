@@ -13,6 +13,15 @@ All notable changes to EarlyLight are recorded here, in the format of
   ([#243](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/243)). `--device cuda` refuses to start
   without a graphics card instead of training on the CPU, `--log FILE` saves every line shown, and
   `deploy/train_window.py` opens the run in a console window of its own on Windows, on the GPU.
+- A second brain MRI model, taught from BRISC, Boston gliomas and Seoul meningiomas and healthy brains, was scored
+  once on new hospitals with limits fixed before training ([#242](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/242)):
+  it called a tumour on 39% of glioma-set slices away from the tumour and 12% of meningioma-set ones (limit 10%), and
+  called 5.9% of London pituitary tumours "no tumour" (limit 5%) while never naming the pituitary type. Every figure
+  is published in [`docs/results/brain-second.json`](docs/results/brain-second.json); the check stays withdrawn.
+- The brain fetcher reads OpenNeuro runs that list notes without a scan, retries a refused range request, reads a
+  packed scan with stray bytes after its gzip stream, and asks for sixteen pieces of a large archive at a time.
+  New test sets: MOTUM gliomas and metastases, OpenNeuro olfactory groove meningiomas, and London pituitary patients
+  no version had read.
 
 ## [1.4.0] - 2027-01-01
 

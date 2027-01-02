@@ -25,7 +25,8 @@ This page states what it is designed for. It is not a permission to use it in ca
 
 Code to train cervix smear, thyroid ultrasound and mammography checks exists. No model of them is released, so the app
 does not offer their answers. The brain MRI check was withdrawn on 1 January 2027, after it mostly could not answer
-scans from other hospitals ([figures](model-card-brain.md#tested-on-other-hospitals)).
+scans from other hospitals; a second version tested once on new hospitals on 2 January 2027 missed its limits too
+([figures](model-card-brain.md#tested-on-other-hospitals)).
 
 ## Who the data came from
 

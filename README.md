@@ -152,23 +152,30 @@ answer is never a reason to skip follow-up, and a malignant one is not a diagnos
 
 ### Brain MRI (withdrawn)
 
-One T1 slice: no tumour, glioma, meningioma or pituitary tumour. **Taken out of the app on 1 January 2027**: on scans
-from hospitals it had never seen, it mostly could not answer. [Model card](docs/model-card-brain.md).
+One T1 slice: no tumour, glioma, meningioma or pituitary tumour. **Taken out of the app on 1 January 2027.** The first
+version mostly could not answer scans from other hospitals; a second version, taught from Boston and Seoul scans too,
+was tested once on new hospitals on 2 January 2027 and missed its limits as well. [Model card](docs/model-card-brain.md).
 
-| One slice a patient, limits fixed before any scan was downloaded ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)) | Glioma, Boston | Pituitary, London | Meningioma, Seoul* |
+| One slice a patient, limits fixed before training ([#242](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/242)) | Glioma, MOTUM | Meningioma, OpenNeuro | Pituitary, London (unread) |
 |---|---|---|---|
-| Patients | 44 | 68 | 89 |
-| No answer, "not sure" or refused (limit 50%) | **77%** | **96%** | 48% |
-| Tumours called "no tumour" (limit 5%) | 0% | 4.4% | **35%** |
-| Tumour named | 23% | 0% | 17% |
+| Patients | 29 | 35 | 34 |
+| No answer, "not sure" or refused (limit 50%) | 10% | 5.7% | 29% |
+| Tumours called "no tumour" (limit 5%) | 0% | 0% | **5.9%** |
+| Tumour named right | 86% | 94% | **0%** |
+| Slices away from any tumour called a tumour (limit 10%) | **39%** | **12%** | 3.9% |
 
-\* Not a fair test: these scans come with the skull cut away and my conversion washed them out. The withdrawal rests on
-the other two ([why](docs/model-card-brain.md#meningiomas-measured-but-not-a-fair-test),
+All three sets missed at least one limit: glioma and meningioma on calls of a tumour away from the tumour, pituitary on
+calling 2 of 34 "no tumour" and never naming the pituitary type (22 were called glioma). Full figures:
+[version 2](docs/results/brain-second.json).
+
+The first version ([#37](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/37)) gave no answer to 77%
+of Boston gliomas and 96% of London pituitary tumours; its Seoul meningiomas were not a fair test
+([why](docs/model-card-brain.md#meningiomas-measured-but-not-a-fair-test),
 [figures](docs/results/brain-independent.json)).
 
-On the public collections it was built from it had scored 98.7% and 97.1%. Those carry no patient numbers, and the
-"outside" one shared pictures with the training set, so they could not show this
-([why](docs/model-card-brain.md#why-the-scores-flatter-it)).
+On the public collections they were built from, version 2 scored 98.0% and 94.8% right (version 1: 98.7% and 97.1%).
+BRISC numbers no patients, and the "outside" collection shared pictures with the training set, so those could not
+show this ([why](docs/model-card-brain.md#why-the-scores-flatter-it)).
 
 ### Skin spot photograph
 

@@ -10,7 +10,7 @@ Retrospective measurements on public data, made on the exported model files. Det
 | Model | Held-out test | Outside test | Weakest point |
 |---|---|---|---|
 | [Breast ultrasound](model-card-breast.md) | 360 cases, AUC 0.926 | 264 cases in Spain, AUC 0.909; 252 in Poland, AUC 0.867 | BI-RADS 3: 2 of 7 cancers called benign. Outlines fall from Dice 0.86 to 0.72 |
-| [Brain MRI](model-card-brain.md), withdrawn | 853 pictures, AUC 1.000 | 112 patients at two other hospitals: no answer for 77% and 96% | Does not hold on other hospitals' [scans](model-card-brain.md#tested-on-other-hospitals) |
+| [Brain MRI](model-card-brain.md), withdrawn | version 2: 1,024 pictures, AUC 1.000 | version 2: 98 patients in three new test sets; false alarms away from the tumour 39% and 12%, no pituitary tumour named | Does not hold on other hospitals' [scans](model-card-brain.md#tested-on-other-hospitals) |
 | [Skin spot](model-card-skin.md) | 327 cases, AUC 0.980 | 1,794 crops from another camera, AUC 0.748 | Most harmless test spots never biopsied; darker skin untested |
 | [Survival](model-card-survival.md) | Concordance 0.659 (alive) | 1,521 CPTAC patients, 0.646 | No treatment or molecular markers; patients of 1999 to 2013 |
 
@@ -89,7 +89,7 @@ Reporting items for AI in medical imaging (Tejani et al., *Radiology: Artificial
 | 30 | Robustness or sensitivity analysis | Partly | One outside hospital; scanner variation is being worked on ([#66](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/66)) |
 | 31 | Explainability | Partly | Heat map and outline shown; not evaluated |
 | 32 | Evaluation on internal data | Done | Model cards |
-| 33 | Testing on external data | Partly | Good for breast (one hospital); the brain check failed it and is withdrawn |
+| 33 | Testing on external data | Partly | Good for breast (one hospital); the brain check failed it twice and is withdrawn |
 | 34 | Trial registration | Missing | Not a trial yet |
 | 35 | Numbers included and excluded | Partly | Counts and flow diagrams in the [wiki](../wiki/Data-and-splits.md#where-each-released-checks-pictures-went); reasons for exclusion not counted one by one |
 | 36 | Demographics of each part | Missing | The data records no age or ethnicity |
