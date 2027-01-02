@@ -40,7 +40,7 @@ nobody can say which one is urgent.
 | Area | Feature | Status |
 |---|---|---|
 | **Images** | Breast ultrasound: benign or malignant, with the lesion outlined and measured | [Model ready](#results) |
-| | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Withdrawn](#brain-mri-withdrawn): on other hospitals' scans it mostly gave no answer |
+| | Brain MRI: glioma, meningioma, pituitary tumour or none, with the tumour outlined | [Withdrawn](#brain-mri-withdrawn): on other hospitals' scans the first version mostly gave no answer and the second called too many tumours away from the tumour |
 | | Skin spot photograph: benign, precancer or malignant, using the patient's answers too (itch, growth, bleeding) | [Model ready](#skin-spot-photograph) |
 | | Colon tissue tile (H&E): tumour or not | [Model ready](#colon-tissue-tile) |
 | | Heat map of what the model looked at; "not sure, examine" when it cannot tell; refusal of the wrong kind of image, first by [a small model that names the kind](docs/model-card-kinds.md), then by the check itself | [Breast](docs/model-card-breast.md#wrong-pictures), [skin](docs/model-card-skin.md#wrong-pictures) and [colon](docs/model-card-colon.md#wrong-pictures) ready |
@@ -260,7 +260,7 @@ Two large models trained on other pictures were tried on the same splits (`pytho
 are, with a logistic regression on their frozen features, and for breast also adapted with LoRA (`--adapt`, Hu et al.,
 2021), which trains small additions inside them.
 
-| AUC · balanced accuracy (parameters) | Breast, unseen patients | Breast, unseen hospital | Brain, unseen pictures | Brain, outside collection |
+| AUC · balanced accuracy (parameters) | Breast, unseen patients | Breast, unseen hospital | Brain (version 1), unseen pictures | Brain (version 1), outside collection |
 |---|---|---|---|---|
 | **Ours: EfficientNet-B0, fine-tuned** (4M) | **0.926 · 86%** | **0.909 · 82%** | **1.000 · 99%** | **0.996 · 97%** |
 | BiomedCLIP ViT-B/16, adapted with LoRA (86M) | 0.915 · 83% | 0.881 · 75% | not run | not run |
@@ -273,8 +273,8 @@ that difference include zero (patients resampled 2,000 times,
 [figures](docs/results/compare-breast.json)), so these numbers do not show that either is better. One figure goes the
 other way: at 95% specificity, DINOv2 with LoRA finds 71% of cancers in unseen patients against our 62%. Settings were
 chosen on validation patients; each adapted model is a single run, ours is three averaged and also draws the outline.
-On the brain sets part of our lead may come from learning the look of the collections, and on other hospitals' scans
-that model could mostly not answer ([withdrawn](#brain-mri-withdrawn)).
+On the brain sets part of our lead may come from learning the look of the collections; those columns were measured on
+version 1 before it failed on other hospitals' scans, and the check is [withdrawn](#brain-mri-withdrawn).
 
 ### Survival
 
@@ -384,11 +384,13 @@ in Colab. The main ones:
 | [BUSI](https://doi.org/10.1016/j.dib.2019.104863) | 780 breast ultrasound images with outlines | **Egypt** | CC BY 4.0 | Training |
 | [BUS-UCLM](https://data.mendeley.com/datasets/7fvgj4jsp7) | 683 breast ultrasound images with outlines | Spain | CC BY 4.0 | Outside test |
 | [BrEaST-Lesions-USG](https://www.cancerimagingarchive.net/collection/breast-lesions-usg/) | 256 breast ultrasound images with BI-RADS grades, one a patient | Poland | CC BY 4.0 | Outside test |
-| [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training |
+| [BRISC 2025](https://doi.org/10.1038/s41597-026-06753-y) | Brain MRI with outlines | Several sources | CC BY 4.0 | Training (version 2) |
 | [PMRAM](https://data.mendeley.com/datasets/m7w55sw88b) | Brain MRI images, 938 used after removing copies | Bangladesh | CC BY 4.0 | Outside test |
-| [ReMIND](https://doi.org/10.7937/3RAG-D070) | Brain MRI before surgery, 44 glioma patients | USA (Boston) | CC BY 4.0 | Test on unseen patients (check withdrawn) |
-| [Zenodo 5945963](https://zenodo.org/records/5945963) | Brain MRI of meningiomas and normal brains, skull cut away | South Korea | CC BY 4.0 | Test on unseen patients (check withdrawn) |
-| [Figshare 27894084](https://doi.org/10.6084/m9.figshare.27894084) | Brain MRI of pituitary tumours, every second patient | UK (London) | CC BY 4.0 | Test on unseen patients (check withdrawn) |
+| [ReMIND](https://doi.org/10.7937/3RAG-D070) | Brain MRI before surgery, 44 glioma patients | USA (Boston) | CC BY 4.0 | Training (version 2); version 1 test (check withdrawn) |
+| [Zenodo 5945963](https://zenodo.org/records/5945963) | Brain MRI of meningiomas and normal brains, skull cut away | South Korea | CC BY 4.0 | Training (version 2); version 1 test, not a fair one (check withdrawn) |
+| [Figshare 27894084](https://doi.org/10.6084/m9.figshare.27894084) | Brain MRI of pituitary tumours, every second patient | UK (London) | CC BY 4.0 | Test (versions 1 and 2, check withdrawn); its unread patients are the version 2 test |
+| [MOTUM](https://doi.gin.g-node.org/10.12751/g-node.tvzqc5/) | Brain MRI of high-grade gliomas and metastases, with outlines | Several hospitals | CC BY 4.0 | Test (version 2, check withdrawn) |
+| [OpenNeuro ds007345](https://openneuro.org/datasets/ds007345) | Brain MRI of olfactory groove meningiomas before surgery | Russia | CC0 1.0 | Test (version 2, check withdrawn) |
 | [BDNeuro-MRI](https://data.mendeley.com/datasets/zwr4ntf94j) | 5,941 brain MRI images | Bangladesh | CC BY 4.0 | **Left out**: copies |
 | [Brain Cancer MRI 2026](https://data.mendeley.com/datasets/82mtzd8x72) | 1,137 brain MRI images | Not stated | CC BY 4.0 | **Left out**: copies |
 | [Kather 2016](https://zenodo.org/records/53169) | 4,121 of 5,000 colon tissue tiles from 10 slides | Germany | CC BY 4.0 | Training |
