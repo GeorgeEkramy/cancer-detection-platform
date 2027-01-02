@@ -59,7 +59,12 @@ def login(body: LoginRequest, request: Request, response: Response, auth: Auth) 
 def options(request: Request) -> dict:
     """What a visitor can do without being given an account."""
     settings = request.app.state.settings
-    return {"demo": settings.demo, "signup": settings.signup, "sso": settings.sso_enabled}
+    return {
+        "demo": settings.demo,
+        "signup": settings.signup,
+        "sso": settings.sso_enabled,
+        "dicomweb": settings.dicomweb_enabled,
+    }
 
 
 def _app_home(request: Request) -> str:

@@ -56,7 +56,7 @@ No user has been interviewed or observed. These are assumptions to check with cl
 | W2 | A result keeps the model and version that gave it and cannot be altered by the client | Done |
 | W3 | Outcomes can be recorded and compared with what the model and the clinician said | Done |
 | W4 | Reports can be exported as FHIR | Done |
-| W5 | Studies arrive from a hospital system over DICOMweb | Not built |
+| W5 | Studies arrive from a hospital system over DICOMweb | Done: the Check page can search the hospital's DICOMweb archive (QIDO-RS) by patient name, patient ID, accession number or date, and bring one WADO-RS rendered picture (PNG or JPEG) into the check; the picture passes through server memory only, nothing is stored or logged, requests go only to the configured archive with redirects refused, and the feature is off until `EARLYLIGHT_DICOMWEB_URL` is set. Tested with a stand-in archive in `backend/tests/test_dicomweb.py`; not yet tried with a live hospital PACS |
 | W6 | Single sign-on with a hospital's identity provider | Done for OpenID Connect providers: authorization code with PKCE, signed ID token checks (asymmetric keys, issuer, audience, expiry, nonce), a member account created on first visit, optional allowed verified email domains; SAML is not supported. Tested with a stand-in provider in `backend/tests/test_sso.py`; not yet tried with a real hospital provider |
 
 ### Quality

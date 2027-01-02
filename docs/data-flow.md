@@ -28,6 +28,7 @@ flowchart LR
   counts[("Rate-limit counters:<br/>memory, database or Redis")]
   log["Request log on standard output"]
   idp["Hospital sign-in provider<br/>(OpenID Connect), only if switched on"]
+  archive["Hospital archive<br/>(DICOMweb), only if switched on"]
 
   picture -->|"POST /api/v1/analyse"| check
   check -->|"answer, probability, outline, heat map"| shown
@@ -39,6 +40,9 @@ flowchart LR
   acct --> db
   acct -->|"browser sent there to sign in;<br/>code and signed identity come back"| idp
   server -->|"asks for public keys, exchanges the code"| idp
+  server -->|"study searches and one image request;<br/>only the configured archive"| archive
+  archive -->|"study list, one rendered PNG or JPEG<br/>(kept in memory only)"| check
+  check -->|"the picture, as if uploaded"| shown
   server --> counts
   server --> log
   papers --> local
@@ -53,6 +57,12 @@ hospital's OpenID Connect provider to sign in, and the server asks that provider
 one-time code. No picture, report, case or password is sent to it; what comes back is the signed identity (provider
 subject, username, email address).
 
+If a hospital switches on its DICOMweb archive, the server asks only that configured archive: QIDO-RS searches for
+studies, series and images (search terms and study numbers travel in request bodies, not addresses), and one WADO-RS
+rendered picture for the image the clinician chooses. Study lists pass to the browser; the one picture is passed on
+from memory to the browser and is not stored. Logs and audit rows record that a search or import happened, never the
+patient's name, ID, study details or DICOM identifiers.
+
 ## Each kind of data
 
 | Data | Leaves the device? | Stored on the server? | Protection | Removed when |
@@ -65,6 +75,7 @@ subject, username, email address).
 | Username | Yes | Yes, in plain text | | Account deleted (but see the audit log) |
 | Password | Yes | Argon2id hash only | Rate limited | Account deleted |
 | Hospital sign-in link: provider issuer and subject, email address if the provider sends one | To the hospital's provider, if switched on | Yes, on the account | Signed identity checked; optional allowed email domains; only the sign-in code is exchanged | Account deleted |
+| Hospital archive requests: search terms, DICOM study/series/image identifiers | To the hospital's DICOMweb archive, if switched on | No. The rendered picture is passed to the browser from memory and not stored; logs and audit rows hold no patient details or identifiers | Address fixed in server settings, https in production, redirects refused, answers size-limited, only PNG or JPEG pictures accepted | Straight after the request |
 | Recovery code, refresh token | Yes | SHA-256 digest only | Refresh token in an `HttpOnly`, `SameSite=Strict` cookie, used once | Account deleted |
 | Authenticator secret | Shown to you once | Encrypted | | Turned off, password reset or account deleted |
 | API key | Shown to you once | Keyed digest, first characters and name | Can analyse and estimate, never read the worklist | Deleted, password reset or account deleted |

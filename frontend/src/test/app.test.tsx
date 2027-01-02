@@ -21,9 +21,10 @@ function server(answers: Record<string, unknown>, username = "mona", options: Re
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : init?.body;
     sent.push({ url, method: init?.method ?? "GET", body, headers: new Headers(init?.headers) });
     if (url.endsWith("/auth/refresh")) return username ? json({ access_token: "t", username, role: "member" }) : json({}, 401);
-    if (url.endsWith("/auth/options")) return json({ demo: true, signup: true, sso: false, ...options });
+    if (url.endsWith("/auth/options")) return json({ demo: true, signup: true, sso: false, dicomweb: false, ...options });
     const found = Object.entries(answers).find(([end]) => url.split("?")[0]!.endsWith(end));
-    return found ? json(found[1]) : json({ message: "That could not be found. It may have been removed." }, 404);
+    if (!found) return json({ message: "That could not be found. It may have been removed." }, 404);
+    return found[1] instanceof Response ? found[1] : json(found[1]);
   }));
   return sent;
 }
@@ -327,5 +328,74 @@ describe("the other pages", () => {
     const names = groups.flatMap((g) => g.cancers.flatMap((c) => (typeof c === "string" ? [c] : [c.name, c.note])));
     expect([...CANCER_WORDS].sort()).toEqual([...names].sort());
     expect(Object.keys(GROUPS)).toEqual(groups.map((g) => g.group));
+  });
+});
+describe("a hospital archive", () => {
+  const STUDY = "1.2.840.113619.2.55.3.604688119.1";
+  const SERIES = "1.2.840.113619.2.55.3.604688119.2";
+  const INSTANCE = "1.2.840.113619.2.55.3.604688119.3";
+  const STUDY_ROW = {
+    study: STUDY,
+    patient_name: "Doe^Jane",
+    patient_id: "P-42",
+    study_date: "20260105",
+    description: "Breast ultrasound",
+    modalities: ["US"],
+    series_count: 1,
+    instances_count: 1,
+  };
+  const SERIES_ROW = { series: SERIES, description: "Lesion", modality: "US", number: 1, instances_count: 1 };
+  const INSTANCE_ROW = { instance: INSTANCE, number: 1 };
+
+  it("offers the archive only when the server has one set up", async () => {
+    server({ "/models": MODELS });
+    renderApp("/");
+    await screen.findByLabelText("Choose a picture", { selector: "input" });
+    expect(screen.queryByRole("button", { name: "From hospital archive" })).not.toBeInTheDocument();
+  });
+
+  it("searches, brings one rendered picture in and never puts the patient name in the address", async () => {
+    const sent = server(
+      {
+        "/models": MODELS,
+        "/dicomweb/studies": [STUDY_ROW],
+        "/dicomweb/series": [SERIES_ROW],
+        "/dicomweb/instances": [INSTANCE_ROW],
+        "/dicomweb/image": new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), { headers: { "Content-Type": "image/png" } }),
+        "/analyse/breast": ANSWER,
+      },
+      "mona",
+      { dicomweb: true },
+    );
+    renderApp("/");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "From hospital archive" }));
+    expect(screen.getByRole("heading", { name: "Search the hospital archive" })).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Patient name"), "Doe");
+    await user.type(screen.getByLabelText("Study date (optional)"), "2026-01-05");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(await screen.findByText("Doe^Jane")).toBeInTheDocument();
+    const search = sent.find((s) => s.url.endsWith("/dicomweb/studies"))!;
+    expect(search.method).toBe("POST");
+    expect(search.url).not.toContain("Doe");
+    expect(search.body).toEqual({ name: "Doe", date: "2026-01-05" });
+
+    await user.click(screen.getByRole("button", { name: "Choose Breast ultrasound" }));
+    await user.selectOptions(await screen.findByLabelText("Series"), SERIES);
+    const use = await screen.findByRole("button", { name: "Use this picture" });
+    await vi.waitFor(() => expect(use).toBeEnabled());
+    expect(await problems()).toEqual([]);
+    await user.click(use);
+
+    expect(await screen.findByAltText("The picture you chose")).toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.queryByRole("heading", { name: "Search the hospital archive" })).not.toBeInTheDocument());
+    const picture = sent.find((s) => s.url.endsWith("/dicomweb/image"))!;
+    expect(picture.url).not.toContain(STUDY);
+    expect(picture.body).toEqual({ study: STUDY, series: SERIES, instance: INSTANCE });
+
+    await user.click(screen.getByRole("button", { name: "Check the picture" }));
+    expect(await screen.findByText("Probability of malignancy: 94%")).toBeInTheDocument();
   });
 });

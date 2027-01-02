@@ -31,6 +31,7 @@ from ..services.account import AccountService
 from ..services.api_keys import ApiKeyService
 from ..services.auth import AuthService
 from ..services.cases import CaseService
+from ..services.dicomweb import DicomWebClient
 from ..services.second_factor import SecondFactorService
 from ..services.sso import SsoService
 
@@ -116,6 +117,16 @@ def sso_service(
 
 
 Sso = Annotated[SsoService, Depends(sso_service)]
+
+
+def archive_client(request: Request) -> DicomWebClient:
+    archive = request.app.state.dicomweb
+    if archive is None:
+        raise NotFoundError("The hospital archive is not set up on this server.")
+    return archive
+
+
+Archive = Annotated[DicomWebClient, Depends(archive_client)]
 
 
 def account_service(

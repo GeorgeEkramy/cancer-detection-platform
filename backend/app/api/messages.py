@@ -17,6 +17,12 @@ LABELS = {
     "recovery_code": "Recovery code",
     "role": "Role",
     "username": "Username",
+    "accession": "Accession number",
+    "date": "Date",
+    "instance": "Image",
+    "patient_id": "Patient ID",
+    "series": "Series",
+    "study": "Study",
 }
 
 # pydantic's error type -> (sentence, the name of the limit in its context)

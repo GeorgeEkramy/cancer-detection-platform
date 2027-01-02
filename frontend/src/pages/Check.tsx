@@ -1,13 +1,14 @@
 /** Choose a picture, give your own reading if you like, then see the model's. */
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ImageUp, Sparkles } from "lucide-react";
+import { ImageUp, Search, Sparkles } from "lucide-react";
 import { type DragEvent, useEffect, useRef, useState } from "react";
 import { AboutPatient, type PatientAnswers } from "../components/AboutPatient";
 import { Finding } from "../components/Finding";
+import { HospitalArchive } from "../components/HospitalArchive";
 import { ScanView } from "../components/ScanView";
 import { Button, Card, cx, ErrorNote, Loading, PageHeader, Select } from "../components/ui";
 import { msg, t } from "../i18n";
-import { analyse, get } from "../lib/api";
+import { analyse, authOptions, get } from "../lib/api";
 import { asPng, looksDicom, openPicture } from "../lib/dicom";
 import { AppError } from "../lib/errors";
 import { ANSWERS, CHECKS, CHECK_WORDS, classesOf } from "../lib/labels";
@@ -25,6 +26,7 @@ const EXAMPLES: Record<string, { file: string; credit: string }> = {
 
 export default function Check() {
   const models = useQuery({ queryKey: ["models"], queryFn: () => get<Models>("/models") });
+  const options = useQuery({ queryKey: ["auth-options"], queryFn: authOptions });
   const installed = Object.keys(models.data ?? {});
   const [chosen, setChosen] = useState("breast");
   const task = installed.includes(chosen) ? chosen : (installed[0] ?? chosen);
@@ -35,6 +37,7 @@ export default function Check() {
   const [patient, setPatient] = useState<PatientAnswers>({});
   const [problem, setProblem] = useState<unknown>(null);
   const [over, setOver] = useState(false);
+  const [archive, setArchive] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const check = useMutation({
     mutationFn: (sent: { task: string; file: Blob; answers?: PatientAnswers }) => analyse(sent.task, sent.file, sent.answers),
@@ -185,9 +188,23 @@ export default function Check() {
                   <Sparkles aria-hidden className="size-4" /> {t("Try an example")}
                 </Button>
               )}
+              {options.data?.dicomweb && (
+                <Button onClick={() => setArchive(!archive)} aria-expanded={archive}>
+                  <Search aria-hidden className="size-4" /> {t("From hospital archive")}
+                </Button>
+              )}
             </div>
             {!installed.length && <p className="mt-3 text-sm">{t("This check is not installed on this server.")}</p>}
           </Card>
+          {archive && options.data?.dicomweb && (
+            <HospitalArchive
+              onUse={(blob) => {
+                void take(blob);
+                setArchive(false);
+              }}
+              onClose={() => setArchive(false)}
+            />
+          )}
         </div>
 
         <div className="space-y-4" aria-live="polite">

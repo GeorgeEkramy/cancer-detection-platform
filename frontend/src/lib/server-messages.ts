@@ -2,8 +2,21 @@
 import { msg } from "../i18n";
 
 export const SERVER_MESSAGES = [
+  msg("Accession number"),
   msg("An API key can only analyse pictures. Sign in to do this."),
+  msg("Date"),
+  msg("Image"),
+  msg("Patient ID"),
+  msg("Search by a patient name, patient ID, accession number or date."),
+  msg("Series"),
+  msg("Study"),
   msg("Survival estimates are not installed on this server."),
+  msg("That study or image was not found in the hospital archive."),
+  msg("The hospital archive could not be reached. Please try again."),
+  msg("The hospital archive is not set up on this server."),
+  msg("The hospital archive refused the request. Check its address and sign-in settings."),
+  msg("The hospital archive sent an answer that could not be read."),
+  msg("The scan from the hospital archive is too large to open here."),
   msg("The answers about the patient could not be read. Check them and try again."),
   msg("There are no records of this cancer to estimate from."),
   msg("An administrator account cannot be deleted here."),

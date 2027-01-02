@@ -2,7 +2,7 @@
  * API client. The access token lives in memory only, so injected scripts cannot
  * read it from storage; the refresh token is an HttpOnly cookie.
  */
-import type { Analysis, Session } from "./types";
+import type { Analysis, ArchiveInstance, ArchiveSeries, ArchiveStudy, Session } from "./types";
 import { AppError, type Problem, type Values } from "./errors";
 import { msg } from "../i18n";
 
@@ -98,11 +98,21 @@ export async function login(username: string, password: string, code?: string): 
   );
 }
 
-/** What this server lets a visitor do: try the shared demo, create an account, use hospital sign-in. */
-export async function authOptions(): Promise<{ demo: boolean; signup: boolean; sso: boolean }> {
+/**
+ * What this server lets a visitor do: try the shared demo, create an account, use hospital sign-in,
+ * or bring studies in from a hospital archive.
+ */
+export async function authOptions(): Promise<{ demo: boolean; signup: boolean; sso: boolean; dicomweb: boolean }> {
   const response = await call("/auth/options", {});
-  const body = response.ok ? await read<{ demo?: boolean; signup?: boolean; sso?: boolean }>(response) : {};
-  return { demo: body.demo === true, signup: body.signup === true, sso: body.sso === true };
+  const body = response.ok
+    ? await read<{ demo?: boolean; signup?: boolean; sso?: boolean; dicomweb?: boolean }>(response)
+    : {};
+  return {
+    demo: body.demo === true,
+    signup: body.signup === true,
+    sso: body.sso === true,
+    dicomweb: body.dicomweb === true,
+  };
 }
 
 export async function demoLogin(): Promise<Session> {
@@ -196,6 +206,39 @@ export async function post<T>(path: string, body: unknown, method: "POST" | "PAT
 
 export async function remove(path: string): Promise<void> {
   await authorised(path, { method: "DELETE" }); // failures are thrown there
+}
+
+/** Searches of the hospital archive go in the body, not the address, so names stay out of logs. */
+export type ArchiveSearchBy = "name" | "patient_id" | "accession";
+
+export async function archiveStudies(by: ArchiveSearchBy, term: string, date: string): Promise<ArchiveStudy[]> {
+  const body: Record<string, string> = { [by]: term };
+  if (date) body.date = date;
+  return post<ArchiveStudy[]>("/dicomweb/studies", body);
+}
+
+export function archiveSeries(study: string): Promise<ArchiveSeries[]> {
+  return post<ArchiveSeries[]>("/dicomweb/series", { study });
+}
+
+export function archiveInstances(study: string, series: string): Promise<ArchiveInstance[]> {
+  return post<ArchiveInstance[]>("/dicomweb/instances", { study, series });
+}
+
+/** One rendered picture from the archive. It passes through memory and is not kept. */
+export async function archiveImage(study: string, series: string, instance: string): Promise<Blob> {
+  const response = await authorised("/dicomweb/image", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ study, series, instance }),
+  });
+  try {
+    const picture = await response.blob();
+    if (picture.type !== "image/png" && picture.type !== "image/jpeg") throw new Error();
+    return picture;
+  } catch {
+    throw new AppError(msg("The answer from the server could not be read. Please try again."), {}, 502);
+  }
 }
 
 export async function download(path: string, filename: string): Promise<void> {
