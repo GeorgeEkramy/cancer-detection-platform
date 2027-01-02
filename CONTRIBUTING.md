@@ -70,8 +70,11 @@ New code keeps to the same shape: the services do not import FastAPI or SQLAlche
 `backend/app/api/deps.py`, and anything a deployment may want to change is a setting in
 `backend/app/core/config.py`, not a constant buried in a function.
 
-Before a release that changes what the app shows, record the README's video again and commit both files
-(the server needs the released models and `EARLYLIGHT_SIGNUP=true`):
+Before a release that changes what the app shows, record the README's video again and commit both files.
+The server needs the released models (`python deploy/get_models.py`), the built web app
+(`cd frontend && npm run build`), `EARLYLIGHT_STATIC_DIR=frontend/dist`, `EARLYLIGHT_SIGNUP=true`, and the hospital
+archive switched on at `EARLYLIGHT_DICOMWEB_URL=http://127.0.0.1:8765/dicom-web`: the script starts a small stand-in
+DICOMweb archive on that port itself and stops with a message if the server was not given the matching address.
 
 ```bash
 pip install playwright==1.65.3 imageio-ffmpeg && python -m playwright install chromium

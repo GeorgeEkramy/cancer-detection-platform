@@ -41,6 +41,13 @@ All notable changes to EarlyLight are recorded here, in the format of
   New test sets: MOTUM gliomas and metastases, OpenNeuro olfactory groove meningiomas, and London pituitary patients
   no version had read.
 
+### Changed
+
+- The README's walkthrough video and its description were recorded again with the current app, now showing a study
+  coming in from the hospital archive (a stand-in archive that `deploy/record_demo.py` starts itself), and
+  `CONTRIBUTING.md` says which settings recording needs
+  ([#252](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/252)).
+
 ## [1.4.0] - 2027-01-01
 
 The brain MRI check is withdrawn: on scans from hospitals it had never seen, it mostly gave no answer. More checks were
