@@ -823,5 +823,9 @@
  "The hospital archive refused the request. Check its address and sign-in settings.": "Архив больницы отклонил запрос. Проверьте адрес и параметры входа.",
  "The hospital archive sent an answer that could not be read.": "Архив больницы прислал ответ, который не удалось прочитать.",
  "The scan from the hospital archive is too large to open here.": "Снимок из архива больницы слишком велик, чтобы открыть его здесь.",
- "Use this picture": "Использовать это изображение"
+ "Use this picture": "Использовать это изображение",
+ "Organ of lesion {number}": "Орган очага {number}",
+ "such as liver or lung": "например, печень или лёгкое",
+ "RECIST 1.1 takes at most two target lesions from one organ: {count} are from {organ}.": "RECIST 1.1 допускает не более двух целевых очагов из одного органа: {count} из них приходятся на орган «{organ}».",
+ "Lymph node": "Лимфоузел"
 }

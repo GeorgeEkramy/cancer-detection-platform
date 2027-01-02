@@ -41,6 +41,17 @@ describe("RECIST 1.1", () => {
     expect(assess([visit("2026-03", [10]), visit("2026-01", [30])]).map((a) => a.sum)).toEqual([30, 10]);
     expect(problems(visit("2026-01", [8, 12]))).toEqual([{ kind: "too-small", id: "0" }]);
   });
+
+  it("allows two target lesions from one organ and flags a third, ignoring case and spacing", () => {
+    const at = (id: string, mm: number, organ?: string): Visit["lesions"][number] => ({ id, node: false, mm, ...(organ === undefined ? {} : { organ }) });
+    const two = visit("2026-01", [20, 18, 14], { lesions: [at("1", 20, "Liver"), at("2", 18, " liver "), at("3", 14, "Lung")] });
+    expect(problems(two)).toEqual([]);
+    const three = visit("2026-01", [20, 18, 16, 14, 12], {
+      lesions: [at("1", 20, "Liver"), at("2", 18, " liver "), at("3", 16, "LIVER"), at("4", 14, "Lung"), at("5", 12)],
+    });
+    // No organ was given for the last one, so only the liver is counted.
+    expect(problems(three)).toEqual([{ kind: "two-per-organ", organ: "Liver", count: 3 }]);
+  });
 });
 
 describe("sizes in a report", () => {

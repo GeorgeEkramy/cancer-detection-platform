@@ -7,13 +7,15 @@ import { tumoursIn } from "../lib/patient/tumours";
 /** The visits as the response table would judge them for a case. */
 function judged(id: string) {
   const demo = CASES.find((c) => c.id === id)!;
-  const { chosen, nodes, fresh } = matched(demo);
+  const { chosen, nodes, fresh, organs } = matched(demo);
   return demo.visits.flatMap(({ date, text }, i): Visit[] => {
     const sizes = findMeasurements(text);
     if (demo.visits[i]!.targets) expect(sizes.length, `${id} visit ${i + 1}`).toBe(demo.visits[i]!.targets!.length);
     const lesions = sizes.flatMap(({ sides }, j) => {
       const lesion = chosen[`${i + 1}:${j}`];
-      return lesion ? [{ id: lesion, node: !!nodes[lesion], mm: nodes[lesion] ? sides.at(-1)! : sides[0]! }] : [];
+      return lesion
+        ? [{ id: lesion, node: !!nodes[lesion], mm: nodes[lesion] ? sides.at(-1)! : sides[0]!, ...(organs[lesion] ? { organ: organs[lesion] } : {}) }]
+        : [];
     });
     return sizes.length ? [{ date, lesions, newLesions: fresh[i + 1] }] : [];
   });

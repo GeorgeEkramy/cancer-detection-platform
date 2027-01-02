@@ -5,9 +5,21 @@ import { dayOf, decimal, percent, whole } from "../lib/format";
 import { findMeasurements } from "../lib/patient/measurements";
 import { assess, problems, type Visit as Measured } from "../lib/patient/recist";
 import type { Visit } from "../pages/PatientFile";
-import { Badge, Card, Table, Warning } from "./ui";
+import { Badge, Card, Field, Table, Warning } from "./ui";
 
 const LESIONS = ["1", "2", "3", "4", "5"];
+/** Common places a target lesion is found, offered as suggestions; the organ field stays free text. */
+const ORGANS = [
+  msg("Liver"),
+  msg("Lung"),
+  msg("Lymph node"),
+  msg("Breast"),
+  msg("Colon or rectum"),
+  msg("Bone"),
+  msg("Brain"),
+  msg("Kidney"),
+  msg("Adrenal gland"),
+];
 const SAID: Record<string, string> = {
   baseline: msg("Baseline"),
   complete: msg("Complete response"),
@@ -24,6 +36,7 @@ export interface Matching {
   chosen: Record<string, string>;
   nodes: Record<string, boolean>;
   fresh: Record<string, boolean>;
+  organs?: Record<string, string>;
 }
 
 export function Response({ visits, start }: { visits: Visit[]; start?: Matching }) {
@@ -32,6 +45,7 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
   const [chosen, setChosen] = useState<Record<string, string>>(start?.chosen ?? {});
   const [nodes, setNodes] = useState<Record<string, boolean>>(start?.nodes ?? {});
   const [fresh, setFresh] = useState<Record<string, boolean>>(start?.fresh ?? {});
+  const [organs, setOrgans] = useState<Record<string, string>>(start?.organs ?? {});
   const [others, setOthers] = useState<Record<string, Measured["others"]>>({});
   if (!found.some((list) => list.length)) return null;
 
@@ -46,8 +60,9 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
       const at = sizes.findIndex((_, j) => chosen[`${visit.id}:${j}`] === id);
       if (at < 0) return [];
       const { sides } = sizes[at]!;
+      const organ = organs[id]?.trim();
       // RECIST: the longest diameter, but the short axis for a lymph node.
-      return [{ id, node: !!nodes[id], mm: nodes[id] ? sides.at(-1)! : sides[0]! }];
+      return [{ id, node: !!nodes[id], mm: nodes[id] ? sides.at(-1)! : sides[0]!, ...(organ ? { organ } : {}) }];
     }),
   }));
   const used = LESIONS.filter((id) => measured.some((v) => v.lesions.some((l) => l.id === id)));
@@ -117,12 +132,35 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
           {t("Lesion {number} is a lymph node", { number: id })}
         </label>
       ))}
+      {used.length > 0 && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-3 print:hidden">
+          {used.map((id) => (
+            <Field
+              key={id}
+              label={t("Organ of lesion {number}", { number: id })}
+              value={organs[id] ?? ""}
+              onChange={(event) => setOrgans((all) => ({ ...all, [id]: event.target.value }))}
+              list="recist-organs"
+              placeholder={t("such as liver or lung")}
+              maxLength={40}
+              autoComplete="off"
+            />
+          ))}
+          <datalist id="recist-organs">
+            {ORGANS.map((organ) => (
+              <option key={organ} value={t(organ)} />
+            ))}
+          </datalist>
+        </div>
+      )}
       {incomplete && <Warning>{t("Every visit needs a size for every chosen lesion before a response can be judged.")}</Warning>}
       {wrong.map((p, i) => (
         <Warning key={i}>
           {p.kind === "too-many"
             ? t("RECIST 1.1 takes at most five target lesions.")
-            : t("Lesion {number} is too small to be a target at the first visit (10 mm, or 15 mm for a node).", { number: p.id })}
+            : p.kind === "two-per-organ"
+              ? t("RECIST 1.1 takes at most two target lesions from one organ: {count} are from {organ}.", { count: whole(p.count), organ: t(p.organ) })
+              : t("Lesion {number} is too small to be a target at the first visit (10 mm, or 15 mm for a node).", { number: p.id })}
         </Warning>
       ))}
       {results.length > 0 && (
@@ -145,7 +183,8 @@ export function Response({ visits, start }: { visits: Visit[]; start?: Matching 
           {scans.flatMap(({ visit, sizes }) =>
             used.map((id) => (
               <li key={`${visit.id}:${id}`}>
-                {dayOf(new Date(visit.date))}, {t("Lesion {number}", { number: id })}: <q dir="auto">{sizes.find((_, j) => chosen[`${visit.id}:${j}`] === id)!.sentence}</q>
+                {dayOf(new Date(visit.date))}, {t("Lesion {number}", { number: id })}
+                {organs[id]?.trim() ? ` (${t(organs[id]!.trim())})` : ""}: <q dir="auto">{sizes.find((_, j) => chosen[`${visit.id}:${j}`] === id)!.sentence}</q>
               </li>
             )),
           )}

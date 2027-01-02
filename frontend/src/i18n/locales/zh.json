@@ -823,5 +823,9 @@
  "The hospital archive refused the request. Check its address and sign-in settings.": "医院档案拒绝了请求。请检查其地址和登录设置。",
  "The hospital archive sent an answer that could not be read.": "医院档案发来了无法读取的回复。",
  "The scan from the hospital archive is too large to open here.": "医院档案中的扫描件太大，无法在此打开。",
- "Use this picture": "使用此图像"
+ "Use this picture": "使用此图像",
+ "Organ of lesion {number}": "病灶 {number} 的器官",
+ "such as liver or lung": "例如肝脏或肺",
+ "RECIST 1.1 takes at most two target lesions from one organ: {count} are from {organ}.": "RECIST 1.1 每个器官最多取两个靶病灶：有 {count} 个来自{organ}。",
+ "Lymph node": "淋巴结"
 }
