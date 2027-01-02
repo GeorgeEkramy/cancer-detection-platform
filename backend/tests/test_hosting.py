@@ -67,7 +67,7 @@ def test_nothing_outside_the_web_folder_or_internal_is_served(hosted):
 
 
 def test_a_visitor_enters_the_demo_as_a_member_only(hosted):
-    assert hosted.get("/api/v1/auth/options").json() == {"demo": True, "signup": False}
+    assert hosted.get("/api/v1/auth/options").json() == {"demo": True, "signup": False, "sso": False}
     assert hosted.post("/api/v1/auth/demo").status_code == 403  # another site cannot do it for someone
 
     session = hosted.post("/api/v1/auth/demo", headers=CSRF).json()
@@ -102,7 +102,7 @@ def test_the_shared_demo_shows_examples_and_keeps_nothing_of_a_visitor(hosted):
 
 
 def test_the_demo_is_closed_unless_asked_for(client):
-    assert client.get("/api/v1/auth/options").json() == {"demo": False, "signup": False}
+    assert client.get("/api/v1/auth/options").json() == {"demo": False, "signup": False, "sso": False}
     assert client.post("/api/v1/auth/demo", headers=CSRF).status_code == 404
 
 

@@ -15,13 +15,13 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 type Sent = { url: string; method: string; body: unknown; headers: Headers };
 
 /** A server that knows the given answers, keyed by the end of the address; everything sent is kept. */
-function server(answers: Record<string, unknown>, username = "mona") {
+function server(answers: Record<string, unknown>, username = "mona", options: Record<string, unknown> = {}) {
   const sent: Sent[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : init?.body;
     sent.push({ url, method: init?.method ?? "GET", body, headers: new Headers(init?.headers) });
     if (url.endsWith("/auth/refresh")) return username ? json({ access_token: "t", username, role: "member" }) : json({}, 401);
-    if (url.endsWith("/auth/options")) return json({ demo: true, signup: true });
+    if (url.endsWith("/auth/options")) return json({ demo: true, signup: true, sso: false, ...options });
     const found = Object.entries(answers).find(([end]) => url.split("?")[0]!.endsWith(end));
     return found ? json(found[1]) : json({ message: "That could not be found. It may have been removed." }, 404);
   }));
@@ -305,6 +305,22 @@ describe("the other pages", () => {
     expect(await screen.findAllByRole("cell", { name: "0.926" })).toHaveLength(2); // unseen patients and unseen hospital
     expect(screen.getByRole("heading", { name: "Withdrawn: Brain MRI" })).toBeInTheDocument();
     expect(await problems()).toEqual([]);
+  });
+
+  it("offers hospital single sign-on only when the server has it set up", async () => {
+    server({}, "", { demo: false, signup: false, sso: true });
+    renderApp("/login?sso_error=domain");
+    expect(await screen.findByRole("link", { name: "Sign in with hospital account" })).toHaveAttribute("href", "/api/v1/auth/sso/start");
+    expect(await screen.findByText("Your email address is not from an allowed hospital.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try the demo" })).not.toBeInTheDocument();
+    expect(await problems()).toEqual([]);
+  });
+
+  it("does not show a hospital sign-in button when single sign-on is off", async () => {
+    server({}, "");
+    renderApp("/login");
+    expect(await screen.findByRole("button", { name: "Try the demo" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Sign in with hospital account" })).not.toBeInTheDocument();
   });
 
   it("lists every cancer of the catalogue for translation", () => {

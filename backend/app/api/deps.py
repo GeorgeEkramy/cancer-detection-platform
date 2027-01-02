@@ -8,7 +8,13 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from ..core.errors import AuthenticationError, PermissionDeniedError, RateLimitedError, UnavailableError
+from ..core.errors import (
+    AuthenticationError,
+    NotFoundError,
+    PermissionDeniedError,
+    RateLimitedError,
+    UnavailableError,
+)
 from ..core.security import API_KEY_PREFIX
 from ..domain.entities import DEMO_USERNAME, Principal, Role
 from ..infrastructure.repositories import (
@@ -18,6 +24,7 @@ from ..infrastructure.repositories import (
     SqlCaseRepository,
     SqlRefreshTokenStore,
     SqlSecondFactorStore,
+    SqlSsoIdentityStore,
     SqlUserRepository,
 )
 from ..services.account import AccountService
@@ -25,6 +32,7 @@ from ..services.api_keys import ApiKeyService
 from ..services.auth import AuthService
 from ..services.cases import CaseService
 from ..services.second_factor import SecondFactorService
+from ..services.sso import SsoService
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -85,6 +93,29 @@ def auth_service(request: Request, session: DbSession, second: Second) -> AuthSe
         second,
         state.settings.refresh_token_days,
     )
+
+
+def sso_service(
+    request: Request,
+    session: DbSession,
+    second: Second,
+    auth: Annotated[AuthService, Depends(auth_service)],
+) -> SsoService:
+    state = request.app.state
+    if state.oidc is None:
+        raise NotFoundError("Single sign-on is not set up on this server.")
+    return SsoService(
+        state.settings,
+        state.oidc,
+        SqlSsoIdentityStore(session),
+        SqlUserRepository(session),
+        state.hasher,
+        auth,
+        audit_log(request, session),
+    )
+
+
+Sso = Annotated[SsoService, Depends(sso_service)]
 
 
 def account_service(

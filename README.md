@@ -51,7 +51,7 @@ nobody can say which one is urgent.
 | | DICOM folders from several centres merged by date, scan type and body region, patient details removed | [Ready](#scan-folders) |
 | **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
 | **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | [Ready](#the-app) |
-| | Ten languages, Arabic right to left; accounts; API with FHIR reports | [Ready](#the-app) |
+| | Ten languages, Arabic right to left; accounts, optionally with the hospital's own single sign-on; API with FHIR reports | [Ready](#the-app) |
 | **Patients** | Warning signs to tick, when to see a doctor and when to call for help, printable, in ten languages | [Ready](#warning-signs) |
 
 ## The app
@@ -64,6 +64,12 @@ Recorded from the app by [`deploy/record_demo.py`](deploy/record_demo.py).
 It fits a phone too:
 
 <img src="docs/app-phone.png" width="22%" alt="A breast ultrasound checked on a phone">
+
+An account can use a username and password with an optional authenticator-app code. When the server is given a
+hospital's OpenID Connect provider (the four `EARLYLIGHT_SSO_*` variables in [`.env.example`](.env.example)), the
+sign-in page also offers **Sign in with hospital account**: the browser signs in at the hospital, and a member
+account is made on the first visit (optionally restricted to verified email domains). Tested against a stand-in
+provider in `backend/tests/test_sso.py`; it has not yet been tried with a real hospital's provider.
 
 **Check a scan** takes PNG, JPEG or DICOM. The picture is taken out of a DICOM file in the browser, so nothing else
 in the file is sent, and the file's pixel spacing gives sizes in millimetres. Uncompressed, baseline JPEG and

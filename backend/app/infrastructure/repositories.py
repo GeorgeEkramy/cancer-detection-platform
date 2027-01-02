@@ -3,11 +3,21 @@
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..core.security import SecretBox
 from ..domain.entities import MOST_CASES, ApiKey, AuditEvent, Case, Page, Role, SecondFactor, User
-from .db import ApiKeyRow, AuditRow, CaseRow, RecoveryRow, RefreshTokenRow, SecondFactorRow, UserRow
+from .db import (
+    ApiKeyRow,
+    AuditRow,
+    CaseRow,
+    RecoveryRow,
+    RefreshTokenRow,
+    SecondFactorRow,
+    SsoIdentityRow,
+    UserRow,
+)
 
 
 def _user(row: UserRow) -> User:
@@ -30,6 +40,16 @@ class SqlUserRepository:
         row = UserRow(username=username, password_hash=password_hash, role=role.value)
         self._session.add(row)
         self._session.commit()
+        return _user(row)
+
+    def add_unique(self, username, password_hash, role):
+        row = UserRow(username=username, password_hash=password_hash, role=role.value)
+        self._session.add(row)
+        try:
+            self._session.commit()
+        except IntegrityError:
+            self._session.rollback()
+            return None
         return _user(row)
 
     def all(self):
@@ -69,10 +89,31 @@ class SqlAccountStore:
             delete(RecoveryRow).where(RecoveryRow.user_id == user.id),
             delete(SecondFactorRow).where(SecondFactorRow.user_id == user.id),
             delete(ApiKeyRow).where(ApiKeyRow.user_id == user.id),
+            delete(SsoIdentityRow).where(SsoIdentityRow.user_id == user.id),
             delete(UserRow).where(UserRow.id == user.id),
         ):
             self._session.execute(statement)
         self._session.commit()
+
+
+class SqlSsoIdentityStore:
+    def __init__(self, session: Session):
+        self._session = session
+
+    def find(self, issuer, subject):
+        row = self._session.scalar(
+            select(SsoIdentityRow).where(SsoIdentityRow.issuer == issuer, SsoIdentityRow.subject == subject)
+        )
+        return row.user_id if row else None
+
+    def add(self, issuer, subject, user_id, email):
+        self._session.add(SsoIdentityRow(issuer=issuer, subject=subject, user_id=user_id, email=email))
+        try:
+            self._session.commit()
+        except IntegrityError:
+            self._session.rollback()
+            return False
+        return True
 
 
 class SqlApiKeyStore:

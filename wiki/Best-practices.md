@@ -212,7 +212,7 @@ has been applied to a real account: treat them as reviewed plans, not proven dep
 | Gap | Why it matters |
 |---|---|
 | No job queue | Under heavy load answers slow down before they are refused |
-| No single sign-on | A hospital would need its own identity provider |
+| No SAML single sign-on | OpenID Connect sign-in is supported; a hospital with a SAML-only identity provider would need another connector |
 | Python dependencies not locked | Builds can differ slightly over time |
 | No independent penetration test or certification | Needed before real patient data |
 | No prospective or reader study | Needed before any clinical claim |

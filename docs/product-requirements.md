@@ -57,7 +57,7 @@ No user has been interviewed or observed. These are assumptions to check with cl
 | W3 | Outcomes can be recorded and compared with what the model and the clinician said | Done |
 | W4 | Reports can be exported as FHIR | Done |
 | W5 | Studies arrive from a hospital system over DICOMweb | Not built |
-| W6 | Single sign-on with a hospital's identity provider | Not built |
+| W6 | Single sign-on with a hospital's identity provider | Done for OpenID Connect providers: authorization code with PKCE, signed ID token checks (asymmetric keys, issuer, audience, expiry, nonce), a member account created on first visit, optional allowed verified email domains; SAML is not supported. Tested with a stand-in provider in `backend/tests/test_sso.py`; not yet tried with a real hospital provider |
 
 ### Quality
 
