@@ -8,6 +8,16 @@ All notable changes to EarlyLight are recorded here, in the format of
 
 ### Added
 
+- Studies from a hospital's DICOMweb archive ([#250](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/250)):
+  when the server is configured with the archive's address (and optional bearer token, or username and password), the
+  Check page offers **From hospital archive**. A signed-in clinician can search studies (QIDO-RS) by patient name,
+  patient ID, accession number or date, then choose a study, series and image and bring one rendered picture (WADO-RS,
+  PNG or JPEG) into the check. Only the configured archive is contacted, at addresses built from validated DICOM
+  identifiers; redirects are refused and answers are size-limited. Search terms and identifiers travel in request
+  bodies, not addresses; logs and audit rows record only that a search or import happened, never patient details or
+  UIDs, and the picture is held in memory only. Off by default; accounts only, rate limited (60 a minute), all new
+  text in the nine other languages. Tested with a stand-in archive in `backend/tests/test_dicomweb.py`, not yet with a
+  live hospital PACS.
 - Single sign-on with a hospital's OpenID Connect provider ([#248](https://github.com/GeorgeEkramy/cancer-detection-platform/issues/248)):
   when the server is configured with the hospital's issuer, client, secret and callback address, the sign-in page
   offers **Sign in with hospital account**. Sign-in uses authorization code with PKCE and a short-lived signed state

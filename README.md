@@ -51,7 +51,7 @@ nobody can say which one is urgent.
 | | DICOM folders from several centres merged by date, scan type and body region, patient details removed | [Ready](#scan-folders) |
 | **Prognosis** | Survival curves from registry data, with the inputs that moved them | [Model ready](#survival) |
 | **Daily work** | Worklist sorted by suspicion; blind second read (you answer first, then see the model) | [Ready](#the-app) |
-| | Ten languages, Arabic right to left; accounts, optionally with the hospital's own single sign-on; API with FHIR reports | [Ready](#the-app) |
+| | Ten languages, Arabic right to left; accounts, optionally with the hospital's own single sign-on; studies from the hospital's DICOMweb archive; API with FHIR reports | [Ready](#the-app) |
 | **Patients** | Warning signs to tick, when to see a doctor and when to call for help, printable, in ten languages | [Ready](#warning-signs) |
 
 ## The app
@@ -75,6 +75,14 @@ provider in `backend/tests/test_sso.py`; it has not yet been tried with a real h
 in the file is sent, and the file's pixel spacing gives sizes in millimetres. Uncompressed, baseline JPEG and
 lossless JPEG files open, the last being how many hospital archives store them. An ultrasound uploaded as a capture of the
 whole scanner screen is read from its scan ([measured](docs/model-card-breast.md#whole-screen-captures)).
+
+When the server is given a hospital's DICOMweb archive address (the `EARLYLIGHT_DICOMWEB_*` variables in
+[`.env.example`](.env.example)), the Check page also offers **From hospital archive**: search studies by patient name,
+patient ID, accession number or date, choose a study, a series and an image, and one rendered picture is brought into
+the check. The address comes only from server settings, redirects are refused, and the picture passes through server
+memory only. Search terms and study numbers travel in request bodies, so patient details never reach access logs; the
+audit log records that a search or import happened, without names or UIDs. Tested with a stand-in archive in
+`backend/tests/test_dicomweb.py`; it has not yet been tried with a live hospital PACS.
 
 The patient file reads pasted, PDF or photographed reports and lab slips **in the browser**: nothing is uploaded. Four
 made-up patients fill it in one click, to see response, lab trends and the one-page brief without typing anything. The

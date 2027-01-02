@@ -18,7 +18,7 @@ from earlylight_ml import __version__
 
 from . import bootstrap
 from .api.messages import explain
-from .api.routes import account, admin, analyse, auth, cases, health, outlook, reference
+from .api.routes import account, admin, analyse, auth, cases, dicomweb, health, outlook, reference
 from .core.config import Settings, get_settings
 from .core.errors import AppError, ConflictError, InvalidInputError, UnavailableError
 from .core.logging import configure_logging, request_id
@@ -27,6 +27,7 @@ from .infrastructure.db import build_sessions
 from .infrastructure.models import load_all, load_kinds, load_outlook
 from .infrastructure.rate_limit import build_rate_limiter
 from .middleware import BodyLimitMiddleware, ObservabilityMiddleware, SecurityHeadersMiddleware
+from .services.dicomweb import DicomWebClient
 from .services.sso import OidcProvider
 from .site import Site
 
@@ -61,6 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.tokens = TokenService(settings.jwt_secret.get_secret_value(), settings.access_token_minutes)
     # One provider keeps the hospital's published keys cached between sign-ins.
     app.state.oidc = OidcProvider(settings, app.state.tokens) if settings.sso_enabled else None
+    app.state.dicomweb = DicomWebClient(settings) if settings.dicomweb_enabled else None
     app.state.inference = asyncio.Semaphore(settings.inference_slots)
     app.state.limiter = build_rate_limiter(settings.rate_limit_storage, app.state.sessions)
 
@@ -78,7 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ObservabilityMiddleware)
 
     _add_error_handlers(app)
-    routers = (auth, account, admin, analyse, cases, outlook, reference)
+    routers = (auth, account, admin, analyse, cases, dicomweb, outlook, reference)
     for router in (module.router for module in routers):
         app.include_router(router, prefix="/api/v1")
     app.include_router(health.router)

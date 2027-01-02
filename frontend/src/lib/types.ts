@@ -107,6 +107,30 @@ export interface Cancer {
   note: string;
 }
 
+/** One study in the hospital's DICOMweb archive. */
+export interface ArchiveStudy {
+  study: string;
+  patient_name: string;
+  patient_id: string;
+  /** As the archive writes it: YYYYMMDD, or empty. */
+  study_date: string;
+  description: string;
+  modalities: string[];
+  series_count: number | null;
+  instances_count: number | null;
+}
+export interface ArchiveSeries {
+  series: string;
+  description: string;
+  modality: string;
+  number: number | null;
+  instances_count: number | null;
+}
+export interface ArchiveInstance {
+  instance: string;
+  number: number | null;
+}
+
 export interface Measures {
   cases: number;
   malignant: number;

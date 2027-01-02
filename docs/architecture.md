@@ -86,6 +86,7 @@ sure"). The limits for the last two are chosen on validation pictures and stored
 |---|---|
 | Guessed passwords | 10 sign-in tries a minute for each address; Argon2; optional second factor |
 | Forged single sign-on | Only the hospital provider's signed ID token (asymmetric keys, issuer, audience, expiry, nonce); signed state cookie, short-lived, `SameSite=Lax`; PKCE; https endpoints in production |
+| Hospital archive (DICOMweb) | Only the configured archive, https in production; addresses built from validated identifiers; redirects refused; answers size-limited; only PNG or JPEG pictures accepted; patient details and identifiers kept out of logs and audit rows |
 | One caller taking everything | 30 checks a minute for each account, its API keys included |
 | Huge or hostile uploads | Body limit before routing, pixel count before decoding |
 | Stolen database | Case labels and second-factor secrets encrypted with a key outside it |

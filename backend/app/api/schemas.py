@@ -122,6 +122,30 @@ class AuditResponse(BaseModel):
     ip: str
 
 
+# Hospital archive requests. The terms and identifiers are in the body, not in the address, because
+# servers and proxies write addresses to their logs.
+class ArchiveSearch(Strict):
+    name: str = ""
+    patient_id: str = ""
+    accession: str = ""
+    date: str = ""
+
+
+class ArchiveStudyRef(Strict):
+    study: str = ""
+
+
+class ArchiveSeriesRef(Strict):
+    study: str = ""
+    series: str = ""
+
+
+class ArchiveImageRef(Strict):
+    study: str = ""
+    series: str = ""
+    instance: str = ""
+
+
 Title = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80, pattern=r"^[^\x00-\x1f<>]+$")
 ]

@@ -39,6 +39,12 @@ class Settings(BaseSettings):
     sso_scopes: str = "openid email profile"
     sso_allowed_domains: list[str] = []  # optional email domains allowed to create an account
 
+    # Hospital studies over DICOMweb (QIDO-RS and WADO-RS). Set the address to switch it on.
+    dicomweb_url: str = ""  # the archive's DICOMweb root, e.g. https://pacs.hospital.example/dicom-web
+    dicomweb_token: SecretStr = SecretStr("")  # sent as a bearer token; or set a username and password
+    dicomweb_username: str = ""
+    dicomweb_password: SecretStr = SecretStr("")
+
     cors_origins: list[str] = ["http://localhost:5173"]
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "testserver"]
     enable_docs: bool | None = None
@@ -47,6 +53,7 @@ class Settings(BaseSettings):
     limit_login: str = "10/minute"
     limit_analyse: str = "30/minute"
     limit_signup: str = "5/hour"
+    limit_dicomweb: str = "60/minute"  # searches and pictures from the hospital archive, per account
     limit_second_factor: str = "20/day"  # tries at a six-digit code, per account
     max_body_bytes: int = 6_000_000  # a PNG of a whole screen is usually well under this
     # Audit events hold names and addresses: they are removed once this old.
@@ -78,6 +85,10 @@ class Settings(BaseSettings):
                 self.sso_redirect_url,
             )
         )
+
+    @property
+    def dicomweb_enabled(self) -> bool:
+        return bool(self.dicomweb_url)
 
     @model_validator(mode="after")
     def _check_secrets(self):
@@ -119,6 +130,32 @@ class Settings(BaseSettings):
             self.sso_allowed_domains = [
                 domain.strip().lower().lstrip("@") for domain in self.sso_allowed_domains if domain.strip()
             ]
+        archive = self.dicomweb_url.strip()
+        self.dicomweb_url = archive.rstrip("/")
+        username, password = self.dicomweb_username.strip(), self.dicomweb_password.get_secret_value()
+        token = self.dicomweb_token.get_secret_value()
+        if not archive and (token or username or password):
+            raise ValueError(
+                "Set EARLYLIGHT_DICOMWEB_URL to use the hospital archive, or clear its sign-in settings"
+            )
+        if bool(username) != bool(password):
+            raise ValueError("Set EARLYLIGHT_DICOMWEB_USERNAME and EARLYLIGHT_DICOMWEB_PASSWORD together")
+        if token and username:
+            raise ValueError("Use either EARLYLIGHT_DICOMWEB_TOKEN or the username and password, not both")
+        if archive:
+            parts = urlsplit(archive)
+            if (
+                parts.scheme not in ("http", "https")
+                or not parts.netloc
+                or parts.username
+                or parts.password
+                or parts.query
+                or parts.fragment
+            ):
+                raise ValueError("EARLYLIGHT_DICOMWEB_URL must be a plain http(s) address")
+            if self.production and parts.scheme != "https":
+                raise ValueError("EARLYLIGHT_DICOMWEB_URL must use https in production")
+        self.dicomweb_username = username
         return self
 
 

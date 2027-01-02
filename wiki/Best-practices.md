@@ -125,6 +125,7 @@ flowchart LR
 | Picture checks, each account with its API keys | 30 a minute |
 | Sign-in | 10 a minute |
 | Sign-up | 5 an hour |
+| Hospital archive searches and pictures, each account | 60 a minute |
 | Tries at a six-digit code | 20 a day |
 | Request body | 6 MB |
 
@@ -213,6 +214,7 @@ has been applied to a real account: treat them as reviewed plans, not proven dep
 |---|---|
 | No job queue | Under heavy load answers slow down before they are refused |
 | No SAML single sign-on | OpenID Connect sign-in is supported; a hospital with a SAML-only identity provider would need another connector |
+| DICOMweb tested only against a stand-in | The hospital archive client is tested with a fake archive; a live hospital PACS may differ in its QIDO-RS and WADO-RS answers |
 | Python dependencies not locked | Builds can differ slightly over time |
 | No independent penetration test or certification | Needed before real patient data |
 | No prospective or reader study | Needed before any clinical claim |
