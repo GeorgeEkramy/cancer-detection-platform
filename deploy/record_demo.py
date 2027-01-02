@@ -3,7 +3,9 @@
 usage: python deploy/record_demo.py BASE_URL [--out docs] [--channel msedge]
 
 Record it again whenever the app changes, and commit both files. The server needs the released models
-(python deploy/get_models.py) and sign-up open (EARLYLIGHT_SIGNUP=true): the script makes its own account.
+(python deploy/get_models.py), sign-up open (EARLYLIGHT_SIGNUP=true) and a hospital archive for the
+archive part of the tour: this script starts a small stand-in DICOMweb archive on 127.0.0.1:8765, so start
+the app with EARLYLIGHT_DICOMWEB_URL=http://127.0.0.1:8765/dicom-web. The script makes its own account.
 
 Every frame is a screenshot, so the video is sharp and comes out the same each time.
 Needs: pip install playwright imageio-ffmpeg
@@ -14,7 +16,11 @@ import json
 import secrets
 import subprocess  # nosec B404
 import tempfile
+import threading
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import imageio_ffmpeg
 from playwright.sync_api import Locator, Page, sync_playwright
@@ -22,6 +28,69 @@ from playwright.sync_api import Locator, Page, sync_playwright
 SIZE = {"width": 1280, "height": 800}
 STEP = 0.08  # seconds a frame of movement stays up
 FRONTEND = Path(__file__).parents[1] / "frontend"
+
+# A stand-in hospital archive for the tour. The app server must point at http://127.0.0.1:8765/dicom-web.
+ARCHIVE_PORT = 8765
+ARCHIVE_BASE = f"http://127.0.0.1:{ARCHIVE_PORT}/dicom-web"
+STUDY_UID = "1.2.826.0.1.3680043.8.498.1001"
+SERIES_UID = "1.2.826.0.1.3680043.8.498.1002"
+INSTANCE_UID = "1.2.826.0.1.3680043.8.498.1003"
+EXAMPLE_PICTURE = FRONTEND / "public/examples/breast.png"
+
+
+def _tag(vr: str, value: object) -> dict:
+    return {"vr": vr, "Value": value if isinstance(value, list) else [value]}
+
+
+STUDY = {
+    "0020000D": _tag("UI", STUDY_UID),
+    "00100010": _tag("PN", [{"Alphabetic": "Example^Patient"}]),
+    "00100020": _tag("LO", "DEMO-1"),
+    "00080020": _tag("DA", "20260105"),
+    "00081030": _tag("LO", "Breast ultrasound"),
+    "00080061": _tag("CS", "US"),
+    "00201206": _tag("IS", "1"),
+    "00201208": _tag("IS", "1"),
+}
+SERIES = {
+    "0020000E": _tag("UI", SERIES_UID),
+    "0008103E": _tag("LO", "Lesion"),
+    "00080060": _tag("CS", "US"),
+    "00200011": _tag("IS", "1"),
+    "00201209": _tag("IS", "1"),
+}
+INSTANCE = {"00080018": _tag("UI", INSTANCE_UID), "00200013": _tag("IS", "1")}
+
+
+class StandInArchive(BaseHTTPRequestHandler):
+    """Answers the archive's part of DICOMweb with one made-up study and the example breast picture."""
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+    def _answer(self, status: int, content_type: str, body: bytes) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, rows: list[dict]) -> None:
+        self._answer(200, "application/dicom+json", json.dumps(rows).encode("utf-8"))
+
+    def do_GET(self) -> None:
+        path = urlsplit(self.path).path
+        if path == "/dicom-web/studies":
+            self._json([STUDY])
+        elif path == f"/dicom-web/studies/{STUDY_UID}/series":
+            self._json([SERIES])
+        elif path == f"/dicom-web/studies/{STUDY_UID}/series/{SERIES_UID}/instances":
+            self._json([INSTANCE])
+        elif path == f"/dicom-web/studies/{STUDY_UID}/series/{SERIES_UID}/instances/{INSTANCE_UID}/rendered":
+            self._answer(200, "image/png", EXAMPLE_PICTURE.read_bytes())
+        else:
+            self._answer(404, "text/plain", b"not found")
+
 
 # A screenshot has no pointer and no captions, so both are drawn on the page.
 DRAW = """([x, y, caption, pressed]) => {
@@ -175,7 +244,27 @@ def tour(rec: Recorder, page: Page, base: str, username: str, password: str) -> 
     rec.click(button("Save to worklist"), wait=page.get_by_role("link", name="Open the worklist"))
     rec.click(page.get_by_role("link", name="Open the worklist"), wait=heading("Worklist"), hold=3)
 
-    menu("Check a scan", "A picture meant for another check gets no answer")
+    menu("Check a scan", "Studies already in the hospital's DICOMweb archive can come straight in")
+    rec.click(button("From hospital archive"), wait=heading("Search the hospital archive"))
+    rec.type(page.get_by_label("Patient name", exact=True), "Example")
+    rec.click(button("Search"), wait=main.get_by_role("button", name="Choose Breast ultrasound"))
+    rec.say("Search the archive, here a stand-in, and choose the study", 1.2)
+    rec.click(
+        main.get_by_role("button", name="Choose Breast ultrasound"),
+        wait=page.get_by_label("Series", exact=True),
+    )
+    rec.choose(page.get_by_label("Series", exact=True), index=1, hold=0.6)
+    rec.caption = "One picture comes in, as if uploaded; it is never stored"
+    rec.click(
+        button("Use this picture"), wait=main.get_by_role("img", name="The picture you chose"), hold=0.8
+    )
+    rec.click(button("Check the picture"), wait=heading("Second opinion"), hold=0.2)
+    rec.scroll(0)
+    rec.shot(2.5)
+
+    page.goto(base)  # a fresh check page: the archive picture is not kept
+    heading("Check a scan").wait_for()
+    rec.say("A picture meant for another check gets no answer", 0.8)
     rec.show(button("Choose a picture"))
     rec.shot(0.2, pressed=True)
     page.locator("input[type=file]").set_input_files(FRONTEND / "public/examples/skin.jpg")
@@ -227,24 +316,39 @@ def main() -> None:
     parser.add_argument("--channel", help="use an installed browser, such as msedge or chrome")
     args = parser.parse_args()
     username, password = f"clinician-{secrets.token_hex(2)}", secrets.token_urlsafe(12)
-    with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
-        browser = p.chromium.launch(channel=args.channel)
-        context = browser.new_context(viewport=SIZE, color_scheme="light", reduced_motion="reduce")
-        made = context.request.post(
-            f"{args.base}/api/v1/auth/register",
-            data={"username": username, "password": password},
-            headers={"x-requested-with": "earlylight"},
+    with urllib.request.urlopen(f"{args.base}/api/v1/auth/options", timeout=30) as answer:  # noqa: S310  # nosec B310
+        options = json.loads(answer.read().decode("utf-8"))
+    if not options.get("dicomweb"):
+        raise SystemExit(
+            "this server has no hospital archive set up: start it with "
+            f"EARLYLIGHT_DICOMWEB_URL={ARCHIVE_BASE} (see CONTRIBUTING.md)"
         )
-        if made.status != 201:
-            raise SystemExit(f"could not make an account ({made.status}): is sign-up open on this server?")
-        context.clear_cookies()  # the recording starts signed out
-        page = context.new_page()
-        page.set_default_timeout(60_000)
-        recorder = Recorder(page, Path(folder))
-        tour(recorder, page, args.base, username, password)
-        browser.close()
-        recorder.encode(args.out)
-        print(f"{len(recorder.frames)} frames, {sum(hold for _, hold in recorder.frames):.0f} seconds")
+    archive = ThreadingHTTPServer(("127.0.0.1", ARCHIVE_PORT), StandInArchive)
+    threading.Thread(target=archive.serve_forever, daemon=True).start()
+    try:
+        with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
+            browser = p.chromium.launch(channel=args.channel)
+            context = browser.new_context(viewport=SIZE, color_scheme="light", reduced_motion="reduce")
+            made = context.request.post(
+                f"{args.base}/api/v1/auth/register",
+                data={"username": username, "password": password},
+                headers={"x-requested-with": "earlylight"},
+            )
+            if made.status != 201:
+                raise SystemExit(
+                    f"could not make an account ({made.status}): is sign-up open on this server?"
+                )
+            context.clear_cookies()  # the recording starts signed out
+            page = context.new_page()
+            page.set_default_timeout(60_000)
+            recorder = Recorder(page, Path(folder))
+            tour(recorder, page, args.base, username, password)
+            browser.close()
+            recorder.encode(args.out)
+            print(f"{len(recorder.frames)} frames, {sum(hold for _, hold in recorder.frames):.0f} seconds")
+    finally:
+        archive.shutdown()
+        archive.server_close()
 
 
 if __name__ == "__main__":

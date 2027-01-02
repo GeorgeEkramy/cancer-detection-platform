@@ -56,10 +56,10 @@ nobody can say which one is urgent.
 
 ## The app
 
-![A walkthrough of the app: a doctor signs in, gives a reading, and a breast ultrasound is checked with the lump outlined; the case goes on a worklist; a skin photo given to the breast check is turned away; survival figures, the tested figures of every check, and the app in Arabic](docs/demo.webp)
+![A walkthrough of the app: a doctor signs in, gives a reading, and a breast ultrasound is checked with the lump outlined; the case goes on a worklist; a study comes in from the hospital archive (a stand-in) and is checked; a skin photo given to the breast check is turned away; survival figures, the tested figures of every check, and the app in Arabic](docs/demo.webp)
 
 [The same in full quality (MP4, about a minute and a half)](docs/demo.mp4). Example pictures: BUSI and PAD-UFES-20, CC BY 4.0.
-Recorded from the app by [`deploy/record_demo.py`](deploy/record_demo.py).
+Recorded from the app by [`deploy/record_demo.py`](deploy/record_demo.py), with a small stand-in hospital archive that it starts itself.
 
 It fits a phone too:
 
